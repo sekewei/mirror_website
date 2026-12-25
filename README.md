@@ -1,6 +1,8 @@
 # mirror_website
 
-網站備份。Wei 說「備份某網址」時，Muse 遞迴撈取該網站（只抓同網域，外連不跟），依三層結構推到這裡，GitHub Pages 可點選子頁面。
+https://sekewei.github.io/mirror_website/
+
+網站備份。遞迴撈取指定網站（只抓同網域，外連不跟），依三層結構存放，GitHub Pages 可點選子頁面。
 
 ## 結構
 
