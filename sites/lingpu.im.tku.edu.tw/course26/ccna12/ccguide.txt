@@ -1,240 +1,240 @@
-115-1 ²H¦¿¤j¾Ç115¾Ç¦~«×²Ä1¾Ç´Á½Òµ{±Ğ¾Ç­p¹ºªí
+115-1 æ·¡æ±Ÿå¤§å­¸115å­¸å¹´åº¦ç¬¬1å­¸æœŸèª²ç¨‹æ•™å­¸è¨ˆåŠƒè¡¨
 
-³ü. ¬ì¥Ø¦WºÙ: ºô¸ô³W¹º»P¹ê§@
+å£¹. ç§‘ç›®åç¨±: ç¶²è·¯è¦åŠƒèˆ‡å¯¦ä½œ
 
-¶L. ±Â½Ò¦Ñ®v: 	ÃQ¥@ªN	Email: sekewei@mail.tku.edu.tw
+è²³. æˆèª²è€å¸«: 	é­ä¸–æ°	Email: sekewei@mail.tku.edu.tw
 		[CCENT #402864171249IKWK]
 		[CCNA  #402864170549DOYK]
 		[CCAI  #493917CCNA]
 
-    §U±Ğ:	¶À­§¤¯ Email: 613630101@o365.tku.edu.tw
+    åŠ©æ•™:	é»ƒéƒä» Email: 613630101@o365.tku.edu.tw
 
-    »·¶Z½Òµ{±Ğ¾Ç¥­¥x:
+    é è·èª²ç¨‹æ•™å­¸å¹³å°:
     	https://iclass.tku.edu.tw/course/267175/content#/
 
-°Ñ. ¶}½Ò¨t©Ò¯Z¯Å: ¸êºŞ¨t¤T¦~¯Å
-¸v. ¥²¿ï­×: ¿ï
-¥î. ¾Ç¤À¼Æ: 2¾Ç¤À. ¨C¶g¤W½Ò2¤p®É
-³°. ¥ı­×¬ì¥Ø: µL
-¬m. ±Ğ¾Ç¤º®e¤Î¶i«×:
+åƒ. é–‹èª²ç³»æ‰€ç­ç´š: è³‡ç®¡ç³»ä¸‰å¹´ç´š
+è‚†. å¿…é¸ä¿®: é¸
+ä¼. å­¸åˆ†æ•¸: 2å­¸åˆ†. æ¯é€±ä¸Šèª²2å°æ™‚
+é™¸. å…ˆä¿®ç§‘ç›®: ç„¡
+æŸ’. æ•™å­¸å…§å®¹åŠé€²åº¦:
 
 	CCNA_1 Introduction to Networks (ITN)
-Week01: ¨Ó®Õ¤é1
+Week01: ä¾†æ ¡æ—¥1
 	Modules 1 - 3: Basic Network Connectivity and Communications
 	01 Networking Today
-		ºô¸ô¼vÅT§Ú­Ìªº¥Í¬¡¡Aºô¸ô¤¸¥ó¡Aºô¸ôªí¥Ü¤è¦¡©M©İ¾ë
-		±`¨£ªººô¸ôÃş«¬¡Aºô»Úºô¸ô³s½u¡A¥i¾aªººô¸ô
-		ºô¸ôÁÍ¶Õ¡Aºô¸ô¦w¥ş¡AIT±M·~¤H­û
+		ç¶²è·¯å½±éŸ¿æˆ‘å€‘çš„ç”Ÿæ´»ï¼Œç¶²è·¯å…ƒä»¶ï¼Œç¶²è·¯è¡¨ç¤ºæ–¹å¼å’Œæ‹“æ¨¸
+		å¸¸è¦‹çš„ç¶²è·¯é¡å‹ï¼Œç¶²éš›ç¶²è·¯é€£ç·šï¼Œå¯é çš„ç¶²è·¯
+		ç¶²è·¯è¶¨å‹¢ï¼Œç¶²è·¯å®‰å…¨ï¼ŒITå°ˆæ¥­äººå“¡
 
 	02 Basic Switch and End Device Configuration
-		Cisco IOS ¨ú¥Î¡AIOS ¾ÉÄı¡A©R¥Oµ²ºc
-		¸Ë¸m°ò¥»³]©w¡AÀx¦s³]©wÀÉ¡A³s±µ°ğ©M¦ì§}
-		³]©w IP ©w§}¡AÅçÃÒ³s³q©Ê
+		Cisco IOS å–ç”¨ï¼ŒIOS å°è¦½ï¼Œå‘½ä»¤çµæ§‹
+		è£ç½®åŸºæœ¬è¨­å®šï¼Œå„²å­˜è¨­å®šæª”ï¼Œé€£æ¥åŸ å’Œä½å€
+		è¨­å®š IP å®šå€ï¼Œé©—è­‰é€£é€šæ€§
 		-
-		IOS (Internetwork Operating System¡A³sºô§@·~¨t²Î)
-		IP (Internet Protocol¡A³sºô¨ó©w)
+		IOS (Internetwork Operating Systemï¼Œé€£ç¶²ä½œæ¥­ç³»çµ±)
+		IP (Internet Protocolï¼Œé€£ç¶²å”å®š)
 
 	03 Protocols and Models
-		³W«h¡A³q°T¨ó©w¡A¨ó©w®a±Ú
-		¼Ğ·Ç²ÕÂ´¡A°Ñ¦Ò¼Ò«¬¡A¼Æ¾Ú«Ê¸Ë¡A¸ê®Æ¦s¨ú
+		è¦å‰‡ï¼Œé€šè¨Šå”å®šï¼Œå”å®šå®¶æ—
+		æ¨™æº–çµ„ç¹”ï¼Œåƒè€ƒæ¨¡å‹ï¼Œæ•¸æ“šå°è£ï¼Œè³‡æ–™å­˜å–
 
-Week02: ¨Ó®Õ¤é2
+Week02: ä¾†æ ¡æ—¥2
 	Modules 4 - 7: Ethernet Concepts
 	04 Physical Layer
-		¹êÅé¼hªº¥Øªº¡A¹êÅé¼h¯S¦â
-		Âùµ±½u¡A«D¾B½ªÂùµ±½u¡A¥úÅÖ¹qÆl¡AµL½u¤¶½è
+		å¯¦é«”å±¤çš„ç›®çš„ï¼Œå¯¦é«”å±¤ç‰¹è‰²
+		é›™çµç·šï¼Œéé®è”½é›™çµç·šï¼Œå…‰çº–é›»çºœï¼Œç„¡ç·šä»‹è³ª
 
 	05 Number Systems
-		¤G¶i¦ì¼Æ¨t²Î¡A¤Q¤»¶i¦ì¼Æ¦r¨t²Î
+		äºŒé€²ä½æ•¸ç³»çµ±ï¼Œåå…­é€²ä½æ•¸å­—ç³»çµ±
 
 	06 Data Link Layer
-		¸ê®ÆÃìµ²¼hªº¥Øªº¡A©İ¾ë¡A¸ê®ÆÃìµ²°T®Ø
+		è³‡æ–™éˆçµå±¤çš„ç›®çš„ï¼Œæ‹“æ¨¸ï¼Œè³‡æ–™éˆçµè¨Šæ¡†
 
 	07 Ethernet Switching
-		¤A¤Óºô¸ô°T®Ø¡A¤A¤Óºô¸ôMAC¦ì§}
-		MAC¦ì§}ªí¡A¥æ´«³t«×¥H¤Îµo°e¤èªk
+		ä¹™å¤ªç¶²è·¯è¨Šæ¡†ï¼Œä¹™å¤ªç¶²è·¯MACä½å€
+		MACä½å€è¡¨ï¼Œäº¤æ›é€Ÿåº¦ä»¥åŠç™¼é€æ–¹æ³•
 		-
-		MAC (Media Access Control,´C¤¶¦s¨ú±±¨î)
+		MAC (Media Access Control,åª’ä»‹å­˜å–æ§åˆ¶)
 
 Week03-04:
 	Modules 8 - 10: Communicating Between Networks
 	08 Network Layer
-		ºô¸ô¼h¯S©Ê¡AIPv4 «Ê¥]¡AIPv6 «Ê¥]
-		¥D¾÷¦p¦óÂà°e¡A¸ô¥Ñ¾¹¸ô¥Ñªí
+		ç¶²è·¯å±¤ç‰¹æ€§ï¼ŒIPv4 å°åŒ…ï¼ŒIPv6 å°åŒ…
+		ä¸»æ©Ÿå¦‚ä½•è½‰é€ï¼Œè·¯ç”±å™¨è·¯ç”±è¡¨
 
 	09 Address Resolution
-		MAC ©M IP¡AARP¡A¾F©~µo²{
+		MAC å’Œ IPï¼ŒARPï¼Œé„°å±…ç™¼ç¾
 		-
-		ARP (Address Resolution Protocol¡A¦í§}¸ÑªR¨ó©w)
+		ARP (Address Resolution Protocolï¼Œä½å€è§£æå”å®š)
 
 	10 Basic Router Configuration
-		³]©wªì©l¸ô¥Ñ¾¹³]©w¡A³]©w¤¶­±¡A³]©w¹w³]¹h¹D
+		è¨­å®šåˆå§‹è·¯ç”±å™¨è¨­å®šï¼Œè¨­å®šä»‹é¢ï¼Œè¨­å®šé è¨­é–˜é“
 
 Week05:
 	Modules 11 - 13: IP Addressing
 	11 IPv4 Addressing
-		IPv4 ¦ì§}µ²ºc¡AIPv4 ³æ¼½¡B¼s¼½©M¸s¼½
-		IP ¦ì§}ªºÃş«¬¡Aºô¸ô°Ï¬q
-		IPv4 ªº¤lºô¸ô¡A­pºâ¤lºô¸ô /16 ©M /8 «eºó
-		¤Á³Î¤lºô¸ô¥H²Å¦X­n¨D¡A¥iÅÜªø¤lºô¸ô¾B¸n¡Aµ²ºc¤Æ³]­p
+		IPv4 ä½å€çµæ§‹ï¼ŒIPv4 å–®æ’­ã€å»£æ’­å’Œç¾¤æ’­
+		IP ä½å€çš„é¡å‹ï¼Œç¶²è·¯å€æ®µ
+		IPv4 çš„å­ç¶²è·¯ï¼Œè¨ˆç®—å­ç¶²è·¯ /16 å’Œ /8 å‰ç¶´
+		åˆ‡å‰²å­ç¶²è·¯ä»¥ç¬¦åˆè¦æ±‚ï¼Œå¯è®Šé•·å­ç¶²è·¯é®ç½©ï¼Œçµæ§‹åŒ–è¨­è¨ˆ
 
 	12 IPv6 Addressing
-		IPv4 °İÃD¡AIPv6 ¦ì§}ªí¥Ü¤èªk¡AIPv6 ¦ì§}Ãş«¬
-		ÀRºA³]©wGUA©MLLA¡A°ÊºA³]©wIPv6 GUA¦í§}¡A°ÊºA³]©wIPv6 LLA¦í§}
-		IPv6¼s¼½¦ì¸m¡A¤lºô¸ô IPv6 ºô¸ô
+		IPv4 å•é¡Œï¼ŒIPv6 ä½å€è¡¨ç¤ºæ–¹æ³•ï¼ŒIPv6 ä½å€é¡å‹
+		éœæ…‹è¨­å®šGUAå’ŒLLAï¼Œå‹•æ…‹è¨­å®šIPv6 GUAä½å€ï¼Œå‹•æ…‹è¨­å®šIPv6 LLAä½å€
+		IPv6å»£æ’­ä½ç½®ï¼Œå­ç¶²è·¯ IPv6 ç¶²è·¯
 		-
-		GUA (Global Unicast Address¡A¥ş°ì³æ¼½¦í§})
-		LLA (Local Link Address¡A¥»¦aÃìµ²¦í§})
+		GUA (Global Unicast Addressï¼Œå…¨åŸŸå–®æ’­ä½å€)
+		LLA (Local Link Addressï¼Œæœ¬åœ°éˆçµä½å€)
 
 	13 ICMP
-		ICMP °T®§¡APing ´ú¸Õ©M Traceroute ´ú¸Õ
+		ICMP è¨Šæ¯ï¼ŒPing æ¸¬è©¦å’Œ Traceroute æ¸¬è©¦
 		-
-		ICMP (Internet Control Message Protocol¡A³sºô±±¨î°T®§¨ó©w)
+		ICMP (Internet Control Message Protocolï¼Œé€£ç¶²æ§åˆ¶è¨Šæ¯å”å®š)
 
 Week06-07:
 	Modules 14 - 15: Network Application Communications
 	14 Transport Layer
-		¸ê®Æ¶Ç¿é¡ATCP ·§Æ[¡AUDP ·§­z¡A³s±µ°ğ¸¹
-		TCP³q«H¹Lµ{¡A¥i¾a©Ê»P¬y¶q±±¨î¡AUDP ³q°T
+		è³‡æ–™å‚³è¼¸ï¼ŒTCP æ¦‚è§€ï¼ŒUDP æ¦‚è¿°ï¼Œé€£æ¥åŸ è™Ÿ
+		TCPé€šä¿¡éç¨‹ï¼Œå¯é æ€§èˆ‡æµé‡æ§åˆ¶ï¼ŒUDP é€šè¨Š
 		-
-		TCP (Transmission Control Protocol¡A¶Ç¿é±±¨î¨ó©w)
-		UDP (User Datagram Protocol¡A¥Î¤á¸ê®Æ¤ù¨ó©w)
+		TCP (Transmission Control Protocolï¼Œå‚³è¼¸æ§åˆ¶å”å®š)
+		UDP (User Datagram Protocolï¼Œç”¨æˆ¶è³‡æ–™ç‰‡å”å®š)
 
 	15 Application Layer
-		À³¥Î¼h¡B®i¥Ü¼h©M·|Ä³¼h¡A¹ïµ¥¦¡ºô¸ô
-		ºô¸ô©M¹q¤l¶l¥ó³q°T¨ó©w¡AIP ©w§}ªA°È¡AÀÉ®×¦@¨ÉªA°È
+		æ‡‰ç”¨å±¤ã€å±•ç¤ºå±¤å’Œæœƒè­°å±¤ï¼Œå°ç­‰å¼ç¶²è·¯
+		ç¶²è·¯å’Œé›»å­éƒµä»¶é€šè¨Šå”å®šï¼ŒIP å®šå€æœå‹™ï¼Œæª”æ¡ˆå…±äº«æœå‹™
 
 	Modules 16 - 17: Building and Securing a Small Network
 	16 Network Security Fundamentals
-		¦w¥şªº«Â¯Ù¤Î®zÂI¡Aºô¸ô§ğÀ»¡Aºô¸ô§ğÀ»½w¸Ñ¡A¸Ë¸mªº¦w¥ş
+		å®‰å…¨çš„å¨è„…åŠå¼±é»ï¼Œç¶²è·¯æ”»æ“Šï¼Œç¶²è·¯æ”»æ“Šç·©è§£ï¼Œè£ç½®çš„å®‰å…¨
 
 	17 Build a Small Network
-		¤p«¬ºô¸ô¤¤ªº¸Ë¸m¡A¤p«¬ºô¸ôÀ³¥Îµ{¦¡©M³q°T¨ó©w
-		©µ®i¨ì¸û¤jªººô¸ô¡AÅçÃÒ³s³q©Ê
-		¥D¾÷©M IOS ©R¥O¡A¬G»Ù±Æ°£¤èªk¡A¬G»Ù±Æ°£³õ´º
+		å°å‹ç¶²è·¯ä¸­çš„è£ç½®ï¼Œå°å‹ç¶²è·¯æ‡‰ç”¨ç¨‹å¼å’Œé€šè¨Šå”å®š
+		å»¶å±•åˆ°è¼ƒå¤§çš„ç¶²è·¯ï¼Œé©—è­‰é€£é€šæ€§
+		ä¸»æ©Ÿå’Œ IOS å‘½ä»¤ï¼Œæ•…éšœæ’é™¤æ–¹æ³•ï¼Œæ•…éšœæ’é™¤å ´æ™¯
 
-Week08: ´Á¤¤¤W¾÷¦Ò
+Week08: æœŸä¸­ä¸Šæ©Ÿè€ƒ
 	CCNA_1 Final Exam, Final Skills Exam, and Course Feedback
 
 
-Week09: ´Á¤¤¦Ò¶g
+Week09: æœŸä¸­è€ƒé€±
 	CCNA2 Switching, Routing, and Wireless Essentials (SRWE)
 	Modules 1 - 4: Switching Concepts, VLANs, and InterVLAN Routing
 	01 Basic Device Configuration
-		¨Ï¥Îªì©l°t¸m³]©w¥æ´«¾¹¡A³]©w¥æ´«¾¹³s±µ°ğ
-		¦w¥ş»·ºİ³X°İ¡A°ò¥»¸ô¥Ñ¾¹³]©w¡AÅçÃÒª½³qºô¸ô
+		ä½¿ç”¨åˆå§‹é…ç½®è¨­å®šäº¤æ›å™¨ï¼Œè¨­å®šäº¤æ›å™¨é€£æ¥åŸ 
+		å®‰å…¨é ç«¯è¨ªå•ï¼ŒåŸºæœ¬è·¯ç”±å™¨è¨­å®šï¼Œé©—è­‰ç›´é€šç¶²è·¯
 
 	02 Switching Concepts
-		°T®ØÂà°e¡A°Ï°ì¶¡¥æ´«
+		è¨Šæ¡†è½‰é€ï¼Œå€åŸŸé–“äº¤æ›
 
 Week10:
 	03 VLANs
-		VLAN ·§½×¡A¦h¥æ´«Àô¹Ò¤¤ªº VLAN
-		VLAN ³]©w¡AVLAN °©·F¡A°ÊºA°©·F¨ó©w
+		VLAN æ¦‚è«–ï¼Œå¤šäº¤æ›ç’°å¢ƒä¸­çš„ VLAN
+		VLAN è¨­å®šï¼ŒVLAN éª¨å¹¹ï¼Œå‹•æ…‹éª¨å¹¹å”å®š
 
 	04 Inter-VLAN Routing
-		VLAN¶¡¸ô¥Ñ¹B§@­ì²z¡A§Àºİ¸ô¥Ñ¾¹VLAN¶¡¸ô¥ÑÂ¶°e
-		§Q¥Î²Ä3¼h¥æ´«¾¹§@VLAN¶¡¸ô¥ÑÂ¶°e¡A°£¿ùVLAN¶¡¸ô¥ÑÂ¶°e
+		VLANé–“è·¯ç”±é‹ä½œåŸç†ï¼Œå°¾ç«¯è·¯ç”±å™¨VLANé–“è·¯ç”±ç¹é€
+		åˆ©ç”¨ç¬¬3å±¤äº¤æ›å™¨ä½œVLANé–“è·¯ç”±ç¹é€ï¼Œé™¤éŒ¯VLANé–“è·¯ç”±ç¹é€
 
 Week11:
 	Modules 5 - 6: Redundant Networks
 	05 STP
-		STP¥Øªº¡ASTP¹B§@­ì²z¡ASTPºt¶i
+		STPç›®çš„ï¼ŒSTPé‹ä½œåŸç†ï¼ŒSTPæ¼”é€²
 		-
-		STP (Spanning Tree Protocol¡A©µ¦ù¾ğ¨ó©w)
+		STP (Spanning Tree Protocolï¼Œå»¶ä¼¸æ¨¹å”å®š)
 
 	06 Etherchannel
-		¤A¤Ó³q¹D¹B§@­ì²z¡A³]©w¤A¤Ó³q¹D¡AÅçÃÒ¤Î°£¿ù¤A¤Ó³q¹D
+		ä¹™å¤ªé€šé“é‹ä½œåŸç†ï¼Œè¨­å®šä¹™å¤ªé€šé“ï¼Œé©—è­‰åŠé™¤éŒ¯ä¹™å¤ªé€šé“
 
 Week12:
 	Modules 7 - 9: Available and Reliable Networks
 	07 DHCPv4
-		DHCPv4·§©À¡A³]©w«ä¬ì IOS DHCPv4 ¦øªA¾¹¡A³]©wDHCPv4«È¤áºİ
+		DHCPv4æ¦‚å¿µï¼Œè¨­å®šæ€ç§‘ IOS DHCPv4 ä¼ºæœå™¨ï¼Œè¨­å®šDHCPv4å®¢æˆ¶ç«¯
 		-
-		DHCP (Dynamic Host Configuration Protocol¡A°ÊºA¥D¾÷²ÕºA¨ó©w)
+		DHCP (Dynamic Host Configuration Protocolï¼Œå‹•æ…‹ä¸»æ©Ÿçµ„æ…‹å”å®š)
 
 	08 SLAAC and DHCPv6 Concepts
-		IPv6¥ş°ì³æ¼½¦í§}«ü¬£¡ASLAAC¡ADHCPv6¡A³]©wDHCPv6¦øªA¾¹
+		IPv6å…¨åŸŸå–®æ’­ä½å€æŒ‡æ´¾ï¼ŒSLAACï¼ŒDHCPv6ï¼Œè¨­å®šDHCPv6ä¼ºæœå™¨
 		-
-		SLAAC (StateLess Address Auto-Configuration¡AµLª¬ºA¦í§}¦Û°Ê³]©w)
+		SLAAC (StateLess Address Auto-Configurationï¼Œç„¡ç‹€æ…‹ä½å€è‡ªå‹•è¨­å®š)
 
 	09 FHRP Concepts
-		­º¯¸¤¾¾l¨ó©w¡AHSRP
+		é¦–ç«™å†—é¤˜å”å®šï¼ŒHSRP
 		-
-		FHRP (First Hop Redundancy Protocol¡A­º¯¸¤¾¾l¨ó©w)
-		HSRP (Hot Standby Router Protocol¡A¼ö«İ¾÷¸ô¥Ñ¾¹¨ó©w)
+		FHRP (First Hop Redundancy Protocolï¼Œé¦–ç«™å†—é¤˜å”å®š)
+		HSRP (Hot Standby Router Protocolï¼Œç†±å¾…æ©Ÿè·¯ç”±å™¨å”å®š)
 
 Week13:
 	Modules 10 - 13: L2 Security and WLANs
 	10 LAN Security Concepts
-		ºİÂI¦w¥ş¡A¦s¨ú±±¨î¡A²Ä2¼h¦w¥ş«Â¯Ù¡AMAC¦í§}ªí§ğÀ»¡A°Ïºô§ğÀ»
+		ç«¯é»å®‰å…¨ï¼Œå­˜å–æ§åˆ¶ï¼Œç¬¬2å±¤å®‰å…¨å¨è„…ï¼ŒMACä½å€è¡¨æ”»æ“Šï¼Œå€ç¶²æ”»æ“Š
 
 	11 Switch Security Configuration
-		¹ê§@³s±µ°ğ¦w¥ş©Ê¡A´î½wVLAN§ğÀ»¡A´î½wDHCP§ğÀ»
-		´î½wARP§ğÀ»¡A´î½wSTP§ğÀ»
+		å¯¦ä½œé€£æ¥åŸ å®‰å…¨æ€§ï¼Œæ¸›ç·©VLANæ”»æ“Šï¼Œæ¸›ç·©DHCPæ”»æ“Š
+		æ¸›ç·©ARPæ”»æ“Šï¼Œæ¸›ç·©STPæ”»æ“Š
 
 	12 WLAN Concepts
-		µL½uÂ²¤¶¡AWLAN¤¸¥ó¡AWLAN¹B§@­ì²z
-		CAPWAP¹B§@­ì²z¡AÀW¹DºŞ²z¡AWLAN«Â¯Ù¡A«OÅ@WLAN
+		ç„¡ç·šç°¡ä»‹ï¼ŒWLANå…ƒä»¶ï¼ŒWLANé‹ä½œåŸç†
+		CAPWAPé‹ä½œåŸç†ï¼Œé »é“ç®¡ç†ï¼ŒWLANå¨è„…ï¼Œä¿è­·WLAN
 		-
-		WLAN (Wireless Local Area Network¡AµL½u°Ïºô)
-		CAPWAP (Control And Provisioning of Wireless Access Points¡A±±¨î¤Î³¡¸pµL½u¦s¨úÂI)
+		WLAN (Wireless Local Area Networkï¼Œç„¡ç·šå€ç¶²)
+		CAPWAP (Control And Provisioning of Wireless Access Pointsï¼Œæ§åˆ¶åŠéƒ¨ç½²ç„¡ç·šå­˜å–é»)
 
 	13 WLAN Configuration
-		³]©w»·¦aWLAN¡AWLC¤W³]©w°ò¥»WLAN¡AWLC¤W³]©wWPA2¥ø·~¯ÅWLAN¡A°£¿ùWLAN°İÃD
+		è¨­å®šé åœ°WLANï¼ŒWLCä¸Šè¨­å®šåŸºæœ¬WLANï¼ŒWLCä¸Šè¨­å®šWPA2ä¼æ¥­ç´šWLANï¼Œé™¤éŒ¯WLANå•é¡Œ
 		-
-		WLC (Wireless LAN Controller¡AµL½u°Ïºô±±¨î¾¹)
+		WLC (Wireless LAN Controllerï¼Œç„¡ç·šå€ç¶²æ§åˆ¶å™¨)
 
 Week14:
 Week15:
 	Modules 14 - 16: Routing Concepts and Configuration
 	14 Routing Concepts
-		¸ô®|¨M©w¡A«Ê¥]Âà°e¡A°ò¥»¸ô¥Ñ¾¹³]©w½Æ²ß
-		IP¸ô¥Ñªí¡AÀRºA¤Î°ÊºA¸ô¥ÑÂà°e
+		è·¯å¾‘æ±ºå®šï¼Œå°åŒ…è½‰é€ï¼ŒåŸºæœ¬è·¯ç”±å™¨è¨­å®šè¤‡ç¿’
+		IPè·¯ç”±è¡¨ï¼Œéœæ…‹åŠå‹•æ…‹è·¯ç”±è½‰é€
 
 	15 IP Static Routing
-		ÀRºA¸ô¥Ñ¡A³]©wIPÀRºA¸ô¥Ñ¡A³]©wIP¹w³]ÀRºA¸ô¥Ñ
-		³]©w¯B°ÊÀRºA¸ô¥Ñ¡A³]©wÀRºA¥D¾÷¸ô¥Ñ
+		éœæ…‹è·¯ç”±ï¼Œè¨­å®šIPéœæ…‹è·¯ç”±ï¼Œè¨­å®šIPé è¨­éœæ…‹è·¯ç”±
+		è¨­å®šæµ®å‹•éœæ…‹è·¯ç”±ï¼Œè¨­å®šéœæ…‹ä¸»æ©Ÿè·¯ç”±
 
 	16 Troubleshoot Static and Default Routes
-		ÀRºA¸ô¥Ñ¤Uªº«Ê¥]³B²z¡A°£¿ùIPv4ÀRºA¤Î¹w³]¸ô¥Ñ³]©w
+		éœæ…‹è·¯ç”±ä¸‹çš„å°åŒ…è™•ç†ï¼Œé™¤éŒ¯IPv4éœæ…‹åŠé è¨­è·¯ç”±è¨­å®š
 
-Week16: ´Á¥½¤W¾÷¦Ò
+Week16: æœŸæœ«ä¸Šæ©Ÿè€ƒ
 	CCNA_2 Final Exam, Final Skills Exam, and Course Feedback
 
-Week17: ´Á¥½¦Ò¶g
+Week17: æœŸæœ«è€ƒé€±
         Review and QA Activity
 
-Week18: ¼u©Ê±Ğ¾Ç¶g
+Week18: å½ˆæ€§æ•™å­¸é€±
         Intoduction to CCNA Routing and Switching Certification
 
-®Ã. ±Â½Ò¤è¦¡: »·¶Z±Ğ¾Ç
-¨h. ±Ğ¾Ç³]³Æ: ¹q¸£, ¤Tºj§ë¼v¾÷
-¬B. ±Ğ§÷½Ò¥»:
-	±Ğ§÷¦Ò¸Õ¥­¥x https://www.netacad.com/
-	Â÷½u±Ğ§÷     https://mail.im.tku.edu.tw/~seke/course26/ccna12/ccna/
+æŒ. æˆèª²æ–¹å¼: é è·æ•™å­¸
+ç–. æ•™å­¸è¨­å‚™: é›»è…¦, ä¸‰æ§æŠ•å½±æ©Ÿ
+æ‹¾. æ•™æèª²æœ¬:
+	æ•™æè€ƒè©¦å¹³å° https://www.netacad.com/
+	é›¢ç·šæ•™æ     https://mail.im.tku.edu.tw/~seke/course26/ccna12/ccna/
 
-¬B³ü. °Ñ¦Ò®ÑÄy :
+æ‹¾å£¹. åƒè€ƒæ›¸ç± :
 
 	CCNA 200-301 Official Cert Guide, Volume 1 (English) 1st Ed., W. Odom , Cisco Press, 2020
 	CCNA 200-301 Official Cert Guide, Volume 2 (English) 1st Ed., W. Odom , Cisco Press, 2020
 	-
-	CCNA 200-301 ±M·~»{ÃÒ¤â¥U, Volume 1, Odom, ùÖ®p, 2021
-	CCNA 200-301 ±M·~»{ÃÒ¤â¥U, Volume 2, Odom, ùÖ®p, 2021
+	CCNA 200-301 å°ˆæ¥­èªè­‰æ‰‹å†Š, Volume 1, Odom, ç¢å³°, 2021
+	CCNA 200-301 å°ˆæ¥­èªè­‰æ‰‹å†Š, Volume 2, Odom, ç¢å³°, 2021
 
-¬B¶L. ¦¨ÁZ¦Ò®Ö¤è¦¡:
-	´Á¤¤30%¡A´Á¥½30%¡A§@·~30%¡A¹ê²ß10%
-	¨ä¤¤¡A´Á¤¤30%=CCNA_1 Final Examµ§¸Õ + Final Skills Exam¾Ş§@
-	      ´Á¥½30%=CCNA_2 Final Examµ§¸Õ + Final Skills Exam¾Ş§@
-	      §@·~30%=¦ÛCCNA_1 + CCNA_2¨ú07,09-13¦@6¦¸½m²ß¦Ò§@¥­§¡¡A¶·¤W¶Ç±o¤À¤Î­q¥¿Â^¹Ï
-	      ¹ê²ß10%=5% NetAcad: Introduction to Cybersecurity ºô¸ô¦w¥ş¤¶²Ğ Course Final Exam
-		      5% ´Áªì°İ¨÷,W1,W2,W10ÂI¦W,´Á¥½°İ¨÷
+æ‹¾è²³. æˆç¸¾è€ƒæ ¸æ–¹å¼:
+	æœŸä¸­30%ï¼ŒæœŸæœ«30%ï¼Œä½œæ¥­30%ï¼Œå¯¦ç¿’10%
+	å…¶ä¸­ï¼ŒæœŸä¸­30%=CCNA_1 Final Examç­†è©¦ + Final Skills Examæ“ä½œ
+	      æœŸæœ«30%=CCNA_2 Final Examç­†è©¦ + Final Skills Examæ“ä½œ
+	      ä½œæ¥­30%=è‡ªCCNA_1 + CCNA_2å–07,09-13å…±6æ¬¡ç·´ç¿’è€ƒä½œå¹³å‡ï¼Œé ˆä¸Šå‚³å¾—åˆ†åŠè¨‚æ­£æ“·åœ–
+	      å¯¦ç¿’10%=5% NetAcad: Introduction to Cybersecurity ç¶²è·¯å®‰å…¨ä»‹ç´¹ Course Final Exam
+		      5% æœŸåˆå•å·,W1,W2,W10é»å,æœŸæœ«å•å·
 
-¬B°Ñ. ³Æ¦Ò:
+æ‹¾åƒ. å‚™è€ƒ:
 
 200-301 CCNA Routing and Switching
 
-A.-- ºô¸ô³W¹º»P¹ê§@ ¤W¾Ç´ÁCCNA½m²ß¦Ò²M³æ *¬°¥²¥æ6¦¸§@·~--
+A.-- ç¶²è·¯è¦åŠƒèˆ‡å¯¦ä½œ ä¸Šå­¸æœŸCCNAç·´ç¿’è€ƒæ¸…å–® *ç‚ºå¿…äº¤6æ¬¡ä½œæ¥­--
 	--- CCNA_1 ---
 01	Checkpoint Exam: Basic Network Connectivity and Communications Exam
 02	Checkpoint Exam: Ethernet Concepts Exam
@@ -246,8 +246,8 @@ A.-- ºô¸ô³W¹º»P¹ê§@ ¤W¾Ç´ÁCCNA½m²ß¦Ò²M³æ *¬°¥²¥æ6¦¸§@·~--
 07*	CCNA: Introduction to Networks Practice Final Exam
 08	ITN Practice PT Skills Assessment (PTSA)
 	-
-	CCNA: Introduction to Networks Course Final Exam (´Á¤¤¦Ò)
-	ITN Final Skills Exam (PTSA) (´Á¤¤¦Ò)
+	CCNA: Introduction to Networks Course Final Exam (æœŸä¸­è€ƒ)
+	ITN Final Skills Exam (PTSA) (æœŸä¸­è€ƒ)
 	Course Feedback
 
 	--- CCNA_2 ---
@@ -262,15 +262,15 @@ A.-- ºô¸ô³W¹º»P¹ê§@ ¤W¾Ç´ÁCCNA½m²ß¦Ò²M³æ *¬°¥²¥æ6¦¸§@·~--
 16	SRWE Practice PT Skills Assessment (PTSA) - Part 1
 17	SRWE Practice PT Skills Assessment (PTSA) - Part 2
 	-
-	CCNA: Switching, Routing, and Wireless Essentials Course Final Exam (´Á¥½¦Ò)
-	SRWE Final Skills Exam (PTSA) (´Á¥½¦Ò)
+	CCNA: Switching, Routing, and Wireless Essentials Course Final Exam (æœŸæœ«è€ƒ)
+	SRWE Final Skills Exam (PTSA) (æœŸæœ«è€ƒ)
 	Course Feedback
 
 ----------------------
-100=6¦¸§@·~¦û30%+2¦¸¤j¦Ò¦û60%+¹ê²ß¦û10%
+100=6æ¬¡ä½œæ¥­ä½”30%+2æ¬¡å¤§è€ƒä½”60%+å¯¦ç¿’ä½”10%
 
 
-B.-- Introduction to Cybersecurity, v3.0 ºô¸ô¦w¥ş¤¶²Ğ
+B.-- Introduction to Cybersecurity, v3.0 ç¶²è·¯å®‰å…¨ä»‹ç´¹
  My Knowledge Check
  Course Navigation Tutorial
 
@@ -312,29 +312,29 @@ B.-- Introduction to Cybersecurity, v3.0 ºô¸ô¦w¥ş¤¶²Ğ
        *Course Final Exam
         End of Course Survey
 
-C.-- ºô¸ô³W¹º»P¹ê§@ ¤U¾Ç´Á¤º®e --
-       CCNA_3 Enterprise Networking, Security, and Automation (ENSA) ¥ø·~³sºô¦w¥ş¦Û°Ê¤Æ
+C.-- ç¶²è·¯è¦åŠƒèˆ‡å¯¦ä½œ ä¸‹å­¸æœŸå…§å®¹ --
+       CCNA_3 Enterprise Networking, Security, and Automation (ENSA) ä¼æ¥­é€£ç¶²å®‰å…¨è‡ªå‹•åŒ–
         -----
-        - OSPF Concepts and Configuration ¶}©ñ¦¡³Ìµu¸ô®|Àu¥ıªº¸ô¥Ñ·§©À¤Î²ÕºA³]©w
+        - OSPF Concepts and Configuration é–‹æ”¾å¼æœ€çŸ­è·¯å¾‘å„ªå…ˆçš„è·¯ç”±æ¦‚å¿µåŠçµ„æ…‹è¨­å®š
         01 Single-Area OSPFv2 Concepts
         02 Single-Area OSPFv2 Configuration
 
-        - CyberSecurity ºô¸ô¦w¥ş
+        - CyberSecurity ç¶²è·¯å®‰å…¨
         03 Network Security Concepts
         04 ACL Concepts
         05 ACLs for IPv4 Configuration
         06 NAT for IPv4
 
-        - WAN Concepts ¼s°ìºô¸ô·§©À
+        - WAN Concepts å»£åŸŸç¶²è·¯æ¦‚å¿µ
         07 WAN Concepts
         08 VPN and IPsec Concepts
 
-        - Optimize, Monitor, and Troubleshoot Networks Àu¤ÆºÊµø¤Î¶EÂ_ºô¸ô
+        - Optimize, Monitor, and Troubleshoot Networks å„ªåŒ–ç›£è¦–åŠè¨ºæ–·ç¶²è·¯
         09 QoS Concepts
         10 Network Management
         11 Network Design
         12 Network Troubleshooting
 
-        - Emerging Network Technologies ·s¿³ºô¸ô§Ş³N
+        - Emerging Network Technologies æ–°èˆˆç¶²è·¯æŠ€è¡“
         13 Network Virtualization
         14 Network Automation
