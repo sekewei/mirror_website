@@ -1,23 +1,23 @@
-115-1 ²H¦¿¤j¾Ç115¾Ç¦~«×²Ä1¾Ç´Á½Òµ{±Ğ¾Ç­p¹ºªí
+115-1 æ·¡æ±Ÿå¤§å­¸115å­¸å¹´åº¦ç¬¬1å­¸æœŸèª²ç¨‹æ•™å­¸è¨ˆåŠƒè¡¨
 
-³ü. ¬ì¥Ø¦WºÙ: ¶³ºİªA°È¬[ºc¹ê°È
+å£¹. ç§‘ç›®åç¨±: é›²ç«¯æœå‹™æ¶æ§‹å¯¦å‹™
 
-¶L. ±Â½Ò¦Ñ®v: 	ÃQ¥@ªN	Email: sekewei@mail.tku.edu.tw
+è²³. æˆèª²è€å¸«: 	é­ä¸–æ°	Email: sekewei@mail.tku.edu.tw
 
-    §U±Ğ:	§Å©[¶P Email: 614630290@o365.tku.edu.tw
+    åŠ©æ•™:	å·«å¤è³€ Email: 614630290@o365.tku.edu.tw
 
-    »·¶Z½Òµ{±Ğ¾Ç¥­¥x:
+    é è·èª²ç¨‹æ•™å­¸å¹³å°:
     	https://iclass.tku.edu.tw/course/265099/content#/
     	https://awsacademy.instructure.com
 
-°Ñ. ¶}½Ò¨t©Ò¯Z¯Å: ¸êºŞ¨t¥|¦~¯Å
-¸v. ¥²¿ï­×: ¿ï
-¥î. ¾Ç¤À¼Æ: 2¾Ç¤À. ¨C¶g¤W½Ò2¤p®É
-³°. ¥ı­×¬ì¥Ø: µL
-¬m. ±Ğ¾Ç¤º®e¤Î¶i«×:
+åƒ. é–‹èª²ç³»æ‰€ç­ç´š: è³‡ç®¡ç³»å››å¹´ç´š
+è‚†. å¿…é¸ä¿®: é¸
+ä¼. å­¸åˆ†æ•¸: 2å­¸åˆ†. æ¯é€±ä¸Šèª²2å°æ™‚
+é™¸. å…ˆä¿®ç§‘ç›®: ç„¡
+æŸ’. æ•™å­¸å…§å®¹åŠé€²åº¦:
 
-	Academy Cloud Foundations ¶³°òÂ¦
-Week01: ¨Ó®Õ¤é1
+	Academy Cloud Foundations é›²åŸºç¤
+Week01: ä¾†æ ¡æ—¥1
 	Introduction
 	  Pre-Course Survey
 	  Trends in Cloud Computing
@@ -27,7 +27,7 @@ Week01: ¨Ó®Õ¤é1
 	  Course Support
 	  General Discussion
 
-	Module 1- Cloud Concepts Overview ¶³·§©À·§Äı
+	Module 1- Cloud Concepts Overview é›²æ¦‚å¿µæ¦‚è¦½
 	  Introduction Video
 	  Section 1 Video - Introduction to cloud computing
 	  Section 2 Video - Advantages of the Cloud
@@ -37,8 +37,8 @@ Week01: ¨Ó®Õ¤é1
 	  Student Guide
 	  Module 1 Knowledge Check
 
-Week02: ¨Ó®Õ¤é2
-	Module 2- Cloud Economics and Billing ¶³¸gÀÙ¾Ç©M±b³æ
+Week02: ä¾†æ ¡æ—¥2
+	Module 2- Cloud Economics and Billing é›²ç¶“æ¿Ÿå­¸å’Œå¸³å–®
 	  Introduction Video
 	  Section 1 Video - Fundamentals of Pricing
 	  Section 2 Video - Total Cost of Ownership
@@ -52,7 +52,7 @@ Week02: ¨Ó®Õ¤é2
 	  Module 2 Knowledge Check
 
 Week03-04:
-	Module 3- AWS Global Infrastructure Overview ¥ş²y°òÂ¦³]¬I·§Äı
+	Module 3- AWS Global Infrastructure Overview å…¨çƒåŸºç¤è¨­æ–½æ¦‚è¦½
 	  Introduction Video
 	  Section 1 Video - AWS Global Infrastructure
 	  Section 2 Video - AWS Services
@@ -61,7 +61,7 @@ Week03-04:
 	  Module 3 Knowledge Check
 
 Week05:
-	Module 4- AWS Cloud Security ¶³¦w¥ş©Ê
+	Module 4- AWS Cloud Security é›²å®‰å…¨æ€§
 	  Introduction Video
 	  Section 1 Video - AWS Shared Responsibility Model
 	  Section 2 Video - AWS IAM
@@ -76,7 +76,7 @@ Week05:
 	  Module 4 Knowledge Check
 
 Week06:
-	Module 5- Networking and Content Delivery Ápºô©M¤º®e¤Àµo
+	Module 5- Networking and Content Delivery è¯ç¶²å’Œå…§å®¹åˆ†ç™¼
 	  Introduction Video
 	  Section 1 Video - Networking Basics
 	  Section 2 Video - Amazon VPC
@@ -91,8 +91,8 @@ Week06:
 	  Module 5 Knowledge Check
 
 Week07-08:
-Week09: ´Á¤¤¦Ò¶g
-	Module 6- Compute ­pºâ
+Week09: æœŸä¸­è€ƒé€±
+	Module 6- Compute è¨ˆç®—
 	  Introduction Video
 	  Section 1 Video - Compute Services Overview
 	  Section 2 Video - Amazon EC2 Part 1
@@ -108,16 +108,16 @@ Week09: ´Á¤¤¦Ò¶g
 	  Student Guide
 	  Module 6 Knowledge Check
 
-Week10: ¨Ó®Õ¤é3
-	Review and Test (¤W¾÷ÀË©w¦Ò)
+Week10: ä¾†æ ¡æ—¥3
+	Review and Test (ä¸Šæ©Ÿæª¢å®šè€ƒ)
 
 Week11:
-	Module 6- Compute ­pºâ
+	Module 6- Compute è¨ˆç®—
 	  Section 8 Video - Introduction to AWS Elastic Beanstalk
 	  Activity - AWS Elastic Beanstalk
 
 Week12:
-	Module 7- Storage ¦sÀx
+	Module 7- Storage å­˜å„²
 	  Introduction Video
 	  Section 1 Video - AWS EBS
 	  Console Demonstrations - EBS
@@ -133,7 +133,7 @@ Week12:
 	  Module 7 Knowledge Check
 
 Week13:
-	Module 8- Database ¼Æ¾Ú®w
+	Module 8- Database æ•¸æ“šåº«
 	  Introduction Video
 	  Section 1 Video - Amazon RDS
 	  Console Demonstration - RDS
@@ -146,8 +146,8 @@ Week13:
 	  Student Guide
 	  Module 8 Knowledge Check
 
-Week14-15: ¨Ó®Õ¤é4
-	Module 10- Auto Scaling and Monitoring ¦Û°ÊÂX®i©MºÊ±±
+Week14-15: ä¾†æ ¡æ—¥4
+	Module 10- Auto Scaling and Monitoring è‡ªå‹•æ“´å±•å’Œç›£æ§
 	  Introduction Video
 	  Section 1 Video - Elastic Load Balancing
 	  Section 2 Video - Amazon CloudWatch
@@ -157,11 +157,11 @@ Week14-15: ¨Ó®Õ¤é4
 	  Student Guide
 	  Module 10 Knowledge Check
 
-Week16: ¨Ó®Õ¤é5
-	´Á¥½¤À²Õ§@«~®i¥Ü
+Week16: ä¾†æ ¡æ—¥5
+	æœŸæœ«åˆ†çµ„ä½œå“å±•ç¤º
 
-Week17: ´Á¥½¦Ò¶g
-	Module 9- Cloud Architecture ¶³¬[ºc
+Week17: æœŸæœ«è€ƒé€±
+	Module 9- Cloud Architecture é›²æ¶æ§‹
 	  Introduction Video
 	  Section 1 Video - AWS Well-Architected Framework Design Principles
 	  Section 2 Video - Operational Excellence
@@ -175,7 +175,7 @@ Week17: ´Á¥½¦Ò¶g
 	  Student Guide
 	  Module 9 Knowledge Check
 
-Week18: ¼u©Ê±Ğ¾Ç¶g
+Week18: å½ˆæ€§æ•™å­¸é€±
         Review and QA Activity
           Course Assessment
           Sandbox Environment
@@ -194,13 +194,13 @@ Week18: ¼u©Ê±Ğ¾Ç¶g
 
 
 
-®Ã. ±Â½Ò¤è¦¡: »·¶Z±Ğ¾Ç
-¨h. ±Ğ¾Ç³]³Æ: ¹q¸£, ¤Tºj§ë¼v¾÷
-¬B. ±Ğ§÷½Ò¥»:
+æŒ. æˆèª²æ–¹å¼: é è·æ•™å­¸
+ç–. æ•™å­¸è¨­å‚™: é›»è…¦, ä¸‰æ§æŠ•å½±æ©Ÿ
+æ‹¾. æ•™æèª²æœ¬:
 	https://awsacademy.instructure.com
 	https://mail.im.tku.edu.tw/~seke/course26/aws/
 
-¬B³ü. °Ñ¦Ò®ÑÄy :
+æ‹¾å£¹. åƒè€ƒæ›¸ç± :
 
 Joe Baron (2016), AWS Certified Solutions Architect Official Study Guide: Associate Exam, Sybex, 2016
 
@@ -213,20 +213,20 @@ Architecting on AWS:
 AWS Cloud Practitioner Essentials:
 	 https://www.aws.training/Details/eLearning?id=66364
 
-AWS Certified Solutions Architect ¡V Associate:
+AWS Certified Solutions Architect â€“ Associate:
 	https://aws.amazon.com/certification/certified-solutions-architect-associate/
 
 AWS Certified Cloud Practitioner (CLF-C01) Cert Guide (Certification Guide) / Anthony Sequeira
 
 AWS Certified Cloud Practitioner All-in-One Exam Guide (Exam CLF-C01) / Daniel Carter / /
 
-¬B¶L. ¦¨ÁZ¦Ò®Ö¤è¦¡:
-	­Ó¤H: ¤p¦Ò30%¡AÀË©w20%
-	¤À²Õ: §@·~30%¡A§@«~20%
+æ‹¾è²³. æˆç¸¾è€ƒæ ¸æ–¹å¼:
+	å€‹äºº: å°è€ƒ30%ï¼Œæª¢å®š20%
+	åˆ†çµ„: ä½œæ¥­30%ï¼Œä½œå“20%
 
-¬B°Ñ. ³Æ¦Ò:
+æ‹¾åƒ. å‚™è€ƒ:
 
-A.¤p¦Ò10¦¸:
+A.å°è€ƒ10æ¬¡:
         Module 1 Knowledge Check
         Module 2 Knowledge Check
         Module 3 Knowledge Check
@@ -238,7 +238,7 @@ A.¤p¦Ò10¦¸:
         Module 9 Knowledge Check
         Module 10 Knowledge Check
 
-B.§@·~8¦¸
+B.ä½œæ¥­8æ¬¡
 	Lab 1- Introduction to AWS IAM
 	Lab 2- Build your VPC and Lauch a Web Server
 	Lab 3- Introduction to Amazon EC2
