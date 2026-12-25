@@ -1,49 +1,94 @@
 {
- "start_url": "https://lingpu.im.tku.edu.tw/share/",
+ "start_urls": [
+  "https://lingpu.im.tku.edu.tw/share/",
+  "https://lingpu.im.tku.edu.tw/course26/"
+ ],
  "host": "lingpu.im.tku.edu.tw",
- "path_prefix": "/share/",
- "crawled_at": "2026-12-25T16:10:26.634549+00:00",
- "pages_fetched": 2,
- "total_bytes_fetched": 65598,
+ "path_prefixes": [
+  "/share/",
+  "/course26/"
+ ],
+ "crawled_at": "2026-12-25T16:17:59.935106+00:00",
+ "pages_fetched": 27,
+ "total_bytes_fetched": 620466,
  "external_links_not_followed": [
   "http://lingpu.im.tku.edu.tw:3010",
   "http://lingpu.im.tku.edu.tw:3020",
   "http://lingpu.im.tku.edu.tw:3030",
   "http://lingpu.im.tku.edu.tw:3040",
   "http://lingpu.im.tku.edu.tw:35134",
+  "http://mail.im.tku.edu.tw/~seke/course18/os/mchoes/8e/",
+  "http://mail.im.tku.edu.tw/~seke/ite/ite6/",
+  "http://www.cisco.com/web/learning/exams/list.html",
   "https://abilympics2027.free.nf/",
+  "https://aws.amazon.com/tw/certification/certified-cloud-practitioner/",
+  "https://aws.amazon.com/tw/certification/certified-solutions-architect-associate/",
+  "https://awsacademy.instructure.com",
+  "https://books.google.com.tw/books?id=N2FdDgAAQBAJ",
   "https://cdn.plot.ly/plotly-2.24.1.min.js",
   "https://cdn.tailwindcss.com",
   "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+  "https://fonts.googleapis.com",
+  "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap",
+  "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap",
+  "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap",
+  "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap",
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Fira+Code:wght@400;500&display=swap",
   "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap",
+  "https://fonts.gstatic.com",
   "https://gemini.google.com/gem/11ee2f2d87b6",
   "https://gemini.google.com/gem/6696407aa910",
   "https://gemini.google.com/gem/88513241d93d",
+  "https://iclass.tku.edu.tw",
+  "https://iclass.tku.edu.tw/course/211690/content",
+  "https://iclass.tku.edu.tw/course/233365/content",
+  "https://iclass.tku.edu.tw/course/235407/content",
+  "https://iclass.tku.edu.tw/course/238919/content",
   "https://kbot.freeddns.org",
+  "https://mail.im.tku.edu.tw/~seke/course26/os2/mchoes/8e/",
   "https://mail.im.tku.edu.tw/~seke/share",
   "https://mail.tku.edu.tw/sekewei/search/",
+  "https://nabi.104.com.tw/ability/10000637",
   "https://sekewei.github.io/cwa_query/",
   "https://sekewei.github.io/ntpc_bus_query/",
   "https://sekewei.github.io/tdx_bus_query/",
   "https://sekewei.github.io/tw_cctv/",
   "https://sekewei.github.io/tw_towns/",
-  "https://tkuimaisvc.ethci.app"
+  "https://tkuimaisvc.ethci.app",
+  "https://www.aws.training/certification",
+  "https://www.cisco.com/c/en/us/training-events/training-certifications/certifications/associate/ccna.html",
+  "https://www.cisco.com/c/en/us/training-events/training-certifications/exams/current-list/ccna-200-301.html",
+  "https://www.netacad.com/"
  ],
  "same_host_outside_prefix_not_followed": [
-  "https://lingpu.im.tku.edu.tw/course26/ds/W2_G1.html",
-  "https://lingpu.im.tku.edu.tw/course26/ds/W2_G2.html",
-  "https://lingpu.im.tku.edu.tw/course26/ds/W2_HW1.html",
-  "https://lingpu.im.tku.edu.tw/course26/ds/W3_G3b.html",
-  "https://lingpu.im.tku.edu.tw/course26/ds/W4_G4c.html",
-  "https://lingpu.im.tku.edu.tw/course26/ds/W4_HW2b.html",
-  "https://lingpu.im.tku.edu.tw/course26/ds/W5_G5.html",
-  "https://lingpu.im.tku.edu.tw/course26/ds/W8_HW3.html",
   "https://lingpu.im.tku.edu.tw/staticmap?center=121.449982,25.176889&height=980&width=1024&zoom=14"
  ],
- "failed": [],
+ "failed": [
+  {
+   "url": "https://lingpu.im.tku.edu.tw/course26/ds",
+   "error": "HTTP Error 403: Forbidden"
+  },
+  {
+   "url": "https://lingpu.im.tku.edu.tw/course26/aws2",
+   "error": "HTTP Error 403: Forbidden"
+  },
+  {
+   "url": "https://lingpu.im.tku.edu.tw/course26/ccna12/ccna/",
+   "error": "HTTP Error 404: Not Found"
+  },
+  {
+   "url": "https://lingpu.im.tku.edu.tw/course26/aws/aws/",
+   "error": "HTTP Error 404: Not Found"
+  },
+  {
+   "url": "https://lingpu.im.tku.edu.tw/course26/ccna34/ccna/",
+   "error": "HTTP Error 404: Not Found"
+  }
+ ],
  "caps": {
   "max_pages": 500,
   "max_bytes": 104857600
  },
- "note": "只抓 /share/ 範圍；/course26/ 課程頁與 staticmap 在範圍外，未抓。外站連結保留原 href。"
+ "queue_remaining": [],
+ "note": "抓 /share/ 與 /course26/ 兩個範圍；staticmap 在範圍外未抓，外站連結保留原 href。course26/ds、aws2 目錄 403，ccna/、aws/ 子路徑 404，見 failed。"
 }
