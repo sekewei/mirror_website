@@ -6,9 +6,108 @@
   "content_type": "text/html",
   "bytes": 3040,
   "sha256": "5c6884bd8154316da24b0035a84226016eb1df6ef43fa83ac121e71dcac6da41",
-  "fetched_at": "2026-12-25T16:10:24.934655+00:00",
-  "bytes_stored": 3016,
-  "sha256_stored": "bd35ef4d4914d3508193fd415f0d84779647e47a9b984adc9db9799fcd83fbf5"
+  "fetched_at": "2026-12-25T16:17:12.886355+00:00",
+  "bytes_stored": 2808,
+  "sha256_stored": "bf45c74ed325c1127646e4005b45e8427a92b34ad3a5c065f5d50523ab85abad"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/",
+  "file": "course26/index.html",
+  "status": 200,
+  "content_type": "text/html",
+  "bytes": 927,
+  "sha256": "433586b74f76e92078dc01042d49a9244d17c16e856ea9ca7f5ab8082d6ab16b",
+  "fetched_at": "2026-12-25T16:17:14.329210+00:00",
+  "bytes_stored": 1212,
+  "sha256_stored": "0518be4bb1798185df54878af237295436ddba7193be908d204a90025bcbc9ad"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/ds/W2_HW1.html",
+  "file": "course26/ds/W2_HW1.html",
+  "status": 200,
+  "content_type": "text/html",
+  "bytes": 45510,
+  "sha256": "9b9a77505731e18d1bb1af0aaa33594a082a65d68f46f126488998e9801a3547",
+  "fetched_at": "2026-12-25T16:17:17.490132+00:00",
+  "bytes_stored": 45510,
+  "sha256_stored": "9b9a77505731e18d1bb1af0aaa33594a082a65d68f46f126488998e9801a3547"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/ds/W4_HW2b.html",
+  "file": "course26/ds/W4_HW2b.html",
+  "status": 200,
+  "content_type": "text/html",
+  "bytes": 66150,
+  "sha256": "2185a8f879268e34ce263644ff3df51fda5faad1c31a5977c51de95b232e0576",
+  "fetched_at": "2026-12-25T16:17:19.156285+00:00",
+  "bytes_stored": 66150,
+  "sha256_stored": "2185a8f879268e34ce263644ff3df51fda5faad1c31a5977c51de95b232e0576"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/ds/W2_G1.html",
+  "file": "course26/ds/W2_G1.html",
+  "status": 200,
+  "content_type": "text/html",
+  "bytes": 40271,
+  "sha256": "723f72e1b25a7675ad7dee4eb0b222cb163c5d20b15b0e952293c75c60c0c794",
+  "fetched_at": "2026-12-25T16:17:20.634061+00:00",
+  "bytes_stored": 40271,
+  "sha256_stored": "723f72e1b25a7675ad7dee4eb0b222cb163c5d20b15b0e952293c75c60c0c794"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/ds/W2_G2.html",
+  "file": "course26/ds/W2_G2.html",
+  "status": 200,
+  "content_type": "text/html",
+  "bytes": 58433,
+  "sha256": "2fba338c7ef6e07a8edd0df683f66eda76d9ab5f24338bf02b232632fd2c1fc3",
+  "fetched_at": "2026-12-25T16:17:21.899952+00:00",
+  "bytes_stored": 58433,
+  "sha256_stored": "2fba338c7ef6e07a8edd0df683f66eda76d9ab5f24338bf02b232632fd2c1fc3"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/ds/W3_G3b.html",
+  "file": "course26/ds/W3_G3b.html",
+  "status": 200,
+  "content_type": "text/html",
+  "bytes": 73831,
+  "sha256": "c2271394e9a19bb277e946b50cd3536ec8ba95098d81ef5c2955942b7d465ac1",
+  "fetched_at": "2026-12-25T16:17:23.640884+00:00",
+  "bytes_stored": 73831,
+  "sha256_stored": "c2271394e9a19bb277e946b50cd3536ec8ba95098d81ef5c2955942b7d465ac1"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/ds/W8_HW3.html",
+  "file": "course26/ds/W8_HW3.html",
+  "status": 200,
+  "content_type": "text/html",
+  "bytes": 64284,
+  "sha256": "b010c78763f039fe6231648528f1143098d285060688ccb73772ac9e76512b3c",
+  "fetched_at": "2026-12-25T16:17:25.301169+00:00",
+  "bytes_stored": 64284,
+  "sha256_stored": "b010c78763f039fe6231648528f1143098d285060688ccb73772ac9e76512b3c"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/ds/W4_G4c.html",
+  "file": "course26/ds/W4_G4c.html",
+  "status": 200,
+  "content_type": "text/html",
+  "bytes": 58760,
+  "sha256": "a1e4d7650ea5529d584a82dea0c5c357b784a146e0d89541195382b00adb5a66",
+  "fetched_at": "2026-12-25T16:17:27.062252+00:00",
+  "bytes_stored": 58760,
+  "sha256_stored": "a1e4d7650ea5529d584a82dea0c5c357b784a146e0d89541195382b00adb5a66"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/ds/W5_G5.html",
+  "file": "course26/ds/W5_G5.html",
+  "status": 200,
+  "content_type": "text/html",
+  "bytes": 67408,
+  "sha256": "a5b1440bcd4c14c7caaa7ce48a33c068b53dbf59931c7cd80b7c696db1823778",
+  "fetched_at": "2026-12-25T16:17:28.943755+00:00",
+  "bytes_stored": 67408,
+  "sha256_stored": "a5b1440bcd4c14c7caaa7ce48a33c068b53dbf59931c7cd80b7c696db1823778"
  },
  {
   "url": "https://lingpu.im.tku.edu.tw/share/vector_walk.html",
@@ -17,8 +116,164 @@
   "content_type": "text/html",
   "bytes": 62558,
   "sha256": "788091191a05d142ea80bda88b22b2d7f2c70074946695a29fe995d9a59028fd",
-  "fetched_at": "2026-12-25T16:10:26.325899+00:00",
+  "fetched_at": "2026-12-25T16:17:30.265705+00:00",
   "bytes_stored": 62558,
   "sha256_stored": "788091191a05d142ea80bda88b22b2d7f2c70074946695a29fe995d9a59028fd"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/sched26b.html",
+  "file": "course26/sched26b.html",
+  "status": 200,
+  "content_type": "text/html",
+  "bytes": 9707,
+  "sha256": "23860f1985ca67b214e3d77d9057fae2748ec821396584e30fe27e68c45b1088",
+  "fetched_at": "2026-12-25T16:17:31.521979+00:00",
+  "bytes_stored": 10063,
+  "sha256_stored": "1bdde6c17e462b76cd3a48ff0d73b94420806a6fdf873e1518c11c3770b9f387"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/os/",
+  "file": "course26/os/index.html",
+  "status": 200,
+  "content_type": "text/html",
+  "bytes": 1130,
+  "sha256": "9b9c38dbc38a5c8bec96ce9207f44d44d943dfbc74529e9e76649390f8486e10",
+  "fetched_at": "2026-12-25T16:17:35.232979+00:00",
+  "bytes_stored": 1186,
+  "sha256_stored": "999120d2f1a19fbbf016e2818d4284e0058be8e6d462214e0ae0b21304f8b678"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/ccna12/",
+  "file": "course26/ccna12/index.html",
+  "status": 200,
+  "content_type": "text/html",
+  "bytes": 1034,
+  "sha256": "c2170e42366a19541f0f1c5287faeb8a42da2ec1f5129b3deeacae0abfd247a9",
+  "fetched_at": "2026-12-25T16:17:37.374964+00:00",
+  "bytes_stored": 1196,
+  "sha256_stored": "9738674df52fc319bf7899ee340b7f7900ee77db9d8fbcfdcbbb49cf396775a3"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/aws/",
+  "file": "course26/aws/index.html",
+  "status": 200,
+  "content_type": "text/html",
+  "bytes": 973,
+  "sha256": "b604c5ddb27a695c956d7f0d1aa0767723ae3f18da4523a86ab5aae516ba2c7f",
+  "fetched_at": "2026-12-25T16:17:39.455382+00:00",
+  "bytes_stored": 1123,
+  "sha256_stored": "a76a52148d5291a94ed15c90a96b78c6cfa538f51afbca3dcf41df73f224ecee"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/os2/",
+  "file": "course26/os2/index.html",
+  "status": 200,
+  "content_type": "text/html",
+  "bytes": 630,
+  "sha256": "a85291150a9843f2294e53d7ffa29363956575ce958b4c029669fb23edce6ca5",
+  "fetched_at": "2026-12-25T16:17:41.595258+00:00",
+  "bytes_stored": 630,
+  "sha256_stored": "a85291150a9843f2294e53d7ffa29363956575ce958b4c029669fb23edce6ca5"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/ccna34/",
+  "file": "course26/ccna34/index.html",
+  "status": 200,
+  "content_type": "text/html",
+  "bytes": 1123,
+  "sha256": "b1d2fb7a79e4c5bd24c428ccd48844fb9555970c3391ed02f889c6433c3d2367",
+  "fetched_at": "2026-12-25T16:17:43.610925+00:00",
+  "bytes_stored": 1306,
+  "sha256_stored": "a240afeccefbddbd406dea5e830e4f44a30ec53d9a273d2a7596a675b77c2588"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/os/osguide.txt",
+  "file": "course26/os/osguide.txt",
+  "status": 200,
+  "content_type": "text/plain",
+  "bytes": 4456,
+  "sha256": "b1884fa92febfea9c4ba551734ccd12f5bf81e7a8ff062f25d79f6e90f7deff8",
+  "fetched_at": "2026-12-25T16:17:46.509617+00:00"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/os/score.txt",
+  "file": "course26/os/score.txt",
+  "status": 200,
+  "content_type": "text/plain",
+  "bytes": 7397,
+  "sha256": "4205ef401984170c8a2138c6be71c3f8792cadd909285bb21841230bcee565d6",
+  "fetched_at": "2026-12-25T16:17:47.838907+00:00"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/ccna12/ccguide.txt",
+  "file": "course26/ccna12/ccguide.txt",
+  "status": 200,
+  "content_type": "text/plain",
+  "bytes": 10175,
+  "sha256": "6916678b8127590b1efed9e81f7b3f6e5b15df351c3011c895305e83a725007b",
+  "fetched_at": "2026-12-25T16:17:49.177084+00:00"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/ccna12/score.txt",
+  "file": "course26/ccna12/score.txt",
+  "status": 200,
+  "content_type": "text/plain",
+  "bytes": 3784,
+  "sha256": "83a50c54cc9faea5e1958e2186e31965064597df40f3719052944f0f3dea5f09",
+  "fetched_at": "2026-12-25T16:17:50.924696+00:00"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/aws/awsguide.txt",
+  "file": "course26/aws/awsguide.txt",
+  "status": 200,
+  "content_type": "text/plain",
+  "bytes": 7309,
+  "sha256": "873cf58e779cf0c7c7a26b49f086348cf28a9362f51472c723ce3eef07c7d6ca",
+  "fetched_at": "2026-12-25T16:17:52.209881+00:00"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/aws/score.txt",
+  "file": "course26/aws/score.txt",
+  "status": 200,
+  "content_type": "text/plain",
+  "bytes": 3768,
+  "sha256": "accea8f05aeb4f5ca2747b6e616d5e82c93b89a9b62927f42eb62c9c56fbca00",
+  "fetched_at": "2026-12-25T16:17:54.036673+00:00"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/os2/osguide.txt",
+  "file": "course26/os2/osguide.txt",
+  "status": 200,
+  "content_type": "text/plain",
+  "bytes": 3316,
+  "sha256": "176f1a971552e9b3a5c230e148b8ca0fe4a4347f3baac41d6b5642acc4659a63",
+  "fetched_at": "2026-12-25T16:17:55.404550+00:00"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/os2/score.txt",
+  "file": "course26/os2/score.txt",
+  "status": 200,
+  "content_type": "text/plain",
+  "bytes": 5552,
+  "sha256": "15c90428f7c6d2028598b2327db6c38cd3d364cd694a5e0b5b94019e432c0ac2",
+  "fetched_at": "2026-12-25T16:17:56.673852+00:00"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/ccna34/ccguide.txt",
+  "file": "course26/ccna34/ccguide.txt",
+  "status": 200,
+  "content_type": "text/plain",
+  "bytes": 12185,
+  "sha256": "fa8c04b449a387ee8ae38694ec546221544ed75b7c5991aad4e12748e9b5b9f3",
+  "fetched_at": "2026-12-25T16:17:57.974973+00:00"
+ },
+ {
+  "url": "https://lingpu.im.tku.edu.tw/course26/ccna34/score.txt",
+  "file": "course26/ccna34/score.txt",
+  "status": 200,
+  "content_type": "text/plain",
+  "bytes": 6755,
+  "sha256": "bd443bacc4b7a677e23e10867e07e7cc673715ac5ceaf195811b4dfe9c4b6e69",
+  "fetched_at": "2026-12-25T16:17:59.634268+00:00"
  }
 ]
