@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>排隊模擬與佇列 (Queue) 演算法教學簡報</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 800: '#1e293b', 900: '#0f172a' },
+                        brand: { blue: '#2563eb', indigo: '#6366f1', amber: '#d97706', emerald: '#059669', rose: '#e11d48' }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Microsoft JhengHei', 'sans-serif'],
+                        mono: ['Fira Code', 'Consolas', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; color: #0f172a; }
+        .tab-btn.active { border-bottom-color: #2563eb; color: #2563eb; font-weight: 700; background-color: #ffffff; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .glass-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem; box-shadow: 0 1px 3px 0 rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2 bg-blue-600 text-white rounded-lg font-bold text-xl">
+                        <i class="fa-solid fa-people-line"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-slate-900 leading-tight">資料結構：排隊服務模擬 (Queue)</h1>
+                        <p class="text-xs text-slate-500">大專院校資管與資料結構課程互動簡報</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-2 text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">
+                    <span><i class="fa-solid fa-chalkboard-user text-blue-600 mr-1"></i> 講師教學簡報模式</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex border-t border-slate-200 bg-slate-50 px-4 max-w-7xl mx-auto overflow-x-auto" id="tabs-nav">
+            <button onclick="switchTab('tab1')" id="tab1-btn" class="tab-btn active px-5 py-3 border-b-2 border-transparent text-sm font-medium whitespace-nowrap hover:text-blue-600 transition-colors">
+                <i class="fa-solid fa-file-lines mr-2"></i>1. 題目與解答
+            </button>
+            <button onclick="switchTab('tab2')" id="tab2-btn" class="tab-btn px-5 py-3 border-b-2 border-transparent text-sm font-medium text-slate-600 whitespace-nowrap hover:text-blue-600 transition-colors">
+                <i class="fa-solid fa-diagram-project mr-2"></i>2. 手解思路與圖解
+            </button>
+            <button onclick="switchTab('tab3')" id="tab3-btn" class="tab-btn px-5 py-3 border-b-2 border-transparent text-sm font-medium text-slate-600 whitespace-nowrap hover:text-blue-600 transition-colors">
+                <i class="fa-solid fa-play mr-2"></i>3. 動畫模擬器
+            </button>
+            <button onclick="switchTab('tab4')" id="tab4-btn" class="tab-btn px-5 py-3 border-b-2 border-transparent text-sm font-medium text-slate-600 whitespace-nowrap hover:text-blue-600 transition-colors">
+                <i class="fa-solid fa-pen-to-square mr-2"></i>4. 課堂互動測驗
+            </button>
+            <button onclick="switchTab('tab5')" id="tab5-btn" class="tab-btn px-5 py-3 border-b-2 border-transparent text-sm font-medium text-slate-600 whitespace-nowrap hover:text-blue-600 transition-colors">
+                <i class="fa-solid fa-code mr-2"></i>5. 程式練習殼 (Java)
+            </button>
+        </nav>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+        <!-- ================= TAB 1: 題目與解答 ================= -->
+        <section id="tab1" class="tab-content active space-y-6">
+            <!-- Problem Description Banner -->
+            <div class="glass-card p-6 border-l-4 border-l-blue-600 bg-gradient-to-r from-blue-50/50 to-white">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="px-2.5 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded-full">作業主題：G4 分組練習</span>
+                    <span class="text-xs text-slate-500"><i class="fa-regular fa-clock mr-1"></i> W4~W7 作業</span>
+                </div>
+                <h2 class="text-xl font-bold text-slate-900 mb-2">單櫃台顧客排隊服務模擬 (Single-Server Queue)</h2>
+                <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                    假設有 <code class="bg-slate-100 text-blue-700 px-1.5 py-0.5 rounded font-mono">m = 1</code> 個服務櫃台，以及 <code class="bg-slate-100 text-blue-700 px-1.5 py-0.5 rounded font-mono">n = 6</code> 位顧客依序到達。請利用先進先出（FIFO）的**佇列 (Queue)** 結構模擬服務過程，計算每位顧客的等候時間與全體的平均等候時間。
+                </p>
+
+                <!-- Data Table -->
+                <div class="overflow-x-auto mb-4">
+                    <table class="min-w-full text-xs text-left text-slate-700 border border-slate-200 rounded-lg overflow-hidden">
+                        <thead class="bg-slate-100 text-slate-800 font-semibold uppercase">
+                            <tr>
+                                <th class="px-4 py-2 border-b">顧客代號</th>
+                                <th class="px-4 py-2 border-b">C1</th>
+                                <th class="px-4 py-2 border-b">C2</th>
+                                <th class="px-4 py-2 border-b">C3</th>
+                                <th class="px-4 py-2 border-b">C4</th>
+                                <th class="px-4 py-2 border-b">C5</th>
+                                <th class="px-4 py-2 border-b">C6</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white border-b">
+                                <td class="px-4 py-2 font-semibold text-slate-900 bg-slate-50">到達時點 (Arrival)</td>
+                                <td class="px-4 py-2 font-mono">5</td>
+                                <td class="px-4 py-2 font-mono">7</td>
+                                <td class="px-4 py-2 font-mono">14</td>
+                                <td class="px-4 py-2 font-mono">30</td>
+                                <td class="px-4 py-2 font-mono">32</td>
+                                <td class="px-4 py-2 font-mono">34</td>
+                            </tr>
+                            <tr class="bg-white">
+                                <td class="px-4 py-2 font-semibold text-slate-900 bg-slate-50">交易時間 (Service)</td>
+                                <td class="px-4 py-2 font-mono">9</td>
+                                <td class="px-4 py-2 font-mono">5</td>
+                                <td class="px-4 py-2 font-mono">5</td>
+                                <td class="px-4 py-2 font-mono">5</td>
+                                <td class="px-4 py-2 font-mono">5</td>
+                                <td class="px-4 py-2 font-mono">5</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Answers Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Sub-question a -->
+                <div class="glass-card p-5 hover:border-blue-300 transition-all">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-slate-900 text-base">子問題 (a)：各顧客等候時間計算</h3>
+                        <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-semibold">標準解答</span>
+                    </div>
+                    <ul class="text-sm text-slate-700 space-y-1.5 font-mono bg-slate-50 p-3 rounded border border-slate-200">
+                        <li>• C1 (到達: 5) ➔ 等候時間: <span class="font-bold text-blue-600">0</span></li>
+                        <li>• C2 (到達: 7) ➔ 等候時間: <span class="font-bold text-blue-600">7</span> (離開: 14-7)</li>
+                        <li>• C3 (到達:14) ➔ 等候時間: <span class="font-bold text-blue-600">5</span> (離開: 19-14)</li>
+                        <li>• C4 (到達:30) ➔ 等候時間: <span class="font-bold text-blue-600">0</span> (離櫃重置: 30>=24)</li>
+                        <li>• C5 (到達:32) ➔ 等候時間: <span class="font-bold text-blue-600">3</span> (離開: 35-32)</li>
+                        <li>• C6 (到達:34) ➔ 等候時間: <span class="font-bold text-blue-600">6</span> (離開: 40-34)</li>
+                    </ul>
+                </div>
+
+                <!-- Sub-question b -->
+                <div class="glass-card p-5 hover:border-blue-300 transition-all">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-slate-900 text-base">子問題 (b)：平均等候時間 (Average Waiting Time)</h3>
+                        <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-semibold">標準解答</span>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded border border-slate-200 text-sm text-slate-700 space-y-2">
+                        <p><strong>總等候時間：</strong></p>
+                        <p class="font-mono text-xs text-slate-600">0 + 7 + 5 + 0 + 3 + 6 = <span class="text-base font-bold text-indigo-600">21</span></p>
+                        <hr class="border-slate-200 my-1">
+                        <p><strong>平均等候時間：</strong></p>
+                        <p class="font-mono text-xs text-slate-600">21 / 6 顧客 = <span class="text-base font-bold text-emerald-600">3.50</span> 時間單位</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: 手解思路與圖解 ================= -->
+        <section id="tab2" class="tab-content space-y-6">
+            <!-- Concept Map SVG -->
+            <div class="glass-card p-6">
+                <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center">
+                    <i class="fa-solid fa-sitemap text-blue-600 mr-2"></i>佇列 (FIFO) 服務流程拓撲圖
+                </h3>
+                <div class="w-full bg-slate-50 rounded-lg border border-slate-200 p-4 flex justify-center">
+                    <svg viewBox="0 0 700 180" class="w-full max-w-2xl">
+                        <!-- Queue Dock -->
+                        <rect x="50" y="40" width="300" height="90" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4"/>
+                        <text x="200" y="28" text-anchor="middle" fill="#64748b" font-size="12" font-weight="bold">等待佇列 Queue (FIFO)</text>
+
+                        <!-- Customers in Queue -->
+                        <g transform="translate(70, 55)">
+                            <rect width="40" height="60" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+                            <text x="20" y="32" text-anchor="middle" fill="#3730a3" font-size="12" font-weight="bold">C6</text>
+                            <text x="20" y="48" text-anchor="middle" fill="#4338ca" font-size="9">Arr:34</text>
+                        </g>
+                        <g transform="translate(120, 55)">
+                            <rect width="40" height="60" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+                            <text x="20" y="32" text-anchor="middle" fill="#3730a3" font-size="12" font-weight="bold">C5</text>
+                            <text x="20" y="48" text-anchor="middle" fill="#4338ca" font-size="9">Arr:32</text>
+                        </g>
+                        <g transform="translate(170, 55)">
+                            <rect width="40" height="60" rx="6" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+                            <text x="20" y="32" text-anchor="middle" fill="#3730a3" font-size="12" font-weight="bold">C4</text>
+                            <text x="20" y="48" text-anchor="middle" fill="#4338ca" font-size="9">Arr:30</text>
+                        </g>
+                        <g transform="translate(220, 55)">
+                            <rect width="40" height="60" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+                            <text x="20" y="32" text-anchor="middle" fill="#92400e" font-size="12" font-weight="bold">C3</text>
+                            <text x="20" y="48" text-anchor="middle" fill="#b45309" font-size="9">Arr:14</text>
+                        </g>
+                        <g transform="translate(270, 55)">
+                            <rect width="40" height="60" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+                            <text x="20" y="32" text-anchor="middle" fill="#92400e" font-size="12" font-weight="bold">C2</text>
+                            <text x="20" y="48" text-anchor="middle" fill="#b45309" font-size="9">Arr:7</text>
+                        </g>
+
+                        <!-- Dequeue Arrow -->
+                        <path d="M 360 85 L 420 85" stroke="#2563eb" stroke-width="3" marker-end="url(#arrow)"/>
+                        <text x="390" y="75" text-anchor="middle" fill="#2563eb" font-size="10" font-weight="bold">Dequeue</text>
+
+                        <!-- Server Node -->
+                        <circle cx="510" cy="85" r="40" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+                        <text x="510" y="80" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="bold">Counter</text>
+                        <text x="510" y="96" text-anchor="middle" fill="#1d4ed8" font-size="10">m = 1</text>
+
+                        <!-- Exit Arrow -->
+                        <path d="M 560 85 L 620 85" stroke="#059669" stroke-width="3"/>
+                        <text x="590" y="75" text-anchor="middle" fill="#059669" font-size="10" font-weight="bold">Finish</text>
+
+                        <defs>
+                            <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Detailed Step Trace Table -->
+            <div class="glass-card p-6">
+                <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center">
+                    <i class="fa-solid fa-list-check text-blue-600 mr-2"></i>步驟追蹤表 (Step Trace Table)
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-xs text-left border border-slate-200 rounded-lg overflow-hidden">
+                        <thead class="bg-slate-100 text-slate-800 font-bold uppercase border-b">
+                            <tr>
+                                <th class="px-3 py-2.5">Step</th>
+                                <th class="px-3 py-2.5">Customer</th>
+                                <th class="px-3 py-2.5">到達時間 (Arr)</th>
+                                <th class="px-3 py-2.5">交易時間 (Serv)</th>
+                                <th class="px-3 py-2.5 bg-blue-50">前位離開時點 (Prev Exit)</th>
+                                <th class="px-3 py-2.5 bg-amber-50">計算判斷邏輯</th>
+                                <th class="px-3 py-2.5 font-bold text-blue-700">等候時間 (Wait)</th>
+                                <th class="px-3 py-2.5 font-bold text-emerald-700">本次離開時點 (Exit)</th>
+                                <th class="px-3 py-2.5">累計總等候 (Total)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 font-mono text-slate-700">
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-3 py-2">1</td>
+                                <td class="px-3 py-2 font-bold text-slate-900">C1</td>
+                                <td class="px-3 py-2">5</td>
+                                <td class="px-3 py-2">9</td>
+                                <td class="px-3 py-2 bg-blue-50/50">0</td>
+                                <td class="px-3 py-2 bg-amber-50/50 text-slate-600 text-xs">Arr(5) &ge; Prev(0) &rarr; 不需等待</td>
+                                <td class="px-3 py-2 font-bold text-blue-600">0</td>
+                                <td class="px-3 py-2 font-bold text-emerald-600">5 + 9 = 14</td>
+                                <td class="px-3 py-2 font-bold">0</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-3 py-2">2</td>
+                                <td class="px-3 py-2 font-bold text-slate-900">C2</td>
+                                <td class="px-3 py-2">7</td>
+                                <td class="px-3 py-2">5</td>
+                                <td class="px-3 py-2 bg-blue-50/50">14</td>
+                                <td class="px-3 py-2 bg-amber-50/50 text-slate-600 text-xs">Arr(7) &lt; Prev(14) &rarr; 等待 14-7</td>
+                                <td class="px-3 py-2 font-bold text-blue-600">7</td>
+                                <td class="px-3 py-2 font-bold text-emerald-600">14 + 5 = 19</td>
+                                <td class="px-3 py-2 font-bold">7</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-3 py-2">3</td>
+                                <td class="px-3 py-2 font-bold text-slate-900">C3</td>
+                                <td class="px-3 py-2">14</td>
+                                <td class="px-3 py-2">5</td>
+                                <td class="px-3 py-2 bg-blue-50/50">19</td>
+                                <td class="px-3 py-2 bg-amber-50/50 text-slate-600 text-xs">Arr(14) &lt; Prev(19) &rarr; 等待 19-14</td>
+                                <td class="px-3 py-2 font-bold text-blue-600">5</td>
+                                <td class="px-3 py-2 font-bold text-emerald-600">19 + 5 = 24</td>
+                                <td class="px-3 py-2 font-bold">12</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-3 py-2">4</td>
+                                <td class="px-3 py-2 font-bold text-slate-900">C4</td>
+                                <td class="px-3 py-2">30</td>
+                                <td class="px-3 py-2">5</td>
+                                <td class="px-3 py-2 bg-blue-50/50">24</td>
+                                <td class="px-3 py-2 bg-amber-50/50 text-slate-600 text-xs">Arr(30) &ge; Prev(24) &rarr; 空閒，即時服務</td>
+                                <td class="px-3 py-2 font-bold text-blue-600">0</td>
+                                <td class="px-3 py-2 font-bold text-emerald-600">30 + 5 = 35</td>
+                                <td class="px-3 py-2 font-bold">12</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-3 py-2">5</td>
+                                <td class="px-3 py-2 font-bold text-slate-900">C5</td>
+                                <td class="px-3 py-2">32</td>
+                                <td class="px-3 py-2">5</td>
+                                <td class="px-3 py-2 bg-blue-50/50">35</td>
+                                <td class="px-3 py-2 bg-amber-50/50 text-slate-600 text-xs">Arr(32) &lt; Prev(35) &rarr; 等待 35-32</td>
+                                <td class="px-3 py-2 font-bold text-blue-600">3</td>
+                                <td class="px-3 py-2 font-bold text-emerald-600">35 + 5 = 40</td>
+                                <td class="px-3 py-2 font-bold">15</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-3 py-2">6</td>
+                                <td class="px-3 py-2 font-bold text-slate-900">C6</td>
+                                <td class="px-3 py-2">34</td>
+                                <td class="px-3 py-2">5</td>
+                                <td class="px-3 py-2 bg-blue-50/50">40</td>
+                                <td class="px-3 py-2 bg-amber-50/50 text-slate-600 text-xs">Arr(34) &lt; Prev(40) &rarr; 等待 40-34</td>
+                                <td class="px-3 py-2 font-bold text-blue-600">6</td>
+                                <td class="px-3 py-2 font-bold text-emerald-600">40 + 5 = 45</td>
+                                <td class="px-3 py-2 font-bold text-indigo-600">21</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: 動畫模擬器 ================= -->
+        <section id="tab3" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Control Panel -->
+                <div class="glass-card p-5 space-y-4">
+                    <h3 class="font-bold text-slate-900 border-b pb-2 flex items-center">
+                        <i class="fa-solid fa-sliders text-blue-600 mr-2"></i>模擬控制台
+                    </h3>
+
+                    <div class="space-y-3 text-sm">
+                        <div>
+                            <label class="block font-medium text-slate-700 mb-1">預設範例 (Presets)</label>
+                            <button onclick="loadPreset('default')" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold py-1.5 px-3 rounded border border-blue-200 transition-colors text-left text-xs mb-1">
+                                <i class="fa-solid fa-rotate-right mr-1"></i> 作業預設資料 (6位顧客, m=1)
+                            </button>
+                            <button onclick="loadPreset('dense')" class="w-full bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold py-1.5 px-3 rounded border border-amber-200 transition-colors text-left text-xs">
+                                <i class="fa-solid fa-users mr-1"></i> 擁擠尖峰狀況 (連續重疊到達)
+                            </button>
+                        </div>
+
+                        <div>
+                            <label class="block font-medium text-slate-700 mb-1">播放速度 (ms/step)</label>
+                            <input type="range" id="speed-slider" min="300" max="2000" value="1000" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            <div class="flex justify-between text-xs text-slate-500 mt-1">
+                                <span>快 (0.3s)</span>
+                                <span>慢 (2.0s)</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 grid grid-cols-2 gap-2">
+                            <button id="btn-start" onclick="toggleAutoPlay()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-3 rounded text-sm transition-colors flex items-center justify-center">
+                                <i class="fa-solid fa-play mr-1.5"></i> <span id="play-text">自動播放</span>
+                            </button>
+                            <button onclick="simStepForward()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-3 rounded text-sm transition-colors flex items-center justify-center">
+                                <i class="fa-solid fa-forward-step mr-1.5"></i> 單步 (Step)
+                            </button>
+                        </div>
+                        <button onclick="resetSimulation()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-1.5 px-3 rounded text-xs transition-colors flex items-center justify-center">
+                            <i class="fa-solid fa-arrow-rotate-left mr-1"></i> 重置模擬 (Reset)
+                        </button>
+                    </div>
+
+                    <!-- Dynamic Metrics -->
+                    <div class="border-t pt-3 space-y-2">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase">即時統計數據</h4>
+                        <div class="grid grid-cols-2 gap-2 text-center">
+                            <div class="bg-slate-50 p-2 rounded border">
+                                <p class="text-xs text-slate-500">當前時間 (Time)</p>
+                                <p id="metric-time" class="text-lg font-bold font-mono text-slate-800">0</p>
+                            </div>
+                            <div class="bg-slate-50 p-2 rounded border">
+                                <p class="text-xs text-slate-500">已服務人數</p>
+                                <p id="metric-served" class="text-lg font-bold font-mono text-slate-800">0 / 6</p>
+                            </div>
+                            <div class="bg-blue-50 p-2 rounded border border-blue-100">
+                                <p class="text-xs text-blue-600">累計總等候時間</p>
+                                <p id="metric-total-wait" class="text-lg font-bold font-mono text-blue-700">0</p>
+                            </div>
+                            <div class="bg-emerald-50 p-2 rounded border border-emerald-100">
+                                <p class="text-xs text-emerald-600">平均等候時間</p>
+                                <p id="metric-avg-wait" class="text-lg font-bold font-mono text-emerald-700">0.00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Canvas Visualizer Container -->
+                <div class="lg:col-span-2 glass-card p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-bold text-slate-900 flex items-center">
+                                <i class="fa-solid fa-desktop text-blue-600 mr-2"></i> Queue 佇列視覺化動態畫布
+                            </h3>
+                            <span id="status-badge" class="px-2.5 py-0.5 bg-slate-100 text-slate-600 text-xs rounded-full font-medium">就緒 (Ready)</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-lg overflow-hidden border border-slate-200 relative">
+                            <canvas id="simCanvas" class="w-full h-80 block"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Step Explanation Box -->
+                    <div id="explanation-box" class="mt-4 p-3 bg-blue-50/70 border border-blue-200 rounded-lg text-xs text-blue-900 leading-relaxed font-mono">
+                        <i class="fa-solid fa-circle-info text-blue-600 mr-1"></i> 請點擊「自動播放」或「單步 (Step)」開始觀察佇列佇留與櫃台服務狀態。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: 課堂互動測驗 ================= -->
+        <section id="tab4" class="tab-content space-y-6">
+            <div class="glass-card p-6 max-w-3xl mx-auto space-y-6">
+                <div class="flex justify-between items-center border-b pb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">
+                            <i class="fa-solid fa-code-branch text-blue-600 mr-2"></i>佇列服務迴圈演算法（Loop Logic）觀念與追蹤測驗
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">針對 4.1 ~ 4.6 迴圈內判斷條件、時間更新與變數追蹤進行隨機出題！</p>
+                    </div>
+                    <button onclick="generateNewQuiz()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold px-3 py-1.5 rounded-lg text-xs border border-blue-200 transition-colors flex items-center">
+                        <i class="fa-solid fa-dice mr-1.5"></i> 重新出題 / 換一題
+                    </button>
+                </div>
+
+                <!-- Quiz Card -->
+                <div class="space-y-4">
+                    <!-- Dynamic Question Text -->
+                    <div id="quiz-question-container" class="bg-slate-50 p-4 rounded-lg border border-slate-200 text-sm text-slate-800 leading-relaxed">
+                        <!-- Generated by JS -->
+                    </div>
+
+                    <!-- Options Grid -->
+                    <div id="quiz-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Options generated dynamically -->
+                    </div>
+
+                    <!-- Result Feedback Banner -->
+                    <div id="quiz-feedback" class="hidden p-4 rounded-lg text-sm border font-medium space-y-2">
+                        <!-- Feedback content -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 5: 程式練習殼 (Java) ================= -->
+        <section id="tab5" class="tab-content space-y-6">
+            <div class="glass-card p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center">
+                            <i class="fa-brands fa-java text-rose-600 mr-2"></i>Java 程式實作練習殼 (Queue Implementation Skeleton)
+                        </h3>
+                        <p class="text-xs text-slate-500">使用 Standard Library <code class="bg-slate-100 px-1 rounded font-mono">java.util.ArrayDeque</code> 完成佇列模擬</p>
+                    </div>
+                    <span class="px-2.5 py-1 bg-amber-100 text-amber-800 text-xs font-semibold rounded-full">課後實作作業</span>
+                </div>
+
+                <!-- Code View Container -->
+                <div class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed border border-slate-800 shadow-inner">
+                    <pre><code class="language-java"><span class="text-purple-400">import</span> java.util.ArrayDeque;
+<span class="text-purple-400">import</span> java.util.Queue;
+
+<span class="text-slate-400">// 顧客資料結構類別</span>
+<span class="text-purple-400">class</span> <span class="text-yellow-300">Customer</span> {
+    <span class="text-blue-400">int</span> id;
+    <span class="text-blue-400">int</span> arrivalTime;
+    <span class="text-blue-400">int</span> serviceTime;
+
+    <span class="text-purple-400">public</span> <span class="text-yellow-300">Customer</span>(<span class="text-blue-400">int</span> id, <span class="text-blue-400">int</span> arrivalTime, <span class="text-blue-400">int</span> serviceTime) {
+        <span class="text-purple-400">this</span>.id = id;
+        <span class="text-purple-400">this</span>.arrivalTime = arrivalTime;
+        <span class="text-purple-400">this</span>.serviceTime = serviceTime;
+    }
+}
+
+<span class="text-purple-400">public class</span> <span class="text-yellow-300">ServiceQueueSimulation</span> {
+
+    <span class="text-purple-400">public static void</span> <span class="text-blue-300">main</span>(String[] args) {
+        <span class="text-slate-400">// 測試資料組 2 (第二組獨立驗證數據, 與課堂題目不同)</span>
+        <span class="text-blue-400">int</span>[] arrivalTimes = {<span class="text-emerald-400">2</span>, <span class="text-emerald-400">4</span>, <span class="text-emerald-400">8</span>, <span class="text-emerald-400">20</span>, <span class="text-emerald-400">22</span>};
+        <span class="text-blue-400">int</span>[] serviceTimes = {<span class="text-emerald-400">5</span>, <span class="text-emerald-400">6</span>, <span class="text-emerald-400">3</span>, <span class="text-emerald-400">8</span>, <span class="text-emerald-400">4</span>};
+
+        Queue&lt;Customer&gt; queue = <span class="text-purple-400">new</span> ArrayDeque&lt;&gt;();
+
+        <span class="text-slate-400">// 1. 將所有顧客依序 Enqueue 加入佇列</span>
+        <span class="text-purple-400">for</span> (<span class="text-blue-400">int</span> i = <span class="text-emerald-400">0</span>; i &lt; arrivalTimes.length; i++) {
+            queue.offer(<span class="text-purple-400">new</span> Customer(i + <span class="text-emerald-400">1</span>, arrivalTimes[i], serviceTimes[i]));
+        }
+
+        simulateService(queue, arrivalTimes.length);
+    }
+
+    <span class="text-purple-400">public static void</span> <span class="text-blue-300">simulateService</span>(Queue&lt;Customer&gt; queue, <span class="text-blue-400">int</span> totalCustomers) {
+        <span class="text-blue-400">int</span> prevExitTime = <span class="text-emerald-400">0</span>;
+        <span class="text-blue-400">int</span> totalWaitTime = <span class="text-emerald-400">0</span>;
+
+        System.out.println(<span class="text-emerald-300">"ID\tArrival\tService\tWaitTime\tExitTime"</span>);
+
+        <span class="text-purple-400">while</span> (!queue.isEmpty()) {
+            <span class="text-slate-400">// TODO 1: 從佇列取出 (Dequeue) 一位顧客</span>
+            <span class="text-slate-400">// Customer c = ...</span>
+
+            <span class="text-slate-400">// TODO 2: 判斷等候時間 (Wait Time)</span>
+            <span class="text-slate-400">// 若 c.arrivalTime < prevExitTime，等候時間 = prevExitTime - c.arrivalTime</span>
+            <span class="text-slate-400">// 否則，等候時間 = 0</span>
+            <span class="text-blue-400">int</span> waitTime = <span class="text-emerald-400">0</span>; <span class="text-slate-500">// 請修改此處</span>
+
+            <span class="text-slate-400">// TODO 3: 計算該顧客離開時點 (Exit Time)</span>
+            <span class="text-slate-400">// 注意：離開時點 = (到達時點與前位離開時點的較大值) + 交易時間</span>
+            <span class="text-blue-400">int</span> exitTime = <span class="text-emerald-400">0</span>; <span class="text-slate-500">// 請修改此處</span>
+
+            <span class="text-slate-400">// TODO 4: 更新 prevExitTime 與 累計 totalWaitTime</span>
+
+            <span class="text-slate-400">// 輸出單步列印結果</span>
+            <span class="text-slate-500">// System.out.printf("%d\t%d\t%d\t%d\t\t%d\n", c.id, c.arrivalTime, c.serviceTime, waitTime, exitTime);</span>
+        }
+
+        <span class="text-slate-400">// TODO 5: 計算並印出平均等候時間 (totalWaitTime / (double) totalCustomers)</span>
+    }
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Tab Switch Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById(tabId + '-btn').classList.add('active');
+
+            if(tabId === 'tab3') {
+                initCanvas();
+            }
+        }
+
+        // ================= TAB 3: Canvas Simulator State & Logic =================
+        let customersData = [
+            { id: 1, arrival: 5, service: 9 },
+            { id: 2, arrival: 7, service: 5 },
+            { id: 3, arrival: 14, service: 5 },
+            { id: 4, arrival: 30, service: 5 },
+            { id: 5, arrival: 32, service: 5 },
+            { id: 6, arrival: 34, service: 5 }
+        ];
+
+        let simState = {
+            stepIndex: 0,
+            isPlaying: false,
+            timer: null,
+            prevExitTime: 0,
+            totalWaitTime: 0,
+            history: []
+        };
+
+        function loadPreset(type) {
+            resetSimulation();
+            if(type === 'default') {
+                customersData = [
+                    { id: 1, arrival: 5, service: 9 },
+                    { id: 2, arrival: 7, service: 5 },
+                    { id: 3, arrival: 14, service: 5 },
+                    { id: 4, arrival: 30, service: 5 },
+                    { id: 5, arrival: 32, service: 5 },
+                    { id: 6, arrival: 34, service: 5 }
+                ];
+            } else if(type === 'dense') {
+                customersData = [
+                    { id: 1, arrival: 2, service: 8 },
+                    { id: 2, arrival: 3, service: 6 },
+                    { id: 3, arrival: 5, service: 7 },
+                    { id: 4, arrival: 6, service: 4 },
+                    { id: 5, arrival: 10, service: 5 },
+                    { id: 6, arrival: 12, service: 6 }
+                ];
+            }
+            drawSimCanvas();
+        }
+
+        function resetSimulation() {
+            if(simState.isPlaying) toggleAutoPlay();
+            simState.stepIndex = 0;
+            simState.prevExitTime = 0;
+            simState.totalWaitTime = 0;
+            simState.history = [];
+
+            document.getElementById('metric-time').innerText = '0';
+            document.getElementById('metric-served').innerText = `0 / ${customersData.length}`;
+            document.getElementById('metric-total-wait').innerText = '0';
+            document.getElementById('metric-avg-wait').innerText = '0.00';
+            document.getElementById('status-badge').innerText = '就緒 (Ready)';
+            document.getElementById('status-badge').className = 'px-2.5 py-0.5 bg-slate-100 text-slate-600 text-xs rounded-full font-medium';
+            document.getElementById('explanation-box').innerHTML = '<i class="fa-solid fa-circle-info text-blue-600 mr-1"></i> 請點擊「自動播放」或「單步 (Step)」開始觀察佇列佇留與櫃台服務狀態。';
+
+            drawSimCanvas();
+        }
+
+        function simStepForward() {
+            if(simState.stepIndex >= customersData.length) {
+                if(simState.isPlaying) toggleAutoPlay();
+                document.getElementById('status-badge').innerText = '完成 (Completed)';
+                document.getElementById('status-badge').className = 'px-2.5 py-0.5 bg-emerald-100 text-emerald-700 text-xs rounded-full font-medium';
+                return;
+            }
+
+            const cust = customersData[simState.stepIndex];
+            let waitTime = 0;
+            if(cust.arrival < simState.prevExitTime) {
+                waitTime = simState.prevExitTime - cust.arrival;
+            }
+            const exitTime = Math.max(cust.arrival, simState.prevExitTime) + cust.service;
+
+            simState.prevExitTime = exitTime;
+            simState.totalWaitTime += waitTime;
+            simState.stepIndex++;
+
+            simState.history.push({
+                cust: cust,
+                waitTime: waitTime,
+                exitTime: exitTime,
+                totalWaitTime: simState.totalWaitTime
+            });
+
+            // Update UI Metrics
+            document.getElementById('metric-time').innerText = exitTime;
+            document.getElementById('metric-served').innerText = `${simState.stepIndex} / ${customersData.length}`;
+            document.getElementById('metric-total-wait').innerText = simState.totalWaitTime;
+            document.getElementById('metric-avg-wait').innerText = (simState.totalWaitTime / simState.stepIndex).toFixed(2);
+
+            // Update Explanation Box
+            const expBox = document.getElementById('explanation-box');
+            expBox.innerHTML = `<strong>[步驟 ${simState.stepIndex}] 顧客 C${cust.id} 處理中：</strong><br>` +
+                `• 到達時間 = ${cust.arrival}, 前顧客離開時點 = ${simState.history.length > 1 ? simState.history[simState.history.length-2].exitTime : 0}<br>` +
+                `• 等候時間 = ${waitTime > 0 ? `${simState.history.length > 1 ? simState.history[simState.history.length-2].exitTime : 0} - ${cust.arrival} = <strong>${waitTime}</strong>` : '0 (無須等待)'}<br>` +
+                `• 完成離開時點 = ${exitTime}`;
+
+            document.getElementById('status-badge').innerText = `服務 C${cust.id} 中...`;
+            document.getElementById('status-badge').className = 'px-2.5 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full font-medium';
+
+            drawSimCanvas();
+        }
+
+        function toggleAutoPlay() {
+            const btnText = document.getElementById('play-text');
+            const btnStart = document.getElementById('btn-start');
+
+            if(simState.isPlaying) {
+                clearInterval(simState.timer);
+                simState.isPlaying = false;
+                btnText.innerText = '自動播放';
+                btnStart.className = 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-3 rounded text-sm transition-colors flex items-center justify-center';
+            } else {
+                if(simState.stepIndex >= customersData.length) resetSimulation();
+                simState.isPlaying = true;
+                btnText.innerText = '暫停';
+                btnStart.className = 'bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-3 rounded text-sm transition-colors flex items-center justify-center';
+
+                const speed = parseInt(document.getElementById('speed-slider').value);
+                simState.timer = setInterval(() => {
+                    if(simState.stepIndex < customersData.length) {
+                        simStepForward();
+                    } else {
+                        toggleAutoPlay();
+                    }
+                }, speed);
+            }
+        }
+
+        function initCanvas() {
+            const canvas = document.getElementById('simCanvas');
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = 320;
+            drawSimCanvas();
+        }
+
+        function drawSimCanvas() {
+            const canvas = document.getElementById('simCanvas');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width;
+            const H = canvas.height;
+
+            // Clear Background
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(0, 0, W, H);
+
+            // Draw Server Counter Node
+            const counterX = W - 120;
+            const counterY = H / 2;
+
+            ctx.beginPath();
+            ctx.arc(counterX, counterY, 45, 0, Math.PI * 2);
+            ctx.fillStyle = simState.stepIndex > 0 && simState.stepIndex <= customersData.length ? '#dbeafe' : '#f1f5f9';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#2563eb';
+            ctx.stroke();
+
+            ctx.fillStyle = '#1e293b';
+            ctx.font = 'bold 14px Inter';
+            ctx.textAlign = 'center';
+            ctx.fillText('櫃台 (m=1)', counterX, counterY - 5);
+
+            if(simState.stepIndex > 0) {
+                const currentCust = customersData[simState.stepIndex - 1];
+                ctx.fillStyle = '#2563eb';
+                ctx.font = '12px Fira Code';
+                ctx.fillText(`C${currentCust.id} 服務中`, counterX, counterY + 18);
+            } else {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '12px Inter';
+                ctx.fillText('空閒 (Idle)', counterX, counterY + 18);
+            }
+
+            // Draw Queue Dock Area
+            const dockX = 40;
+            const dockY = H / 2 - 50;
+            const dockW = W - 220;
+            const dockH = 100;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.strokeRect(dockX, dockY, dockW, dockH);
+            ctx.fillRect(dockX, dockY, dockW, dockH);
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = 'bold 12px Inter';
+            ctx.textAlign = 'left';
+            ctx.fillText('佇列等待區 (Queue - FIFO)', dockX + 10, dockY - 10);
+
+            // Render Customers in Queue / Completed
+            const remainingCusts = customersData.slice(simState.stepIndex);
+            const boxWidth = 55;
+            const boxHeight = 70;
+
+            remainingCusts.forEach((c, idx) => {
+                const x = dockX + dockW - (idx + 1) * (boxWidth + 10);
+                if(x > dockX) {
+                    ctx.fillStyle = '#e0e7ff';
+                    ctx.strokeStyle = '#6366f1';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(x, dockY + 15, boxWidth, boxHeight, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#3730a3';
+                    ctx.font = 'bold 13px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`C${c.id}`, x + boxWidth/2, dockY + 40);
+
+                    ctx.fillStyle = '#4338ca';
+                    ctx.font = '10px Fira Code';
+                    ctx.fillText(`Arr:${c.arrival}`, x + boxWidth/2, dockY + 60);
+                }
+            });
+        }
+
+        // ================= TAB 4: Quiz Logic =================
+        let currentQuizAnswer = null;
+
+        function generateNewQuiz() {
+            // Select a quiz pattern randomly among 3 categories based on the loop logic (4.1 ~ 4.6)
+            const quizType = Math.floor(Math.random() * 3);
+            const qContainer = document.getElementById('quiz-question-container');
+            const optContainer = document.getElementById('quiz-options-container');
+            optContainer.innerHTML = '';
+
+            let questionText = '';
+            let options = [];
+            let correctIdx = 0;
+            let explanation = '';
+
+            if (quizType === 0) {
+                // Type 1: 4.2 / 4.3 Branch & Wait Time Logic
+                const prevT = Math.floor(Math.random() * 15) + 10; // t = 10..24
+                const isWaiting = Math.random() < 0.5;
+                const arr = isWaiting ? prevT - (Math.floor(Math.random() * 6) + 1) : prevT + Math.floor(Math.random() * 5);
+                const serv = Math.floor(Math.random() * 6) + 3;
+                const correctWait = isWaiting ? (prevT - arr) : 0;
+
+                questionText = `
+                    <p class="font-bold text-slate-900 mb-2"><i class="fa-solid fa-microchip text-blue-600 mr-1"></i> [演算法步驟 4.2/4.3 追蹤] 系統目前狀態：</p>
+                    <div class="bg-white p-3 rounded border font-mono text-xs mb-3 space-y-1">
+                        <p>• 前一位顧客離開時點 (系統時間 <code class="text-blue-600">t</code>) = <strong>${prevT}</strong></p>
+                        <p>• 取出新顧客 c：<code class="text-emerald-600">c.arrival = ${arr}</code>, <code class="text-purple-600">c.service = ${serv}</code></p>
+                    </div>
+                    <p class="font-semibold text-slate-800">根據迴圈邏輯，請問該顧客的等候時間 <code class="bg-blue-100 text-blue-800 px-1 rounded">c.wait</code> 為何？</p>
+                `;
+
+                const wrong1 = isWaiting ? 0 : (arr - prevT);
+                const wrong2 = prevT + serv - arr;
+                const wrong3 = Math.abs(arr - serv);
+
+                let rawOpts = Array.from(new Set([correctWait, wrong1, wrong2, wrong3])).map(v => `${v} 時間單位`);
+                while(rawOpts.length < 4) {
+                    rawOpts.push(`${correctWait + rawOpts.length * 2} 時間單位`);
+                }
+                rawOpts = rawOpts.slice(0, 4);
+
+                // Shuffle
+                const shuffled = rawOpts.map((opt, i) => ({ opt, isCorrect: opt.startsWith(`${correctWait} `) }))
+                                        .sort(() => Math.random() - 0.5);
+
+                options = shuffled.map(s => s.opt);
+                correctIdx = shuffled.findIndex(s => s.isCorrect);
+
+                explanation = isWaiting ?
+                    `因為到達時點 c.arrival (${arr}) < 前一位離開時點 t (${prevT})，符合步驟 4.2：c.wait = t - c.arrival = ${prevT} - ${arr} = <strong>${correctWait}</strong>。` :
+                    `因為到達時點 c.arrival (${arr}) >= 前一位離開時點 t (${prevT})，符合步驟 4.3：櫃台為空閒狀態，不需要等待，故 c.wait = <strong>0</strong>。`;
+
+            } else if (quizType === 1) {
+                // Type 2: 4.4 / 4.5 System Time t (Exit Time) Update
+                const prevT = Math.floor(Math.random() * 20) + 5;
+                const gap = Math.floor(Math.random() * 10) - 4; // can be negative (overlap) or positive (idle)
+                const arr = Math.max(1, prevT + gap);
+                const serv = Math.floor(Math.random() * 7) + 3;
+
+                const correctNewT = Math.max(arr, prevT) + serv;
+
+                questionText = `
+                    <p class="font-bold text-slate-900 mb-2"><i class="fa-solid fa-clock text-blue-600 mr-1"></i> [演算法步驟 4.4/4.5 追蹤] 系統時間更新：</p>
+                    <div class="bg-white p-3 rounded border font-mono text-xs mb-3 space-y-1">
+                        <p>• 進入此回合前，前一位顧客離開時點 <code class="text-blue-600">t</code> = <strong>${prevT}</strong></p>
+                        <p>• 新顧客 c：<code class="text-emerald-600">c.arrival = ${arr}</code>, <code class="text-purple-600">c.service = ${serv}</code></p>
+                    </div>
+                    <p class="font-semibold text-slate-800">執行完步驟 4.4 與 4.5 後，更新後的「前一位顧客離開時點 <code class="bg-blue-100 text-blue-800 px-1 rounded">t</code>」新值應為多少？</p>
+                `;
+
+                const wrong1 = prevT + serv;
+                const wrong2 = arr + serv;
+                const wrong3 = prevT + arr + serv;
+
+                let rawOpts = Array.from(new Set([correctNewT, wrong1, wrong2, wrong3])).map(v => `t = ${v}`);
+                while(rawOpts.length < 4) {
+                    rawOpts.push(`t = ${correctNewT + rawOpts.length * 3}`);
+                }
+                rawOpts = rawOpts.slice(0, 4);
+
+                const shuffled = rawOpts.map(opt => ({ opt, isCorrect: opt === `t = ${correctNewT}` }))
+                                        .sort(() => Math.random() - 0.5);
+
+                options = shuffled.map(s => s.opt);
+                correctIdx = shuffled.findIndex(s => s.isCorrect);
+
+                explanation = `步驟 4.4 計算離開時點：當顧客到達時 ($${arr}$)，若櫃台忙碌需等至 $t=${prevT}$ 才開始服務，完成交易加交易時間 $${serv}$；若櫃台空閒則從 $${arr}$ 開始加 $${serv}$。因此更新後 $t = \\max(c.arrival, t) + c.service = \\max(${arr}, ${prevT}) + ${serv} = <strong>${correctNewT}</strong>$。`;
+
+            } else {
+                // Type 3: Step Trace Loop Accumulation (2 Customers sequence)
+                const c1_arr = 2;
+                const c1_serv = Math.floor(Math.random() * 4) + 4; // 4..7
+                const c2_gap = Math.floor(Math.random() * 3) + 1; // 1..3
+                const c2_arr = c1_arr + c2_gap; // will wait
+                const c2_serv = Math.floor(Math.random() * 4) + 3; // 3..6
+
+                const t_after_c1 = c1_arr + c1_serv;
+                const c2_wait = t_after_c1 - c2_arr;
+                const totalWait = 0 + c2_wait;
+
+                questionText = `
+                    <p class="font-bold text-slate-900 mb-2"><i class="fa-solid fa-layer-group text-blue-600 mr-1"></i> [演算法多步執行 4.6 累計追蹤] 佇列連續取出 2 位顧客：</p>
+                    <div class="bg-white p-3 rounded border font-mono text-xs mb-3 space-y-1">
+                        <p>初始狀態：<code class="text-blue-600">t = 0</code>, <code class="text-indigo-600">totalWait = 0</code></p>
+                        <p>• C1: <code class="text-emerald-600">arrival = ${c1_arr}</code>, <code class="text-purple-600">service = ${c1_serv}</code></p>
+                        <p>• C2: <code class="text-emerald-600">arrival = ${c2_arr}</code>, <code class="text-purple-600">service = ${c2_serv}</code></p>
+                    </div>
+                    <p class="font-semibold text-slate-800">當 C1 與 C2 均處理完成（步驟 4.6 執行 2 次後），<code class="bg-indigo-100 text-indigo-800 px-1 rounded">totalWait</code> 的累計值為何？</p>
+                `;
+
+                const wrong1 = 0;
+                const wrong2 = t_after_c1 - c1_arr;
+                const wrong3 = c2_wait + c1_serv;
+
+                let rawOpts = Array.from(new Set([totalWait, wrong1, wrong2, wrong3])).map(v => `totalWait = ${v}`);
+                while(rawOpts.length < 4) {
+                    rawOpts.push(`totalWait = ${totalWait + rawOpts.length}`);
+                }
+                rawOpts = rawOpts.slice(0, 4);
+
+                const shuffled = rawOpts.map(opt => ({ opt, isCorrect: opt === `totalWait = ${totalWait}` }))
+                                        .sort(() => Math.random() - 0.5);
+
+                options = shuffled.map(s => s.opt);
+                correctIdx = shuffled.findIndex(s => s.isCorrect);
+
+                explanation = `1. C1 在 t=0 時於 $${c1_arr}$ 到達，不用等待 (wait=0)，完成時 $t = ${c1_arr} + ${c1_serv} = ${t_after_c1}$。<br>` +
+                              `2. C2 於 $${c2_arr}$ 到達 (< ${t_after_c1}$)，等待 $c2.wait = ${t_after_c1} - ${c2_arr} = ${c2_wait}$。<br>` +
+                              `3. 步驟 4.6 累計：totalWait = 0 + ${c2_wait} = <strong>${totalWait}</strong>。`;
+            }
+
+            qContainer.innerHTML = questionText;
+
+            currentQuizAnswer = {
+                correctIdx: correctIdx,
+                explanation: explanation
+            };
+
+            options.forEach((opt, idx) => {
+                const letter = String.fromCharCode(65 + idx);
+                const btn = document.createElement('button');
+                btn.className = 'w-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-semibold py-3 px-4 rounded-lg text-left text-sm transition-all shadow-sm hover:border-blue-300 flex items-center justify-between';
+                btn.innerHTML = `<span><strong class="text-blue-600 mr-2">${letter}.</strong> ${opt}</span>`;
+                btn.onclick = () => checkQuizAnswer(idx, btn);
+                optContainer.appendChild(btn);
+            });
+
+            // Hide Feedback
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.className = 'hidden';
+        }
+
+        function checkQuizAnswer(selectedIdx, btnElement) {
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.remove('hidden');
+
+            if(selectedIdx === currentQuizAnswer.correctIdx) {
+                feedback.className = 'p-4 rounded-lg text-sm border font-medium bg-emerald-50 text-emerald-900 border-emerald-200 space-y-1';
+                feedback.innerHTML = `
+                    <div class="flex items-center text-emerald-700 font-bold"><i class="fa-solid fa-circle-check mr-2 text-base"></i> 正確！演算法邏輯推導完全無誤。</div>
+                    <div class="text-xs text-emerald-800 mt-2 leading-relaxed">
+                        <strong>邏輯解析：</strong><br>${currentQuizAnswer.explanation}
+                    </div>
+                `;
+            } else {
+                feedback.className = 'p-4 rounded-lg text-sm border font-medium bg-rose-50 text-rose-900 border-rose-200 space-y-1';
+                feedback.innerHTML = `
+                    <div class="flex items-center text-rose-700 font-bold"><i class="fa-solid fa-circle-xmark mr-2 text-base"></i> 再試一次！選擇的答案不符演算法邏輯。</div>
+                    <p class="text-xs text-rose-800 mt-1">提示：請仔細對照步驟 4.2 ($c.arrival < t$) 與 4.3 ($c.arrival \\ge t$) 的分支條件以及 $t$ 的更新公式。</p>
+                `;
+            }
+        }
+
+        // Initialize on Load
+        window.onload = function() {
+            generateNewQuiz();
+            window.addEventListener('resize', initCanvas);
+        };
+    </script>
+</body>
+</html>
