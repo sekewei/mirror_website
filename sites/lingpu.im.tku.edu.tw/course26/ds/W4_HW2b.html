@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>後序運算式求值 (Postfix Evaluation) - 互動教學簡報</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            bg: '#f8fafc',
+                            card: '#ffffff',
+                            border: '#e2e8f0',
+                            primary: '#2563eb',
+                            primaryHover: '#1d4ed8',
+                            secondary: '#6366f1',
+                            accent: '#8b5cf6',
+                            warning: '#d97706',
+                            success: '#059669',
+                            danger: '#e11d48',
+                            text: '#0f172a',
+                            muted: '#475569'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; color: #0f172a; font-family: 'Inter', sans-serif; }
+        .tab-btn.active {
+            border-bottom: 3px solid #2563eb;
+            color: #2563eb;
+            font-weight: 700;
+            background-color: #eff6ff;
+        }
+        .code-block { font-family: 'JetBrains Mono', monospace; }
+        /* Custom scrollbar for trace tables & stack view */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-blue-100 selection:text-blue-700">
+
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-xl shadow-md">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">後序運算式求值 (Postfix Evaluation)</h1>
+                        <p class="text-xs text-slate-500">資料結構與演算法 - 堆疊 (Stack) 應用實戰</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-2 text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+                    <i class="fa-regular fa-clock text-blue-600"></i>
+                    <span>HW2 作業講解簡報</span>
+                </div>
+            </div>
+
+            <!-- 5 Major Tabs -->
+            <nav class="flex space-x-1 sm:space-x-2 border-t border-slate-100 overflow-x-auto no-scrollbar" id="tabNav">
+                <button onclick="switchTab('tab1')" id="btn-tab1" class="tab-btn active px-4 py-3 text-xs sm:text-sm font-medium text-slate-600 whitespace-nowrap transition-all duration-200 rounded-t-lg hover:text-blue-600 flex items-center gap-2">
+                    <i class="fa-solid fa-file-lines"></i> 1. 題目與解答
+                </button>
+                <button onclick="switchTab('tab2')" id="btn-tab2" class="tab-btn px-4 py-3 text-xs sm:text-sm font-medium text-slate-600 whitespace-nowrap transition-all duration-200 rounded-t-lg hover:text-blue-600 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-ruler"></i> 2. 手解思路與圖解
+                </button>
+                <button onclick="switchTab('tab3')" id="btn-tab3" class="tab-btn px-4 py-3 text-xs sm:text-sm font-medium text-slate-600 whitespace-nowrap transition-all duration-200 rounded-t-lg hover:text-blue-600 flex items-center gap-2">
+                    <i class="fa-solid fa-play"></i> 3. 動畫模擬器
+                </button>
+                <button onclick="switchTab('tab4')" id="btn-tab4" class="tab-btn px-4 py-3 text-xs sm:text-sm font-medium text-slate-600 whitespace-nowrap transition-all duration-200 rounded-t-lg hover:text-blue-600 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-question"></i> 4. 課堂互動測驗 (Grill Me)
+                </button>
+                <button onclick="switchTab('tab5')" id="btn-tab5" class="tab-btn px-4 py-3 text-xs sm:text-sm font-medium text-slate-600 whitespace-nowrap transition-all duration-200 rounded-t-lg hover:text-blue-600 flex items-center gap-2">
+                    <i class="fa-solid fa-code"></i> 5. 程式練習殼 (Java)
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full">
+
+        <!-- ================= TAB 1: PROBLEM & ANSWERS ================= -->
+        <section id="tab1" class="tab-content block space-y-6">
+            <!-- Given Variables Banner -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="p-2 bg-blue-100 text-blue-700 rounded-lg"><i class="fa-solid fa-sliders text-lg"></i></span>
+                    <h2 class="text-xl font-bold text-slate-900">已知變數條件設定</h2>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    <div class="bg-blue-50/50 border border-blue-100 p-3 rounded-xl text-center">
+                        <span class="text-xs font-semibold text-blue-600 uppercase tracking-wider block">變數 a</span>
+                        <span class="text-2xl font-bold text-slate-800 code-block">7</span>
+                    </div>
+                    <div class="bg-blue-50/50 border border-blue-100 p-3 rounded-xl text-center">
+                        <span class="text-xs font-semibold text-blue-600 uppercase tracking-wider block">變數 b</span>
+                        <span class="text-2xl font-bold text-slate-800 code-block">3</span>
+                    </div>
+                    <div class="bg-blue-50/50 border border-blue-100 p-3 rounded-xl text-center">
+                        <span class="text-xs font-semibold text-blue-600 uppercase tracking-wider block">變數 c</span>
+                        <span class="text-2xl font-bold text-slate-800 code-block">12</span>
+                    </div>
+                    <div class="bg-amber-50/50 border border-amber-200 p-3 rounded-xl text-center">
+                        <span class="text-xs font-semibold text-amber-600 uppercase tracking-wider block">變數 d</span>
+                        <span class="text-2xl font-bold text-amber-800 code-block">-5</span>
+                    </div>
+                    <div class="bg-blue-50/50 border border-blue-100 p-3 rounded-xl text-center">
+                        <span class="text-xs font-semibold text-blue-600 uppercase tracking-wider block">變數 e</span>
+                        <span class="text-2xl font-bold text-slate-800 code-block">1</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Problem Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Subproblem a -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-md transition-shadow flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="bg-blue-100 text-blue-800 font-semibold px-2.5 py-1 rounded-md text-xs">子問題 (a)</span>
+                            <span class="text-xs text-slate-400 font-mono">Difficulty: Easy</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 code-block mb-2">a b c + -</h3>
+                        <p class="text-xs text-slate-600 mb-4">數值代入：<code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700">7 3 12 + -</code></p>
+                    </div>
+                    <div class="border-t border-slate-100 pt-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-semibold text-slate-500">計算結果：</span>
+                            <span class="text-2xl font-extrabold text-rose-600 code-block">-8</span>
+                        </div>
+                        <button onclick="toggleDetail('ans-a')" class="mt-3 w-full text-xs text-blue-600 hover:text-blue-800 font-medium py-1.5 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center justify-center gap-1">
+                            <span>展開簡要推導</span>
+                            <i id="icon-ans-a" class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div id="ans-a" class="hidden mt-3 p-3 bg-slate-50 rounded-lg text-xs space-y-1 text-slate-600 code-block">
+                            <p>1. b + c = 3 + 12 = 15</p>
+                            <p>2. a - 15 = 7 - 15 = -8</p>
+                            <p class="text-blue-600 font-semibold mt-1">中序等價: 7 - (3 + 12)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subproblem b -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-md transition-shadow flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="bg-indigo-100 text-indigo-800 font-semibold px-2.5 py-1 rounded-md text-xs">子問題 (b)</span>
+                            <span class="text-xs text-slate-400 font-mono">Difficulty: Medium</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 code-block mb-2">a b c - d * +</h3>
+                        <p class="text-xs text-slate-600 mb-4">數值代入：<code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700">7 3 12 - -5 * +</code></p>
+                    </div>
+                    <div class="border-t border-slate-100 pt-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-semibold text-slate-500">計算結果：</span>
+                            <span class="text-2xl font-extrabold text-emerald-600 code-block">52</span>
+                        </div>
+                        <button onclick="toggleDetail('ans-b')" class="mt-3 w-full text-xs text-indigo-600 hover:text-indigo-800 font-medium py-1.5 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors flex items-center justify-center gap-1">
+                            <span>展開簡要推導</span>
+                            <i id="icon-ans-b" class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div id="ans-b" class="hidden mt-3 p-3 bg-slate-50 rounded-lg text-xs space-y-1 text-slate-600 code-block">
+                            <p>1. b - c = 3 - 12 = -9</p>
+                            <p>2. (-9) * d = (-9) * (-5) = 45</p>
+                            <p>3. a + 45 = 7 + 45 = 52</p>
+                            <p class="text-indigo-600 font-semibold mt-1">中序等價: 7 + ((3 - 12) * -5)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subproblem c -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:shadow-md transition-shadow flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="bg-purple-100 text-purple-800 font-semibold px-2.5 py-1 rounded-md text-xs">子問題 (c)</span>
+                            <span class="text-xs text-slate-400 font-mono">Difficulty: Hard</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 code-block mb-2">a b + c - d e * +</h3>
+                        <p class="text-xs text-slate-600 mb-4">數值代入：<code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700">7 3 + 12 - -5 1 * +</code></p>
+                    </div>
+                    <div class="border-t border-slate-100 pt-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm font-semibold text-slate-500">計算結果：</span>
+                            <span class="text-2xl font-extrabold text-amber-600 code-block">-7</span>
+                        </div>
+                        <button onclick="toggleDetail('ans-c')" class="mt-3 w-full text-xs text-purple-600 hover:text-purple-800 font-medium py-1.5 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors flex items-center justify-center gap-1">
+                            <span>展開簡要推導</span>
+                            <i id="icon-ans-c" class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div id="ans-c" class="hidden mt-3 p-3 bg-slate-50 rounded-lg text-xs space-y-1 text-slate-600 code-block">
+                            <p>1. a + b = 7 + 3 = 10</p>
+                            <p>2. 10 - c = 10 - 12 = -2</p>
+                            <p>3. d * e = -5 * 1 = -5</p>
+                            <p>4. -2 + (-5) = -7</p>
+                            <p class="text-purple-600 font-semibold mt-1">中序等價: ((7 + 3) - 12) + (-5 * 1)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Algorithm Rules Box -->
+            <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 shadow-md">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="p-2 bg-blue-500/20 text-blue-400 rounded-lg border border-blue-500/30"><i class="fa-solid fa-brain"></i></span>
+                    <h3 class="text-lg font-bold">提示 A：後序運算式求值演算規則 (Algorithm Rules)</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs leading-relaxed text-slate-300">
+                    <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700">
+                        <div class="flex items-center gap-2 text-blue-400 font-bold mb-2">
+                            <span class="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center text-xs">1</span>
+                            <span>哨兵與讀取</span>
+                        </div>
+                        <p>運算式末端加上右括號 <code class="text-amber-300 font-mono font-bold">')'</code> 作為結束標誌。由左至右逐一讀取字元。</p>
+                    </div>
+                    <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700">
+                        <div class="flex items-center gap-2 text-indigo-400 font-bold mb-2">
+                            <span class="w-5 h-5 rounded-full bg-indigo-500/20 flex items-center justify-center text-xs">2</span>
+                            <span>運算元 vs 運算子</span>
+                        </div>
+                        <p><strong class="text-white">運算元 (Operand):</strong> 直接壓入 (Push) 堆疊。<br><strong class="text-white">運算子 (Operator):</strong> 彈出 (Pop) 頂端兩值 <code class="text-emerald-300 font-mono">x</code> (後彈出) 與 <code class="text-emerald-300 font-mono">y</code> (先彈出)，計算 <code class="text-amber-300 font-mono font-bold">y op x</code> 後將結果壓回堆疊。</p>
+                    </div>
+                    <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700">
+                        <div class="flex items-center gap-2 text-emerald-400 font-bold mb-2">
+                            <span class="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center text-xs">3</span>
+                            <span>結束條件</span>
+                        </div>
+                        <p>當讀取到 <code class="text-amber-300 font-mono font-bold">')'</code> 時停止，自堆疊彈出最後頂端值，即為此後序運算式的最終計算結果。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: HAND-DRAWN ANALYSIS ================= -->
+        <section id="tab2" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">手解步驟追蹤表 (Step Trace Table)</h2>
+                        <p class="text-xs text-slate-500">切換子題目，觀看堆疊變化與計算細節</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="renderTraceTable('demo')" id="tb-btn-demo" class="trace-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">範例 6 2 + 5 *...</button>
+                        <button onclick="renderTraceTable('a')" id="tb-btn-a" class="trace-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm">子題 (a)</button>
+                        <button onclick="renderTraceTable('b')" id="tb-btn-b" class="trace-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">子題 (b)</button>
+                        <button onclick="renderTraceTable('c')" id="tb-btn-c" class="trace-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition-colors">子題 (c)</button>
+                    </div>
+                </div>
+
+                <!-- Trace Table Output -->
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider border-b border-slate-200">
+                            <tr>
+                                <th class="py-3 px-4 w-16">Step</th>
+                                <th class="py-3 px-4">Read Token</th>
+                                <th class="py-3 px-4">Remaining Postfix</th>
+                                <th class="py-3 px-4 font-mono">Stack (Top &rarr; Bottom)</th>
+                                <th class="py-3 px-4">Action & Mathematical Logic</th>
+                            </tr>
+                        </thead>
+                        <tbody id="traceTableBody" class="divide-y divide-slate-100 font-mono text-slate-700">
+                            <!-- Dynamically populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Structural Stack Geometric Flow SVG -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-cubes text-indigo-600"></i>
+                    <span>堆疊拓撲狀態演進圖 (Stack Topology Snapshot)</span>
+                </h3>
+                <div id="stackSvgFlow" class="flex flex-wrap items-center justify-start gap-4 overflow-x-auto py-2">
+                    <!-- Dynamically rendered SVGs representing stack states -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: ANIMATION SIMULATOR ================= -->
+        <section id="tab3" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Controls & Input Panel -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5 lg:col-span-1">
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-blue-600"></i>
+                        <span>模擬器控制面板</span>
+                    </h2>
+
+                    <!-- Presets -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-2">快捷載入 Presets</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="loadSimPreset('a')" class="px-2 py-1.5 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg hover:bg-blue-100 transition-colors">題 (a)</button>
+                            <button onclick="loadSimPreset('b')" class="px-2 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-lg hover:bg-indigo-100 transition-colors">題 (b)</button>
+                            <button onclick="loadSimPreset('c')" class="px-2 py-1.5 bg-purple-50 text-purple-700 text-xs font-bold rounded-lg hover:bg-purple-100 transition-colors">題 (c)</button>
+                        </div>
+                    </div>
+
+                    <!-- Custom Expression Input -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">後序運算式 (空格隔開 Token)</label>
+                        <input id="simInputExpr" type="text" value="7 3 12 + -" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none font-mono">
+                    </div>
+
+                    <!-- Animation Speed -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-semibold text-slate-600">自動播放速度</label>
+                            <span id="speedVal" class="text-xs font-mono text-slate-500">1000ms</span>
+                        </div>
+                        <input id="simSpeed" type="range" min="300" max="2000" step="100" value="1000" oninput="document.getElementById('speedVal').innerText=this.value+'ms'" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="grid grid-cols-2 gap-2 pt-2">
+                        <button onclick="startSimulation()" class="col-span-2 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md transition-colors flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play"></i> 重頭開始執行
+                        </button>
+                        <button onclick="stepSimulation()" class="py-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-forward-step"></i> 單步 (Step)
+                        </button>
+                        <button onclick="toggleAutoPlay()" id="autoPlayBtn" class="py-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-pause"></i> 播放/暫停
+                        </button>
+                        <button onclick="resetSimulation()" class="col-span-2 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left"></i> 重置 (Reset)
+                        </button>
+                    </div>
+
+                    <!-- Variable Lookup Ref -->
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
+                        <span class="font-bold text-slate-700 block mb-1">變數值參考表：</span>
+                        <div class="flex justify-between font-mono text-slate-600">
+                            <span>a=7</span><span>b=3</span><span>c=12</span><span>d=-5</span><span>e=1</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visualization Dock & Canvas -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 lg:col-span-2 flex flex-col justify-between space-y-4">
+                    <!-- Status Header -->
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 border-b border-slate-100 pb-4">
+                        <div>
+                            <span class="text-xs text-slate-400 font-semibold uppercase">Current State</span>
+                            <h3 id="simStatusStep" class="text-lg font-bold text-blue-600">Step 0: Ready</h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-500">當前 Token:</span>
+                            <span id="simCurrentToken" class="px-3 py-1 bg-slate-100 border border-slate-300 font-mono font-bold text-slate-800 rounded-lg text-sm">--</span>
+                        </div>
+                    </div>
+
+                    <!-- Token Flow Strip -->
+                    <div>
+                        <span class="text-xs font-semibold text-slate-500 mb-2 block">運算式 Token 流動序列:</span>
+                        <div id="tokenStrip" class="flex items-center gap-2 overflow-x-auto p-2 bg-slate-50 rounded-xl border border-slate-200 min-h-[50px]">
+                            <!-- Tokens rendered dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Stack Visualization Canvas Area -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-grow">
+                        <!-- Dynamic Stack Dock -->
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col items-center justify-end relative min-h-[220px]">
+                            <span class="absolute top-3 left-3 text-xs font-bold text-slate-400 flex items-center gap-1">
+                                <i class="fa-solid fa-bars-staggered"></i> Stack Visual Dock
+                            </span>
+                            <div id="stackVisualContainer" class="w-full max-w-[180px] flex flex-col-reverse gap-2 items-center pb-2">
+                                <!-- Stack Elements Stacked vertically -->
+                                <div class="text-xs text-slate-400 font-mono py-2">&lt; Stack Empty &gt;</div>
+                            </div>
+                            <div class="w-full max-w-[200px] h-3 bg-slate-700 rounded-full shadow-inner"></div>
+                            <span class="text-[10px] text-slate-400 mt-1 font-mono">STACK BOTTOM</span>
+                        </div>
+
+                        <!-- Calculation Monitor Box -->
+                        <div class="bg-slate-900 text-white rounded-xl p-4 flex flex-col justify-between border border-slate-800">
+                            <div>
+                                <span class="text-xs font-semibold text-blue-400 uppercase tracking-wider block mb-2">ALU Operator Monitor</span>
+                                <div id="simLogBox" class="space-y-2 text-xs font-mono text-slate-300">
+                                    <p class="text-slate-500">// 點擊「單步」或「開始」觀察 ALU 運算過程...</p>
+                                </div>
+                            </div>
+                            <div class="border-t border-slate-800 pt-3 mt-4">
+                                <span class="text-[11px] text-slate-400 block">最近彈出運算元 (Popped Operands):</span>
+                                <div class="flex gap-4 mt-1 font-mono text-sm">
+                                    <span>y (First Pop): <strong id="popY" class="text-amber-400">--</strong></span>
+                                    <span>x (Second Pop): <strong id="popX" class="text-rose-400">--</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: INTERACTIVE QUIZ (GRILL ME) ================= -->
+        <section id="tab4" class="tab-content hidden space-y-6">
+            <!-- Quiz Container -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 max-w-3xl mx-auto space-y-6">
+                <!-- Header -->
+                <div class="flex justify-between items-center border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="p-2.5 bg-rose-100 text-rose-600 rounded-xl"><i class="fa-solid fa-fire text-xl"></i></span>
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900">隨機課堂考題 (Grill Me Mode)</h2>
+                            <p class="text-xs text-slate-500">即時測試你的後序運算式求值與觀念掌握度！</p>
+                        </div>
+                    </div>
+                    <button onclick="generateRandomQuiz()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm transition-colors flex items-center gap-2">
+                        <i class="fa-solid fa-shuffle"></i> 重新出題 / 再試一題
+                    </button>
+                </div>
+
+                <!-- Quiz Card -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2">
+                        <span id="quizBadge" class="px-2.5 py-0.5 bg-indigo-100 text-indigo-700 font-bold rounded-md text-xs">隨機題</span>
+                        <span id="quizTopic" class="text-xs text-slate-400">後序運算式數值計算</span>
+                    </div>
+
+                    <!-- Question Title -->
+                    <h3 id="quizQuestionText" class="text-base sm:text-lg font-bold text-slate-800 leading-snug">
+                        <!-- Dynamic Question -->
+                    </h3>
+
+                    <!-- Extra Context Box (If variables are given) -->
+                    <div id="quizVariablesBox" class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs font-mono text-slate-700 hidden">
+                        <!-- Dynamic Vars -->
+                    </div>
+
+                    <!-- 4 Options -->
+                    <div id="quizOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                        <!-- Dynamic Options -->
+                    </div>
+                </div>
+
+                <!-- Feedback & Result Banner -->
+                <div id="quizFeedback" class="hidden p-4 rounded-xl text-sm transition-all duration-300">
+                    <div class="flex items-start gap-3">
+                        <div id="feedbackIcon" class="text-xl"></div>
+                        <div class="space-y-1">
+                            <h4 id="feedbackTitle" class="font-bold"></h4>
+                            <p id="feedbackDesc" class="text-xs leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explanation Collapsible -->
+                <div id="quizExplanationBox" class="hidden border-t border-slate-100 pt-4 space-y-2">
+                    <button onclick="toggleDetail('quizExpContent')" class="text-xs text-blue-600 font-semibold hover:underline flex items-center gap-1">
+                        <i class="fa-solid fa-lightbulb"></i> 查看詳細推導與解題解析
+                    </button>
+                    <div id="quizExpContent" class="hidden p-4 bg-slate-50 rounded-xl text-xs font-mono text-slate-700 space-y-1 leading-relaxed border border-slate-200">
+                        <!-- Dynamic Explanation -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 5: CODE PRACTICE SKELETON ================= -->
+        <section id="tab5" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-brands fa-java text-rose-600 text-xl"></i>
+                            <span>Java 語言實作骨架 (Code Skeleton)</span>
+                        </h2>
+                        <p class="text-xs text-slate-500">採用 <code class="text-blue-600 font-mono font-bold">ArrayDeque&lt;Integer&gt;</code> 標準堆疊集合實作</p>
+                    </div>
+                    <button onclick="copyCodeSkeleton()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 self-start sm:self-auto">
+                        <i class="fa-regular fa-copy"></i> 複製程式碼
+                    </button>
+                </div>
+
+                <!-- Notice Box -->
+                <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 space-y-1">
+                    <p class="font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+                        <span>極度重要：自主練習規範</span>
+                    </p>
+                    <p>本骨架僅提供演算法核心邏輯之 <code class="font-bold">TODO</code> 註解與架構說明，絕不直接貼出答案！<code class="font-bold">main()</code> 測試數據已替換為非作業題目之第二組驗證資料。</p>
+                </div>
+
+                <!-- Code Editor Box -->
+                <div class="relative rounded-xl overflow-hidden border border-slate-800 shadow-lg bg-slate-900 text-slate-100 text-xs font-mono">
+                    <div class="bg-slate-800/80 px-4 py-2 border-b border-slate-700 flex justify-between items-center text-slate-400">
+                        <span>PostfixEvaluator.java</span>
+                        <span class="text-[10px]">Java 8+</span>
+                    </div>
+                    <pre class="p-4 overflow-x-auto leading-relaxed text-slate-300"><code><span class="text-purple-400">import</span> java.util.ArrayDeque;
+<span class="text-purple-400">import</span> java.util.Deque;
+
+<span class="text-purple-400">public class</span> <span class="text-yellow-300">PostfixEvaluator</span> {
+
+    <span class="text-slate-500">// 主測試方法：採用第二組測試數據 (不同於作業題目)</span>
+    <span class="text-purple-400">public static void</span> <span class="text-blue-400">main</span>(String[] args) {
+        <span class="text-slate-500">// 測試範例 1: 6 2 + 5 * 8 4 / - (結果應為 38)</span>
+        String expr1 = <span class="text-emerald-300">"6 2 + 5 * 8 4 / -"</span>;
+        System.out.println(<span class="text-emerald-300">"Test 1 Result: "</span> + evaluatePostfixExpression(expr1));
+
+        <span class="text-slate-500">// 測試範例 2: 10 2 8 * + 3 - (結果應為 23)</span>
+        String expr2 = <span class="text-emerald-300">"10 2 8 * + 3 -"</span>;
+        System.out.println(<span class="text-emerald-300">"Test 2 Result: "</span> + evaluatePostfixExpression(expr2));
+    }
+
+    <span class="text-slate-500">/**
+     * 接收後序運算式字串, 計算整數結果
+     * @param expression 後序運算式 (以空格分隔或補哨兵)
+     * @return 運算結果整數
+     */</span>
+    <span class="text-purple-400">static int</span> <span class="text-blue-400">evaluatePostfixExpression</span>(String expression) {
+        <span class="text-slate-500">// 步驟 1: 建立 ArrayDeque 作為 Integer Stack</span>
+        Deque&lt;Integer&gt; stack = <span class="text-purple-400">new</span> ArrayDeque&lt;&gt;();
+
+        <span class="text-slate-500">// 步驟 2: 於尾端補右括號 ')' 作為迴圈結束步哨值 (或使用 Scanner / StringTokenizer 拆解 Token)</span>
+        String postfix = expression.trim() + <span class="text-emerald-300">" )"</span>;
+        String[] tokens = postfix.split(<span class="text-emerald-300">"\\s+"</span>);
+
+        <span class="text-purple-400">for</span> (String token : tokens) {
+            <span class="text-purple-400">if</span> (token.equals(<span class="text-emerald-300">")"</span>)) {
+                <span class="text-slate-500">// 步驟 3: 讀到右括號哨兵，跳出迴圈</span>
+                <span class="text-purple-400">break</span>;
+            }
+
+            <span class="text-purple-400">if</span> (isNumber(token)) {
+                <span class="text-slate-500">// TODO: [2a] 若為數字，壓入其整數值到堆疊上 (Integer.parseInt(token) 或 token.charAt(0) - '0')</span>
+                <span class="text-slate-500">// stack.push(...);</span>
+
+            } <span class="text-purple-400">else if</span> (isOperator(token.charAt(<span class="text-emerald-300">0</span>))) {
+                <span class="text-slate-500">// TODO: [2b] 若為運算子 (+, -, *, /):</span>
+                <span class="text-slate-500">// 1. 自堆疊彈出第 1 個數字，賦值給 x (例如: int x = stack.pop();)</span>
+                <span class="text-slate-500">// 2. 自堆疊彈出第 2 個數字，賦值給 y (例如: int y = stack.pop();)</span>
+                <span class="text-slate-500">// 3. 呼叫 calculate(x, operator, y) 算得結果 res (注意: 算式為 y operator x)</span>
+                <span class="text-slate-500">// 4. 將 res 壓回堆疊 (stack.push(res);)</span>
+
+            }
+        }
+
+        <span class="text-slate-500">// TODO: [3] 當讀到右括號時, 自堆疊彈出頂端值，該值即為計算結果</span>
+        <span class="text-purple-400">return</span> stack.isEmpty() ? <span class="text-emerald-300">0</span> : stack.pop();
+    }
+
+    <span class="text-slate-500">/**
+     * 接收二元運算子及 2 個運算元, 回傳 op1 operator op2 計算結果
+     * 注意：根據題目規範，op1 為先彈出(x)，op2 為後彈出(y)，欲計算 y operator x
+     */</span>
+    <span class="text-purple-400">static int</span> <span class="text-blue-400">calculate</span>(<span class="text-purple-400">int</span> x, <span class="text-purple-400">char</span> operator, <span class="text-purple-400">int</span> y) {
+        <span class="text-purple-400">switch</span> (operator) {
+            <span class="text-purple-400">case</span> <span class="text-emerald-300">'+'</span>: <span class="text-purple-400">return</span> y + x;
+            <span class="text-purple-400">case</span> <span class="text-emerald-300">'-'</span>: <span class="text-purple-400">return</span> y - x;
+            <span class="text-purple-400">case</span> <span class="text-emerald-300">'*'</span>: <span class="text-purple-400">return</span> y * x;
+            <span class="text-purple-400">case</span> <span class="text-emerald-300">'/'</span>: <span class="text-purple-400">return</span> y / x;
+            <span class="text-purple-400">default</span>: <span class="text-purple-400">return</span> <span class="text-emerald-300">0</span>;
+        }
+    }
+
+    <span class="text-purple-400">private static boolean</span> <span class="text-blue-400">isNumber</span>(String s) {
+        <span class="text-purple-400">try</span> {
+            Integer.parseInt(s);
+            <span class="text-purple-400">return true</span>;
+        } <span class="text-purple-400">catch</span> (NumberFormatException e) {
+            <span class="text-purple-400">return false</span>;
+        }
+    }
+
+    <span class="text-purple-400">private static boolean</span> <span class="text-blue-400">isOperator</span>(<span class="text-purple-400">char</span> c) {
+        <span class="text-purple-400">return</span> c == <span class="text-emerald-300">'+'</span> || c == <span class="text-emerald-300">'-'</span> || c == <span class="text-emerald-300">'*'</span> || c == <span class="text-emerald-300">'/'</span>;
+    }
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            <p>資管系 / 資料結構教學簡報 — 互動式動態教學講義 &copy; 2026</p>
+        </div>
+    </footer>
+
+    <script>
+        const VARS = { a: 7, b: 3, c: 12, d: -5, e: 1 };
+
+        // Data for Trace Tables
+        const TRACE_DATA = {
+            'demo': {
+                raw: "6 2 + 5 * 8 4 / -",
+                steps: [
+                    { step: "1", token: "6", stack: "6", action: "Push 6 to stack" },
+                    { step: "2", token: "2", stack: "2, 6", action: "Push 2 to stack" },
+                    { step: "3", token: "+", stack: "8", action: "Pop 2, 6 -> Compute 6 + 2 = 8 -> Push 8" },
+                    { step: "4", token: "5", stack: "5, 8", action: "Push 5 to stack" },
+                    { step: "5", token: "*", stack: "40", action: "Pop 5, 8 -> Compute 8 * 5 = 40 -> Push 40" },
+                    { step: "6", token: "8", stack: "8, 40", action: "Push 8 to stack" },
+                    { step: "7", token: "4", stack: "4, 8, 40", action: "Push 4 to stack" },
+                    { step: "8", token: "/", stack: "2, 40", action: "Pop 4, 8 -> Compute 8 / 4 = 2 -> Push 2" },
+                    { step: "9", token: "-", stack: "38", action: "Pop 2, 40 -> Compute 40 - 2 = 38 -> Push 38" },
+                    { step: "10", token: ")", stack: "-", action: "Pop final result 38 from stack." }
+                ]
+            },
+            'a': {
+                raw: "7 3 12 + -",
+                steps: [
+                    { step: "1", token: "a (7)", stack: "7", action: "Push a=7 to stack" },
+                    { step: "2", token: "b (3)", stack: "3, 7", action: "Push b=3 to stack" },
+                    { step: "3", token: "c (12)", stack: "12, 3, 7", action: "Push c=12 to stack" },
+                    { step: "4", token: "+", stack: "15, 7", action: "Pop 12, 3 -> Compute 3 + 12 = 15 -> Push 15" },
+                    { step: "5", token: "-", stack: "-8", action: "Pop 15, 7 -> Compute 7 - 15 = -8 -> Push -8" },
+                    { step: "6", token: ")", stack: "-", action: "Pop final result -8 from stack." }
+                ]
+            },
+            'b': {
+                raw: "7 3 12 - -5 * +",
+                steps: [
+                    { step: "1", token: "a (7)", stack: "7", action: "Push a=7" },
+                    { step: "2", token: "b (3)", stack: "3, 7", action: "Push b=3" },
+                    { step: "3", token: "c (12)", stack: "12, 3, 7", action: "Push c=12" },
+                    { step: "4", token: "-", stack: "-9, 7", action: "Pop 12, 3 -> Compute 3 - 12 = -9 -> Push -9" },
+                    { step: "5", token: "d (-5)", stack: "-5, -9, 7", action: "Push d=-5" },
+                    { step: "6", token: "*", stack: "45, 7", action: "Pop -5, -9 -> Compute (-9) * (-5) = 45 -> Push 45" },
+                    { step: "7", token: "+", stack: "52", action: "Pop 45, 7 -> Compute 7 + 45 = 52 -> Push 52" },
+                    { step: "8", token: ")", stack: "-", action: "Pop final result 52" }
+                ]
+            },
+            'c': {
+                raw: "7 3 + 12 - -5 1 * +",
+                steps: [
+                    { step: "1", token: "a (7)", stack: "7", action: "Push a=7" },
+                    { step: "2", token: "b (3)", stack: "3, 7", action: "Push b=3" },
+                    { step: "3", token: "+", stack: "10", action: "Pop 3, 7 -> Compute 7 + 3 = 10 -> Push 10" },
+                    { step: "4", token: "c (12)", stack: "12, 10", action: "Push c=12" },
+                    { step: "5", token: "-", stack: "-2", action: "Pop 12, 10 -> Compute 10 - 12 = -2 -> Push -2" },
+                    { step: "6", token: "d (-5)", stack: "-5, -2", action: "Push d=-5" },
+                    { step: "7", token: "e (1)", stack: "1, -5, -2", action: "Push e=1" },
+                    { step: "8", token: "*", stack: "-5, -2", action: "Pop 1, -5 -> Compute (-5) * 1 = -5 -> Push -5" },
+                    { step: "9", token: "+", stack: "-7", action: "Pop -5, -2 -> Compute (-2) + (-5) = -7 -> Push -7" },
+                    { step: "10", token: ")", stack: "-", action: "Pop final result -7" }
+                ]
+            }
+        };
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById('btn-' + tabId).classList.add('active');
+
+            if (tabId === 'tab2') {
+                renderTraceTable('a');
+            } else if (tabId === 'tab3') {
+                resetSimulation();
+            } else if (tabId === 'tab4') {
+                if (!currentQuiz) generateRandomQuiz();
+            }
+        }
+
+        function toggleDetail(id) {
+            const el = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                if (icon) icon.className = "fa-solid fa-chevron-up";
+            } else {
+                el.classList.add('hidden');
+                if (icon) icon.className = "fa-solid fa-chevron-down";
+            }
+        }
+
+        function renderTraceTable(key) {
+            // Update buttons state
+            document.querySelectorAll('.trace-tab-btn').forEach(btn => {
+                btn.className = "trace-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition-colors";
+            });
+            const activeBtn = document.getElementById('tb-btn-' + key);
+            if (activeBtn) activeBtn.className = "trace-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm";
+
+            const data = TRACE_DATA[key];
+            const tbody = document.getElementById('traceTableBody');
+            const svgFlow = document.getElementById('stackSvgFlow');
+
+            tbody.innerHTML = '';
+            svgFlow.innerHTML = '';
+
+            data.steps.forEach((st, idx) => {
+                // Table Row
+                const tr = document.createElement('tr');
+                tr.className = idx % 2 === 0 ? "bg-white" : "bg-slate-50/60";
+                tr.innerHTML = `
+                    <td class="py-2.5 px-4 font-bold text-slate-400">${st.step}</td>
+                    <td class="py-2.5 px-4 text-blue-600 font-bold">${st.token}</td>
+                    <td class="py-2.5 px-4 text-slate-400 text-[11px]">${st.action.includes('Pop') ? 'Evaluated' : 'Processing...'}</td>
+                    <td class="py-2.5 px-4 font-bold text-slate-900">${st.stack}</td>
+                    <td class="py-2.5 px-4 text-slate-600 font-sans">${st.action}</td>
+                `;
+                tbody.appendChild(tr);
+
+                // SVG Flow Diagram Mini Node
+                const stackItems = st.stack === '-' ? [] : st.stack.split(',').map(s => s.trim());
+                const svgCard = document.createElement('div');
+                svgCard.className = "bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col items-center min-w-[90px]";
+
+                let itemsSvg = stackItems.map((val, i) =>
+                    `<rect x="10" y="${50 - i * 14}" width="60" height="12" rx="3" fill="#3b82f6" />
+                     <text x="40" y="${59 - i * 14}" font-size="9" fill="#ffffff" font-weight="bold" text-anchor="middle">${val}</text>`
+                ).join('');
+
+                svgCard.innerHTML = `
+                    <span class="text-[10px] font-bold text-slate-400 mb-1">Step ${st.step} (${st.token})</span>
+                    <svg width="80" height="70" class="bg-white border border-slate-200 rounded-lg">
+                        <line x1="10" y1="65" x2="70" y2="65" stroke="#64748b" stroke-width="2"/>
+                        ${itemsSvg}
+                    </svg>
+                `;
+                svgFlow.appendChild(svgCard);
+            });
+        }
+
+        let simSteps = [];
+        let simIndex = 0;
+        let simTimer = null;
+
+        function substituteVariables(expr) {
+            return expr.replace(/\ba\b/g, '7')
+                       .replace(/\bb\b/g, '3')
+                       .replace(/\bc\b/g, '12')
+                       .replace(/\bd\b/g, '-5')
+                       .replace(/\be\b/g, '1');
+        }
+
+        function loadSimPreset(type) {
+            const presets = {
+                'a': 'a b c + -',
+                'b': 'a b c - d * +',
+                'c': 'a b + c - d e * +'
+            };
+            document.getElementById('simInputExpr').value = presets[type];
+            resetSimulation();
+        }
+
+        function buildSimulationSteps(rawExpr) {
+            const expr = substituteVariables(rawExpr).trim();
+            const tokens = expr.split(/\s+/);
+            tokens.push(')'); // Append sentinel
+
+            let stack = [];
+            let steps = [{
+                step: 0,
+                token: 'START',
+                stack: [],
+                log: 'Initialized calculation loop with sentinel \')\''
+            }];
+
+            for (let i = 0; i < tokens.length; i++) {
+                let token = tokens[i];
+                if (token === ')') {
+                    let result = stack.length > 0 ? stack[stack.length - 1] : 0;
+                    steps.push({
+                        step: steps.length,
+                        token: ')',
+                        stack: [...stack],
+                        log: `Reached sentinel ')'. Final evaluation result = ${result}`,
+                        popY: null, popX: null
+                    });
+                    break;
+                }
+
+                if (!isNaN(parseFloat(token))) {
+                    let val = parseFloat(token);
+                    stack.push(val);
+                    steps.push({
+                        step: steps.length,
+                        token: token,
+                        stack: [...stack],
+                        log: `Operand [${val}] detected -> Pushed to stack`,
+                        popY: null, popX: null
+                    });
+                } else if (['+', '-', '*', '/'].includes(token)) {
+                    if (stack.length < 2) {
+                        steps.push({
+                            step: steps.length,
+                            token: token,
+                            stack: [...stack],
+                            log: `Error: Stack underflow for operator [${token}]`,
+                            popY: null, popX: null
+                        });
+                        break;
+                    }
+                    let x = stack.pop(); // First pop
+                    let y = stack.pop(); // Second pop
+                    let res = 0;
+                    if (token === '+') res = y + x;
+                    if (token === '-') res = y - x;
+                    if (token === '*') res = y * x;
+                    if (token === '/') res = Math.floor(y / x);
+
+                    stack.push(res);
+                    steps.push({
+                        step: steps.length,
+                        token: token,
+                        stack: [...stack],
+                        log: `Operator [${token}]: Pop y=${y}, Pop x=${x} -> Compute ${y} ${token} (${x}) = ${res} -> Push ${res}`,
+                        popY: y, popX: x
+                    });
+                }
+            }
+            return { tokens, steps };
+        }
+
+        function resetSimulation() {
+            if (simTimer) clearInterval(simTimer);
+            simTimer = null;
+            document.getElementById('autoPlayBtn').innerHTML = `<i class="fa-solid fa-play"></i> 自動播放`;
+
+            const rawExpr = document.getElementById('simInputExpr').value;
+            const res = buildSimulationSteps(rawExpr);
+            simSteps = res.steps;
+            simIndex = 0;
+
+            renderTokenStrip(res.tokens, -1);
+            renderSimState();
+        }
+
+        function renderTokenStrip(tokens, currentIdx) {
+            const strip = document.getElementById('tokenStrip');
+            strip.innerHTML = '';
+            tokens.forEach((tk, i) => {
+                const item = document.createElement('div');
+                let isCurrent = i === currentIdx;
+                item.className = `px-3 py-1.5 rounded-lg font-mono text-xs font-bold border transition-all ${
+                    isCurrent ? 'bg-blue-600 text-white border-blue-700 shadow-md scale-105' : 'bg-white text-slate-700 border-slate-200'
+                }`;
+                item.innerText = tk;
+                strip.appendChild(item);
+            });
+        }
+
+        function renderSimState() {
+            if (simIndex < 0 || simIndex >= simSteps.length) return;
+            const cur = simSteps[simIndex];
+
+            // Render status
+            document.getElementById('simStatusStep').innerText = `Step ${cur.step}: ${cur.log.split('->')[0]}`;
+            document.getElementById('simCurrentToken').innerText = cur.token;
+
+            // Render Stack Visual Dock
+            const dock = document.getElementById('stackVisualContainer');
+            dock.innerHTML = '';
+
+            if (cur.stack.length === 0) {
+                dock.innerHTML = `<div class="text-xs text-slate-400 font-mono py-2">&lt; Stack Empty &gt;</div>`;
+            } else {
+                cur.stack.forEach((val, idx) => {
+                    const block = document.createElement('div');
+                    const isTop = idx === cur.stack.length - 1;
+                    block.className = `w-full py-2 text-center font-mono font-bold text-sm rounded-xl border shadow-sm transition-all duration-300 ${
+                        isTop ? 'bg-blue-600 text-white border-blue-700 ring-2 ring-blue-300' : 'bg-slate-200 text-slate-800 border-slate-300'
+                    }`;
+                    block.innerText = val;
+                    dock.appendChild(block);
+                });
+            }
+
+            // Render Monitor Logs
+            const logBox = document.getElementById('simLogBox');
+            logBox.innerHTML = `<p class="text-emerald-400 font-semibold">&gt; ${cur.log}</p>`;
+
+            document.getElementById('popY').innerText = cur.popY !== null && cur.popY !== undefined ? cur.popY : '--';
+            document.getElementById('popX').innerText = cur.popX !== null && cur.popX !== undefined ? cur.popX : '--';
+
+            // Highlight Token
+            const rawExpr = document.getElementById('simInputExpr').value;
+            const tokens = substituteVariables(rawExpr).trim().split(/\s+/);
+            tokens.push(')');
+            renderTokenStrip(tokens, simIndex - 1);
+        }
+
+        function stepSimulation() {
+            if (simSteps.length === 0) resetSimulation();
+            if (simIndex < simSteps.length - 1) {
+                simIndex++;
+                renderSimState();
+            } else {
+                if (simTimer) clearInterval(simTimer);
+                simTimer = null;
+                document.getElementById('autoPlayBtn').innerHTML = `<i class="fa-solid fa-play"></i> 自動播放`;
+            }
+        }
+
+        function startSimulation() {
+            resetSimulation();
+            stepSimulation();
+        }
+
+        function toggleAutoPlay() {
+            if (simTimer) {
+                clearInterval(simTimer);
+                simTimer = null;
+                document.getElementById('autoPlayBtn').innerHTML = `<i class="fa-solid fa-play"></i> 自動播放`;
+            } else {
+                const speed = parseInt(document.getElementById('simSpeed').value) || 1000;
+                document.getElementById('autoPlayBtn').innerHTML = `<i class="fa-solid fa-pause"></i> 暫停`;
+                simTimer = setInterval(() => {
+                    if (simIndex < simSteps.length - 1) {
+                        stepSimulation();
+                    } else {
+                        clearInterval(simTimer);
+                        simTimer = null;
+                        document.getElementById('autoPlayBtn').innerHTML = `<i class="fa-solid fa-play"></i> 自動播放`;
+                    }
+                }, speed);
+            }
+        }
+
+        let currentQuiz = null;
+
+        const QUIZ_BANK = [
+            {
+                type: 'calc',
+                question: '計算後序運算式：<code class="bg-slate-100 text-rose-600 px-2 py-1 rounded">8 3 - 4 * 6 2 / +</code> 之整數結果？',
+                vars: null,
+                ans: 23,
+                options: [23, 20, 26, 18],
+                exp: [
+                    '1. Read 8, 3 -> Stack [3, 8]',
+                    '2. Read - -> Pop 3, 8 -> Compute 8 - 3 = 5 -> Stack [5]',
+                    '3. Read 4 -> Stack [4, 5]',
+                    '4. Read * -> Pop 4, 5 -> Compute 5 * 4 = 20 -> Stack [20]',
+                    '5. Read 6, 2 -> Stack [2, 6, 20]',
+                    '6. Read / -> Pop 2, 6 -> Compute 6 / 2 = 3 -> Stack [3, 20]',
+                    '7. Read + -> Pop 3, 20 -> Compute 20 + 3 = 23 -> Result = 23'
+                ]
+            },
+            {
+                type: 'calc',
+                question: '若已知 <code class="bg-slate-100 text-blue-600 px-1 py-0.5 rounded">x=5, y=2, z=9</code>，請計算後序運算式：<code class="bg-slate-100 text-rose-600 px-2 py-1 rounded">x y z + *</code> 之值？',
+                vars: 'x = 5, y = 2, z = 9',
+                ans: 55,
+                options: [55, 19, 47, 50],
+                exp: [
+                    '代入數值： 5 2 9 + *',
+                    '1. Push 5, 2, 9 -> Stack [9, 2, 5]',
+                    '2. Read + -> Pop 9, 2 -> Compute 2 + 9 = 11 -> Stack [11, 5]',
+                    '3. Read * -> Pop 11, 5 -> Compute 5 * 11 = 55 -> Result = 55'
+                ]
+            },
+            {
+                type: 'concept',
+                question: '在後序運算式求值演算法中，當遇到「二元運算子 (Operator)」時，自堆疊彈出的前兩個元素 x (先彈出) 與 y (後彈出)，其正確的計算順序為何？',
+                vars: null,
+                ans: 'y operator x',
+                options: ['y operator x', 'x operator y', 'x + y', 'operator y x'],
+                exp: [
+                    '【核心觀念】：因為堆疊具備 LIFO (後進先出) 特性，先彈出的 x 實際上是後壓入的「右運算元」，後彈出的 y 才是先壓入的「左運算元」。',
+                    '因此必須計算 y operator x (例如減法 y - x 或除法 y / x)。'
+                ]
+            },
+            {
+                type: 'calc',
+                question: '計算後序運算式：<code class="bg-slate-100 text-rose-600 px-2 py-1 rounded">12 4 / 3 2 * -</code> 之結果？',
+                vars: null,
+                ans: -3,
+                options: [-3, 3, 0, 6],
+                exp: [
+                    '1. 12 4 / = 3',
+                    '2. 3 2 * = 6',
+                    '3. Compute 3 - 6 = -3'
+                ]
+            }
+        ];
+
+        function generateRandomQuiz() {
+            // Pick a quiz randomly
+            const quiz = QUIZ_BANK[Math.floor(Math.random() * QUIZ_BANK.length)];
+            currentQuiz = quiz;
+
+            // Reset UI
+            document.getElementById('quizQuestionText').innerHTML = quiz.question;
+            const varsBox = document.getElementById('quizVariablesBox');
+            if (quiz.vars) {
+                varsBox.classList.remove('hidden');
+                varsBox.innerHTML = `<strong>已知變數：</strong> ${quiz.vars}`;
+            } else {
+                varsBox.classList.add('hidden');
+            }
+
+            // Hide Feedback & Explanation
+            document.getElementById('quizFeedback').classList.add('hidden');
+            document.getElementById('quizExplanationBox').classList.add('hidden');
+
+            // Render Options
+            const optGrid = document.getElementById('quizOptionsGrid');
+            optGrid.innerHTML = '';
+
+            const optionLabels = ['A', 'B', 'C', 'D'];
+            quiz.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.onclick = () => checkQuizAnswer(opt, btn);
+                btn.className = "quiz-opt-btn p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-blue-300 text-left transition-all flex items-center justify-between group";
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-bold flex items-center justify-center text-xs group-hover:bg-blue-600 group-hover:text-white transition-colors">${optionLabels[idx]}</span>
+                        <span class="font-mono font-bold text-slate-800 text-sm">${opt}</span>
+                    </div>
+                    <i class="fa-regular fa-circle text-slate-300 group-hover:text-blue-500"></i>
+                `;
+                optGrid.appendChild(btn);
+            });
+
+            // Populate Explanation
+            const expContent = document.getElementById('quizExpContent');
+            expContent.innerHTML = quiz.exp.map(line => `<p>${line}</p>`).join('');
+        }
+
+        function checkQuizAnswer(selectedOpt, btnEl) {
+            const fb = document.getElementById('quizFeedback');
+            const fbTitle = document.getElementById('feedbackTitle');
+            const fbDesc = document.getElementById('feedbackDesc');
+            const fbIcon = document.getElementById('feedbackIcon');
+            const expBox = document.getElementById('quizExplanationBox');
+
+            // Reset options styles
+            document.querySelectorAll('.quiz-opt-btn').forEach(b => {
+                b.className = "quiz-opt-btn p-4 rounded-xl border border-slate-200 bg-white text-left opacity-60";
+            });
+
+            if (selectedOpt === currentQuiz.ans) {
+                // Correct
+                btnEl.className = "quiz-opt-btn p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50/50 text-left font-bold text-emerald-900 flex items-center justify-between";
+                fb.className = "p-4 rounded-xl text-sm bg-emerald-100 text-emerald-900 border border-emerald-200";
+                fbIcon.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i>`;
+                fbTitle.innerText = "正確！非常棒！";
+                fbDesc.innerText = "你精準地掌握了堆疊後序運算的邏輯。詳細步驟請參考下方解析：";
+                expBox.classList.remove('hidden');
+                document.getElementById('quizExpContent').classList.remove('hidden');
+            } else {
+                // Incorrect
+                btnEl.className = "quiz-opt-btn p-4 rounded-xl border-2 border-rose-500 bg-rose-50/50 text-left font-bold text-rose-900 flex items-center justify-between";
+                fb.className = "p-4 rounded-xl text-sm bg-rose-100 text-rose-900 border border-rose-200";
+                fbIcon.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600"></i>`;
+                fbTitle.innerText = "答案不太對喔，再試一次！";
+                fbDesc.innerText = "提示：請注意堆疊先彈出 (First Pop) 與後彈出 (Second Pop) 的運算順序是否顛倒。";
+                expBox.classList.remove('hidden');
+            }
+            fb.classList.remove('hidden');
+        }
+
+        function copyCodeSkeleton() {
+            const codeText = document.querySelector('#tab5 pre code').innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = codeText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            alert('Java 程式骨架已成功複製到剪貼簿！');
+        }
+
+        window.onload = function() {
+            renderTraceTable('a');
+            resetSimulation();
+        };
+    </script>
+</body>
+</html>
