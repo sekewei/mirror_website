@@ -1,0 +1,198 @@
+Syllabus for 115-1 TKU Courses
+
+1. Subject: Operating Systems
+
+2. Instructor:
+	魏世杰 Email: sekewei@mail.tku.edu.tw
+
+   Teaching Assistant:
+   	巫坤賀 Email: 614630290@o365.tku.edu.tw
+
+   Learning Platform:
+   	https://iclass.tku.edu.tw/course/267159/content#/
+
+3. Intended Classes: MI2C, 資管系(日)二年C班
+
+4. Type: Required Course
+
+5. Credits: 2 Units. 3 hours per week inclusive of the lab class.
+
+6. Prerequisites: None
+
+7. Outline:
+
+	-- 上學期
+
+Week01-03
+	1.Introducing Operating Systems 歷史
+
+Week04-07
+	4.Processor Management 處理器管理
+
+Week08
+	12.System Management 系統管理
+
+Week09
+	期中考週
+
+Week10-12
+	2.Early Memory Management Systems 記憶體管理
+
+Week13-15
+	3.Memory Management Includes Virtual Memory 虛擬記憶體
+
+Week16
+	16.Android Operating Systems
+
+Week17
+        期末考週
+
+Week18
+        彈性教學週
+        Review and QA Activity
+
+	-- 下學期
+
+	5.Process Synchronization 行程同步
+	6.Concurrent Processes 並行行程
+	-
+	11.Security and Ethics 安全及道德
+
+	期中考
+
+	7.Device Management 設備
+	8.File Management 檔案
+	-
+	14.Windows Operating Systems
+
+	-- 自修
+
+	9.Network Organization Concepts 網路概念
+	10.Management of Network Functions 網路功能
+
+	13.Unix Operating Systems
+	15.Linux Operating Systems
+
+
+8. Type of Lecture: Oral
+
+9. Equipments Used in Lecture: Computer with LCD Projector
+
+10. Textbook:
+
+    Understanding Operating Systems, 8e, A. McHoes and I.M.Flynn, Cengage, 2018, 高立
+
+11. References:
+    Operating System Concepts, Global Ed., Silberschatz et al., Wiley, 2019, 新月
+    Modern Operating Systems, 4th Ed., Tanenbaum, A.S., Prentice-Hall, 2015, 高立
+    Operating Systems: Three Easy Pieces, Arpaci-Dusseau et al., 2015.
+      http://pages.cs.wisc.edu/~remzi/OSTEP/#book-chapters
+    Operating Systems, LECTURE NOTES, Yuan, 2017.
+      http://www.eecg.toronto.edu/~yuan/teaching/ece344/lectures.html
+    --
+    作業系統概論,編譯鄧姚文,高立,2010
+
+12. Grading:
+	Midterm (30%) + Final (40%) + Lab (30%)
+
+13. Note:
+        No change will be made under any circumstances
+        to any score posted on the bulletin beyond 3 days.
+
+---
+mchoes-18-cengage-understanding operating systems
+Part One: Operating Systems Concepts
+
+	1.Introducing Operating Systems 歷史
+	2.Early Memory Management Systems 記憶體管理
+	3.Memory Management Includes Virtual Memory 虛擬記憶體
+
+	4.Processor Management 處理器管理
+	5.Process Synchronization 行程同步
+	6.Concurrent Processes 並行行程
+
+	7.Device Management 設備
+	8.File Management 檔案
+
+	9.Network Organization Concepts 網路概念
+	10.Management of Network Functions 網路功能
+
+	11.Security and Ethics 安全及道德
+
+	12.System Management 系統管理
+
+Part Two: Operating Systems in Practice
+
+	13.Unix Operating Systems
+	14.Windows Operating Systems
+	15.Linux Operating Systems
+	16.Android Operating Systems
+
+---
+Welcome	to NDG Linux Essentials!
+
+NDG Linux Essentials Version 2.21 (ILT)
+
+Before You Get Started
+Module 1 - Introduction	to Linux
+Module 2 - Operating Systems
+	Chapter	02 Exam
+Module 3 - Working in Linux
+	Chapter	03 Exam
+Module 4 - Open	Source Software	and Licensing
+	Chapter	04 Exam
+Module 5 - Command Line	Skills
+	Lab 05
+	Chapter	05 Exam
+Module 6 - Getting Help
+	Lab 06
+	Chapter	06 Exam
+Module 7 - Navigating the Filesystem
+	Lab 07
+	Chapter	07 Exam
+Module 8 - Managing Files and Directories
+	Lab 08
+	Chapter	08 Exam
+Module 9 - Archiving and Compression
+	Lab 09
+	Chapter	09 Exam
+Midterm	Exam
+	Midterm	Exam (Modules 2-9)
+Module 10 - Working with Text
+	Lab 10
+	Chapter	10 Exam
+Module 11 - Basic Scripting
+	Lab 11
+	Chapter	11 Exam
+Module 12 - Understanding Computer Hardware
+	Lab 12
+	Chapter	12 Exam
+Module 13 - Where Data is Stored
+	Lab 13
+	Chapter	13 Exam
+Module 14 - Network Configuration
+	Lab 14
+	Chapter	14 Exam
+Module 15 - System and User Security
+	Lab 15
+	Chapter	15 Exam
+Module 16 - Creating Users and Groups
+	Lab 16
+	Chapter	16 Exam
+Module 17 - Ownership and Permissions
+	Lab 17
+	Chapter	17 Exam
+Module 18 - Special Directories	and Files
+	Lab 18
+	Chapter	18 Exam
+End of Course Feedback
+	End of Course Feedback
+Final Exam
+	Final Exam (Modules 10-18)
+	Final Comprehensive Exam (Modules 2-18)
+Challenge Labs
+	Challenge Lab A: User Management
+	Challenge Lab B: Bash Scripting
+	Challenge Lab C: Log File Archiving
+	Challenge Lab D: Pipes,	Redirection and	REGEX
+LPI Certificate	Exam Coupon
