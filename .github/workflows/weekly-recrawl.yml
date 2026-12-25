@@ -1,0 +1,57 @@
+name: Weekly recrawl
+on:
+  schedule:
+    # Saturday 01:00 UTC = 09:00 Asia/Taipei
+    - cron: "0 1 * * 6"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: weekly-recrawl
+  cancel-in-progress: false
+jobs:
+  recrawl:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Recrawl mirrored sites
+        run: python3 crawl.py --all .
+      - name: Commit only if content changed
+        id: commit
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No content change; nothing to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          count=$(git diff --cached --name-only | wc -l)
+          {
+            echo "weekly recrawl: update $count file(s)"
+            echo
+            git diff --cached --name-only | head -50
+          } > /tmp/commit-msg.txt
+          git commit -F /tmp/commit-msg.txt
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      # GITHUB_TOKEN pushes do not trigger deploy.yml, so deploy Pages here
+      # in the same job, from the already-updated working tree.
+      - if: steps.commit.outputs.changed == 'true'
+        uses: actions/configure-pages@v5
+      - if: steps.commit.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - if: steps.commit.outputs.changed == 'true'
+        id: deployment
+        uses: actions/deploy-pages@v4
