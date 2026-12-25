@@ -1,0 +1,340 @@
+115-1 淡江大學115學年度第1學期課程教學計劃表
+
+壹. 科目名稱: 網路規劃與實作
+
+貳. 授課老師: 	魏世杰	Email: sekewei@mail.tku.edu.tw
+		[CCENT #402864171249IKWK]
+		[CCNA  #402864170549DOYK]
+		[CCAI  #493917CCNA]
+
+    助教:	黃郁仁 Email: 613630101@o365.tku.edu.tw
+
+    遠距課程教學平台:
+    	https://iclass.tku.edu.tw/course/267175/content#/
+
+參. 開課系所班級: 資管系三年級
+肆. 必選修: 選
+伍. 學分數: 2學分. 每週上課2小時
+陸. 先修科目: 無
+柒. 教學內容及進度:
+
+	CCNA_1 Introduction to Networks (ITN)
+Week01: 來校日1
+	Modules 1 - 3: Basic Network Connectivity and Communications
+	01 Networking Today
+		網路影響我們的生活，網路元件，網路表示方式和拓樸
+		常見的網路類型，網際網路連線，可靠的網路
+		網路趨勢，網路安全，IT專業人員
+
+	02 Basic Switch and End Device Configuration
+		Cisco IOS 取用，IOS 導覽，命令結構
+		裝置基本設定，儲存設定檔，連接埠和位址
+		設定 IP 定址，驗證連通性
+		-
+		IOS (Internetwork Operating System，連網作業系統)
+		IP (Internet Protocol，連網協定)
+
+	03 Protocols and Models
+		規則，通訊協定，協定家族
+		標準組織，參考模型，數據封裝，資料存取
+
+Week02: 來校日2
+	Modules 4 - 7: Ethernet Concepts
+	04 Physical Layer
+		實體層的目的，實體層特色
+		雙絞線，非遮蔽雙絞線，光纖電纜，無線介質
+
+	05 Number Systems
+		二進位數系統，十六進位數字系統
+
+	06 Data Link Layer
+		資料鏈結層的目的，拓樸，資料鏈結訊框
+
+	07 Ethernet Switching
+		乙太網路訊框，乙太網路MAC位址
+		MAC位址表，交換速度以及發送方法
+		-
+		MAC (Media Access Control,媒介存取控制)
+
+Week03-04:
+	Modules 8 - 10: Communicating Between Networks
+	08 Network Layer
+		網路層特性，IPv4 封包，IPv6 封包
+		主機如何轉送，路由器路由表
+
+	09 Address Resolution
+		MAC 和 IP，ARP，鄰居發現
+		-
+		ARP (Address Resolution Protocol，住址解析協定)
+
+	10 Basic Router Configuration
+		設定初始路由器設定，設定介面，設定預設閘道
+
+Week05:
+	Modules 11 - 13: IP Addressing
+	11 IPv4 Addressing
+		IPv4 位址結構，IPv4 單播、廣播和群播
+		IP 位址的類型，網路區段
+		IPv4 的子網路，計算子網路 /16 和 /8 前綴
+		切割子網路以符合要求，可變長子網路遮罩，結構化設計
+
+	12 IPv6 Addressing
+		IPv4 問題，IPv6 位址表示方法，IPv6 位址類型
+		靜態設定GUA和LLA，動態設定IPv6 GUA住址，動態設定IPv6 LLA住址
+		IPv6廣播位置，子網路 IPv6 網路
+		-
+		GUA (Global Unicast Address，全域單播住址)
+		LLA (Local Link Address，本地鏈結住址)
+
+	13 ICMP
+		ICMP 訊息，Ping 測試和 Traceroute 測試
+		-
+		ICMP (Internet Control Message Protocol，連網控制訊息協定)
+
+Week06-07:
+	Modules 14 - 15: Network Application Communications
+	14 Transport Layer
+		資料傳輸，TCP 概觀，UDP 概述，連接埠號
+		TCP通信過程，可靠性與流量控制，UDP 通訊
+		-
+		TCP (Transmission Control Protocol，傳輸控制協定)
+		UDP (User Datagram Protocol，用戶資料片協定)
+
+	15 Application Layer
+		應用層、展示層和會議層，對等式網路
+		網路和電子郵件通訊協定，IP 定址服務，檔案共享服務
+
+	Modules 16 - 17: Building and Securing a Small Network
+	16 Network Security Fundamentals
+		安全的威脅及弱點，網路攻擊，網路攻擊緩解，裝置的安全
+
+	17 Build a Small Network
+		小型網路中的裝置，小型網路應用程式和通訊協定
+		延展到較大的網路，驗證連通性
+		主機和 IOS 命令，故障排除方法，故障排除場景
+
+Week08: 期中上機考
+	CCNA_1 Final Exam, Final Skills Exam, and Course Feedback
+
+
+Week09: 期中考週
+	CCNA2 Switching, Routing, and Wireless Essentials (SRWE)
+	Modules 1 - 4: Switching Concepts, VLANs, and InterVLAN Routing
+	01 Basic Device Configuration
+		使用初始配置設定交換器，設定交換器連接埠
+		安全遠端訪問，基本路由器設定，驗證直通網路
+
+	02 Switching Concepts
+		訊框轉送，區域間交換
+
+Week10:
+	03 VLANs
+		VLAN 概論，多交換環境中的 VLAN
+		VLAN 設定，VLAN 骨幹，動態骨幹協定
+
+	04 Inter-VLAN Routing
+		VLAN間路由運作原理，尾端路由器VLAN間路由繞送
+		利用第3層交換器作VLAN間路由繞送，除錯VLAN間路由繞送
+
+Week11:
+	Modules 5 - 6: Redundant Networks
+	05 STP
+		STP目的，STP運作原理，STP演進
+		-
+		STP (Spanning Tree Protocol，延伸樹協定)
+
+	06 Etherchannel
+		乙太通道運作原理，設定乙太通道，驗證及除錯乙太通道
+
+Week12:
+	Modules 7 - 9: Available and Reliable Networks
+	07 DHCPv4
+		DHCPv4概念，設定思科 IOS DHCPv4 伺服器，設定DHCPv4客戶端
+		-
+		DHCP (Dynamic Host Configuration Protocol，動態主機組態協定)
+
+	08 SLAAC and DHCPv6 Concepts
+		IPv6全域單播住址指派，SLAAC，DHCPv6，設定DHCPv6伺服器
+		-
+		SLAAC (StateLess Address Auto-Configuration，無狀態住址自動設定)
+
+	09 FHRP Concepts
+		首站冗餘協定，HSRP
+		-
+		FHRP (First Hop Redundancy Protocol，首站冗餘協定)
+		HSRP (Hot Standby Router Protocol，熱待機路由器協定)
+
+Week13:
+	Modules 10 - 13: L2 Security and WLANs
+	10 LAN Security Concepts
+		端點安全，存取控制，第2層安全威脅，MAC住址表攻擊，區網攻擊
+
+	11 Switch Security Configuration
+		實作連接埠安全性，減緩VLAN攻擊，減緩DHCP攻擊
+		減緩ARP攻擊，減緩STP攻擊
+
+	12 WLAN Concepts
+		無線簡介，WLAN元件，WLAN運作原理
+		CAPWAP運作原理，頻道管理，WLAN威脅，保護WLAN
+		-
+		WLAN (Wireless Local Area Network，無線區網)
+		CAPWAP (Control And Provisioning of Wireless Access Points，控制及部署無線存取點)
+
+	13 WLAN Configuration
+		設定遠地WLAN，WLC上設定基本WLAN，WLC上設定WPA2企業級WLAN，除錯WLAN問題
+		-
+		WLC (Wireless LAN Controller，無線區網控制器)
+
+Week14:
+Week15:
+	Modules 14 - 16: Routing Concepts and Configuration
+	14 Routing Concepts
+		路徑決定，封包轉送，基本路由器設定複習
+		IP路由表，靜態及動態路由轉送
+
+	15 IP Static Routing
+		靜態路由，設定IP靜態路由，設定IP預設靜態路由
+		設定浮動靜態路由，設定靜態主機路由
+
+	16 Troubleshoot Static and Default Routes
+		靜態路由下的封包處理，除錯IPv4靜態及預設路由設定
+
+Week16: 期末上機考
+	CCNA_2 Final Exam, Final Skills Exam, and Course Feedback
+
+Week17: 期末考週
+        Review and QA Activity
+
+Week18: 彈性教學週
+        Intoduction to CCNA Routing and Switching Certification
+
+捌. 授課方式: 遠距教學
+玖. 教學設備: 電腦, 三槍投影機
+拾. 教材課本:
+	教材考試平台 https://www.netacad.com/
+	離線教材     https://mail.im.tku.edu.tw/~seke/course26/ccna12/ccna/
+
+拾壹. 參考書籍 :
+
+	CCNA 200-301 Official Cert Guide, Volume 1 (English) 1st Ed., W. Odom , Cisco Press, 2020
+	CCNA 200-301 Official Cert Guide, Volume 2 (English) 1st Ed., W. Odom , Cisco Press, 2020
+	-
+	CCNA 200-301 專業認證手冊, Volume 1, Odom, 碁峰, 2021
+	CCNA 200-301 專業認證手冊, Volume 2, Odom, 碁峰, 2021
+
+拾貳. 成績考核方式:
+	期中30%，期末30%，作業30%，實習10%
+	其中，期中30%=CCNA_1 Final Exam筆試 + Final Skills Exam操作
+	      期末30%=CCNA_2 Final Exam筆試 + Final Skills Exam操作
+	      作業30%=自CCNA_1 + CCNA_2取07,09-13共6次練習考作平均，須上傳得分及訂正擷圖
+	      實習10%=5% NetAcad: Introduction to Cybersecurity 網路安全介紹 Course Final Exam
+		      5% 期初問卷,W1,W2,W10點名,期末問卷
+
+拾參. 備考:
+
+200-301 CCNA Routing and Switching
+
+A.-- 網路規劃與實作 上學期CCNA練習考清單 *為必交6次作業--
+	--- CCNA_1 ---
+01	Checkpoint Exam: Basic Network Connectivity and Communications Exam
+02	Checkpoint Exam: Ethernet Concepts Exam
+03	Checkpoint Exam: Communicating Between Networks Exam
+04	Checkpoint Exam: IP Addressing Exam
+05	Checkpoint Exam: Network Application Communications Exam
+06	Checkpoint Exam: Building and Securing a Small Network Exam
+        -
+07*	CCNA: Introduction to Networks Practice Final Exam
+08	ITN Practice PT Skills Assessment (PTSA)
+	-
+	CCNA: Introduction to Networks Course Final Exam (期中考)
+	ITN Final Skills Exam (PTSA) (期中考)
+	Course Feedback
+
+	--- CCNA_2 ---
+09*	Checkpoint Exam: Switching Concepts, VLANs, and InterVLAN Routing Exam
+10*	Checkpoint Exam: Redundant Networks Exam
+11*	Checkpoint Exam: Available and Reliable Networks Exam
+12*	Checkpoint Exam: L2 Security and WLANs Exam
+13*	Checkpoint Exam: Routing Concepts and Configuration Exam
+        -
+14	CCNA: Switching, Routing, and Wireless Essentials Practice Final Exam
+15	ITN Practice PT Skills Assessment (PTSA)
+16	SRWE Practice PT Skills Assessment (PTSA) - Part 1
+17	SRWE Practice PT Skills Assessment (PTSA) - Part 2
+	-
+	CCNA: Switching, Routing, and Wireless Essentials Course Final Exam (期末考)
+	SRWE Final Skills Exam (PTSA) (期末考)
+	Course Feedback
+
+----------------------
+100=6次作業佔30%+2次大考佔60%+實習佔10%
+
+
+B.-- Introduction to Cybersecurity, v3.0 網路安全介紹
+ My Knowledge Check
+ Course Navigation Tutorial
+
+ Module 1: Introduction to Cybersecurity
+  1.1. The World of Cybersecurity
+  1.2. Organizational Data
+  1.3. What Was Taken?
+  1.4. Cyber Attackers
+  1.5. Cyberwarfare
+  1.6. Quiz
+
+ Module 2: Attacks, Concepts and Techniques
+  2.1. Analyzing a Cyber Attack
+  2.2. Methods of Infiltration
+  2.3. Security Vulnerability and Exploits
+  2.4. The Cybersecurity Landscape
+  2.5. Quiz
+
+ Module 3: Protecting Your Data	and Privacy
+  3.1. Protecting Your Devices and Network
+  3.2. Data Maitenance
+  3.3. Who Owns Your Data
+  3.4. Safeguarding Your Online Privacy
+  3.5. Discover Your Own Risky Online Behavior
+  3.6. Quiz
+
+ Module 4: Protecting the Organization
+  4.1. Cybersecurity Devices and Technologies
+  4.2. Behavior Approach to Cybersecurity
+  4.3. Cisco's Approach to Cybersecurity
+  4.4. Quiz
+
+ Module 5: Will Your Future Be in Cybersecurity?
+  5.1. Legal and Ethical Issues
+  5.2. Education and Careers
+  5.3. Quiz
+ -
+ Introduction to Cybersecurity
+       *Course Final Exam
+        End of Course Survey
+
+C.-- 網路規劃與實作 下學期內容 --
+       CCNA_3 Enterprise Networking, Security, and Automation (ENSA) 企業連網安全自動化
+        -----
+        - OSPF Concepts and Configuration 開放式最短路徑優先的路由概念及組態設定
+        01 Single-Area OSPFv2 Concepts
+        02 Single-Area OSPFv2 Configuration
+
+        - CyberSecurity 網路安全
+        03 Network Security Concepts
+        04 ACL Concepts
+        05 ACLs for IPv4 Configuration
+        06 NAT for IPv4
+
+        - WAN Concepts 廣域網路概念
+        07 WAN Concepts
+        08 VPN and IPsec Concepts
+
+        - Optimize, Monitor, and Troubleshoot Networks 優化監視及診斷網路
+        09 QoS Concepts
+        10 Network Management
+        11 Network Design
+        12 Network Troubleshooting
+
+        - Emerging Network Technologies 新興網路技術
+        13 Network Virtualization
+        14 Network Automation
