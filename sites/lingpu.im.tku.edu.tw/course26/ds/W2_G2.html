@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G2 分組練習：圖形路徑求解 (Graph Path Finding with Stack)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans TC', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slateDark: '#0b1120',
+                        cardDark: '#1e293b',
+                        accentPurple: '#a855f7',
+                        accentCyan: '#06b6d4',
+                        accentAmber: '#f59e0b',
+                        accentEmerald: '#10b981'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #080d1a;
+            color: #f1f5f9;
+        }
+
+        .stack-item {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .hand-drawn-box {
+            border: 2px dashed #06b6d4;
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.75);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        .tab-active {
+            border-bottom: 3px solid #a855f7;
+            color: #c084fc;
+            font-weight: 700;
+        }
+
+        canvas {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between select-none font-sans">
+
+    <!-- Top Header & Navigation -->
+    <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 px-4 md:px-8 py-4 flex flex-wrap justify-between items-center sticky top-0 z-50 shadow-2xl">
+        <div class="flex items-center space-x-3 mb-2 md:mb-0">
+            <span class="bg-gradient-to-r from-purple-600 to-cyan-600 text-white text-xs font-bold px-3 py-1 rounded-full tracking-wide shadow-lg">W2~W5 分組練習</span>
+            <h1 class="text-lg md:text-xl font-black text-slate-100 flex items-center gap-2">
+                <i class="fa-solid fa-diagram-project text-cyan-400"></i>
+                G2 分組練習：圖形路徑求解 (Graph Path Finding)
+            </h1>
+            <span class="text-xs text-slate-400 hidden lg:inline-block">10/13 (二) 課堂講義與模擬器</span>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex space-x-1 sm:space-x-3 text-xs sm:text-sm font-medium">
+            <button onclick="switchTab('intro')" id="tab-intro" class="px-3 py-2 text-slate-400 hover:text-purple-300 transition-colors flex items-center gap-1.5 tab-active">
+                <i class="fa-solid fa-list-check"></i> 題目與解答
+            </button>
+            <button onclick="switchTab('analysis')" id="tab-analysis" class="px-3 py-2 text-slate-400 hover:text-purple-300 transition-colors flex items-center gap-1.5">
+                <i class="fa-solid fa-pen-ruler"></i> 手解思路與圖解
+            </button>
+            <button onclick="switchTab('simulator')" id="tab-simulator" class="px-3 py-2 text-slate-400 hover:text-purple-300 transition-colors flex items-center gap-1.5">
+                <i class="fa-solid fa-play-circle text-cyan-400"></i> 動畫模擬器
+            </button>
+            <button onclick="switchTab('code')" id="tab-code" class="px-3 py-2 text-slate-400 hover:text-purple-300 transition-colors flex items-center gap-1.5">
+                <i class="fa-solid fa-code text-purple-400"></i> 程式練習殼
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full">
+
+        <!-- SECTION 1: PROBLEM OVERVIEW & QUESTIONS -->
+        <section id="sec-intro" class="space-y-6">
+            <div class="bg-slate-800/80 rounded-2xl p-6 md:p-8 border border-slate-700 shadow-xl backdrop-blur">
+                <div class="flex flex-col lg:flex-row gap-8 items-start">
+                    
+                    <div class="flex-1 space-y-5">
+                        <div class="inline-flex items-center gap-2 text-cyan-400 font-semibold text-sm">
+                            <i class="fa-solid fa-circle-question"></i> G2 題目說明 (Graph Representation)
+                        </div>
+                        <h2 class="text-2xl md:text-3xl font-black text-white leading-tight">
+                            有向圖 (Directed Graph) 之 Stack 回溯路徑求解 (6 節點精簡版)
+                        </h2>
+                        <p class="text-slate-300 leading-relaxed text-base">
+                            給定一個具有 6 個節點 ($A \sim F$) 的有向圖形，節點可對應數字 <code class="text-amber-300 font-mono bg-slate-900 px-2 py-0.5 rounded">0 ~ 5</code>（例如 $A=0, B=1, C=2, D=3, E=4, F=5$）。利用 <span class="text-purple-400 font-bold">Stack (DFS 深度優先搜尋/回溯法)</span> 求解特定起點與終點之間的所有可能路徑。
+                        </p>
+
+                        <!-- Adjacency Rules Box -->
+                        <div class="bg-slate-900/90 p-5 rounded-2xl border border-slate-700/80 space-y-3">
+                            <h3 class="text-purple-300 font-bold text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-network-wired text-cyan-400"></i> 圖形鄰接關係表 (Adjacency List)
+                            </h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 font-mono text-xs">
+                                <div class="bg-slate-800/90 p-2.5 rounded-lg border border-slate-700 flex justify-between">
+                                    <span class="text-cyan-300 font-bold">A (0) ➔</span>
+                                    <span class="text-slate-200">B, C</span>
+                                </div>
+                                <div class="bg-slate-800/90 p-2.5 rounded-lg border border-slate-700 flex justify-between">
+                                    <span class="text-cyan-300 font-bold">B (1) ➔</span>
+                                    <span class="text-slate-200">D, E</span>
+                                </div>
+                                <div class="bg-slate-800/90 p-2.5 rounded-lg border border-slate-700 flex justify-between">
+                                    <span class="text-cyan-300 font-bold">C (2) ➔</span>
+                                    <span class="text-slate-200">B, D, E</span>
+                                </div>
+                                <div class="bg-slate-800/90 p-2.5 rounded-lg border border-slate-700 flex justify-between">
+                                    <span class="text-cyan-300 font-bold">D (3) ➔</span>
+                                    <span class="text-slate-200">F</span>
+                                </div>
+                                <div class="bg-slate-800/90 p-2.5 rounded-lg border border-slate-700 flex justify-between">
+                                    <span class="text-cyan-300 font-bold">E (4) ➔</span>
+                                    <span class="text-slate-200">F</span>
+                                </div>
+                                <div class="bg-slate-800/90 p-2.5 rounded-lg border border-slate-700 flex justify-between">
+                                    <span class="text-cyan-300 font-bold">F (5) ➔</span>
+                                    <span class="text-slate-200">C</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Answers Cards Column -->
+                    <div class="w-full lg:w-5/12 space-y-4">
+                        <div class="text-xs font-mono text-purple-400 font-bold tracking-wider uppercase flex items-center gap-1.5">
+                            <i class="fa-solid fa-key"></i> 課堂思考三問詳細解答 (Answer Key)
+                        </div>
+
+                        <!-- Question A -->
+                        <div class="bg-slate-900/90 p-4 rounded-xl border-l-4 border-purple-500 border-slate-700/80 shadow-md">
+                            <div class="flex justify-between items-center mb-1">
+                                <h4 class="text-purple-300 font-bold text-sm">a. A 如何到 B？</h4>
+                                <span class="text-[11px] font-mono bg-purple-950 text-purple-300 px-2 py-0.5 rounded">起點: A ➔ 終點: B</span>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                <strong>簡單無環路徑 (Simple Paths)：</strong>
+                            </p>
+                            <ul class="list-disc list-inside text-xs text-slate-300 space-y-1 mt-1 font-mono">
+                                <li><span class="text-amber-400 font-bold">路徑 1：</span> A ➔ B (直接到達，長度 1)</li>
+                                <li><span class="text-amber-400 font-bold">路徑 2：</span> A ➔ C ➔ B (繞經 C 點，長度 2)</li>
+                            </ul>
+                        </div>
+
+                        <!-- Question B -->
+                        <div class="bg-slate-900/90 p-4 rounded-xl border-l-4 border-cyan-500 border-slate-700/80 shadow-md">
+                            <div class="flex justify-between items-center mb-1">
+                                <h4 class="text-cyan-300 font-bold text-sm">b. A 如何到 D？</h4>
+                                <span class="text-[11px] font-mono bg-cyan-950 text-cyan-300 px-2 py-0.5 rounded">起點: A ➔ 終點: D</span>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                <strong>簡單無環路徑 (Simple Paths)：</strong>
+                            </p>
+                            <ul class="list-disc list-inside text-xs text-slate-300 space-y-1 mt-1 font-mono">
+                                <li><span class="text-teal-300 font-bold">路徑 1：</span> A ➔ B ➔ D</li>
+                                <li><span class="text-teal-300 font-bold">路徑 2：</span> A ➔ C ➔ D</li>
+                                <li><span class="text-teal-300 font-bold">路徑 3：</span> A ➔ C ➔ B ➔ D</li>
+                                <li><span class="text-teal-300 font-bold">路徑 4：</span> A ➔ B ➔ E ➔ F ➔ C ➔ D</li>
+                            </ul>
+                        </div>
+
+                        <!-- Question C -->
+                        <div class="bg-slate-900/90 p-4 rounded-xl border-l-4 border-amber-500 border-slate-700/80 shadow-md">
+                            <div class="flex justify-between items-center mb-1">
+                                <h4 class="text-amber-300 font-bold text-sm">c. C 如何到 F？</h4>
+                                <span class="text-[11px] font-mono bg-amber-950 text-amber-300 px-2 py-0.5 rounded">起點: C ➔ 終點: F</span>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                <strong>簡單無環路徑 (Simple Paths)：</strong>
+                            </p>
+                            <ul class="list-disc list-inside text-xs text-slate-300 space-y-1 mt-1 font-mono">
+                                <li><span class="text-amber-300 font-bold">路徑 1：</span> C ➔ D ➔ F</li>
+                                <li><span class="text-amber-300 font-bold">路徑 2：</span> C ➔ E ➔ F</li>
+                                <li><span class="text-amber-300 font-bold">路徑 3：</span> C ➔ B ➔ D ➔ F</li>
+                                <li><span class="text-amber-300 font-bold">路徑 4：</span> C ➔ B ➔ E ➔ F</li>
+                            </ul>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: HAND-SOLVED ANALYSIS & GRAPH DIAGRAM -->
+        <section id="sec-analysis" class="space-y-6 hidden">
+            <div class="bg-slate-800/80 rounded-2xl p-6 md:p-8 border border-slate-700 shadow-xl space-y-8">
+                
+                <div class="border-b border-slate-700 pb-4 flex justify-between items-center flex-wrap gap-2">
+                    <div>
+                        <h2 class="text-2xl font-black text-white flex items-center gap-2">
+                            <i class="fa-solid fa-pen-nib text-cyan-400"></i>
+                            手解思路與 Stack 深度優先搜尋 (Hand-Drawn Graph & Stack Analysis)
+                        </h2>
+                        <p class="text-slate-400 text-sm mt-1">透過 6 節點拓撲結構與 Stack 堆疊紀錄，還原手算 Backtracking (回溯法) 歷程。</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    
+                    <!-- Graph Layout Canvas Visualizer (Hand Drawn Style) -->
+                    <div class="lg:col-span-5 bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-3 flex flex-col items-center">
+                        <div class="text-xs font-mono text-cyan-400 font-bold uppercase tracking-wider text-center w-full">
+                            圖形拓撲幾何結構 (6 Nodes Graph)
+                        </div>
+                        
+                        <!-- SVG Static Graph Diagram -->
+                        <div class="w-full relative flex justify-center py-2">
+                            <svg id="analysis-svg" viewBox="0 0 500 320" class="w-full max-w-md h-auto bg-slate-900/60 rounded-xl border border-slate-800">
+                                <defs>
+                                    <marker id="arrow" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#06b6d4" />
+                                    </marker>
+                                    <marker id="arrow-purple" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#a855f7" />
+                                    </marker>
+                                    <marker id="arrow-amber" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#f59e0b" />
+                                    </marker>
+                                </defs>
+                                <!-- Edges -->
+                                <!-- A(0) -> B(1), C(2) -->
+                                <line x1="80" y1="100" x2="250" y2="80" stroke="#06b6d4" stroke-width="2" marker-end="url(#arrow)" />
+                                <line x1="80" y1="100" x2="150" y2="250" stroke="#06b6d4" stroke-width="2" marker-end="url(#arrow)" />
+                                <!-- B(1) -> D(3), E(4) -->
+                                <line x1="250" y1="80" x2="420" y2="80" stroke="#06b6d4" stroke-width="2" marker-end="url(#arrow)" />
+                                <line x1="250" y1="80" x2="320" y2="250" stroke="#06b6d4" stroke-width="2" marker-end="url(#arrow)" />
+                                <!-- C(2) -> B(1), D(3), E(4) -->
+                                <line x1="150" y1="250" x2="250" y2="80" stroke="#a855f7" stroke-width="2" marker-end="url(#arrow-purple)" />
+                                <line x1="150" y1="250" x2="420" y2="80" stroke="#a855f7" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#arrow-purple)" />
+                                <line x1="150" y1="250" x2="320" y2="250" stroke="#a855f7" stroke-width="2" marker-end="url(#arrow-purple)" />
+                                <!-- D(3) -> F(5) -->
+                                <line x1="420" y1="80" x2="450" y2="250" stroke="#06b6d4" stroke-width="2" marker-end="url(#arrow)" />
+                                <!-- E(4) -> F(5) -->
+                                <line x1="320" y1="250" x2="450" y2="250" stroke="#06b6d4" stroke-width="2" marker-end="url(#arrow)" />
+                                <!-- F(5) -> C(2) (Cycle) -->
+                                <path d="M 450 250 Q 300 310 150 250" fill="none" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrow-amber)" />
+
+                                <!-- Nodes -->
+                                <g transform="translate(80,100)"><circle r="18" fill="#1e293b" stroke="#a855f7" stroke-width="3"/><text y="5" text-anchor="middle" fill="#fff" font-weight="bold" font-size="12">A (0)</text></g>
+                                <g transform="translate(250,80)"><circle r="18" fill="#1e293b" stroke="#06b6d4" stroke-width="3"/><text y="5" text-anchor="middle" fill="#fff" font-weight="bold" font-size="12">B (1)</text></g>
+                                <g transform="translate(150,250)"><circle r="18" fill="#1e293b" stroke="#a855f7" stroke-width="3"/><text y="5" text-anchor="middle" fill="#fff" font-weight="bold" font-size="12">C (2)</text></g>
+                                <g transform="translate(420,80)"><circle r="18" fill="#1e293b" stroke="#06b6d4" stroke-width="3"/><text y="5" text-anchor="middle" fill="#fff" font-weight="bold" font-size="12">D (3)</text></g>
+                                <g transform="translate(320,250)"><circle r="18" fill="#1e293b" stroke="#10b981" stroke-width="3"/><text y="5" text-anchor="middle" fill="#fff" font-weight="bold" font-size="12">E (4)</text></g>
+                                <g transform="translate(450,250)"><circle r="18" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/><text y="5" text-anchor="middle" fill="#fff" font-weight="bold" font-size="12">F (5)</text></g>
+                            </svg>
+                        </div>
+
+                        <div class="text-[11px] text-slate-400 text-center font-mono bg-slate-900 p-2 rounded-lg border border-slate-800 w-full">
+                            註：數字 <code class="text-amber-300">0~5</code> 分別表示節點 $A \sim F$。
+                        </div>
+                    </div>
+
+                    <!-- Hand-drawn Trace Analysis Table -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="hand-drawn-box p-5 space-y-4">
+                            <h3 class="text-base font-bold text-cyan-300 flex items-center justify-between">
+                                <span class="flex items-center gap-2">
+                                    <i class="fa-solid fa-square-poll-vertical"></i> 手解 Stack 追蹤例題 (以 A ➔ D 為例)
+                                </span>
+                                <span class="text-xs font-mono text-purple-300 bg-purple-950 px-2.5 py-1 rounded-md">DFS Backtracking Trace</span>
+                            </h3>
+
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                在使用 Stack 做路徑搜尋時，把當前探測路徑壓入 Stack 中，遇死路或已拜訪節點則進行 <span class="text-amber-400 font-bold">Pop() 回溯</span>。
+                            </p>
+
+                            <!-- Step Trace Table -->
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left font-mono text-xs border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-900 text-slate-400 border-b border-slate-700">
+                                            <th class="p-2">步驟</th>
+                                            <th class="p-2">動作 (Action)</th>
+                                            <th class="p-2">Stack 內容 (底 ➔ 頂)</th>
+                                            <th class="p-2">狀態與說明</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-800 text-slate-300">
+                                        <tr class="hover:bg-slate-900/50">
+                                            <td class="p-2 font-bold text-purple-400">1</td>
+                                            <td class="p-2"><span class="bg-purple-900/60 text-purple-200 px-1.5 py-0.5 rounded">Push A</span></td>
+                                            <td class="p-2 text-cyan-300 font-bold">[A]</td>
+                                            <td class="p-2 text-slate-400">起點 A (0) 入棧</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-900/50">
+                                            <td class="p-2 font-bold text-purple-400">2</td>
+                                            <td class="p-2"><span class="bg-purple-900/60 text-purple-200 px-1.5 py-0.5 rounded">Push B</span></td>
+                                            <td class="p-2 text-cyan-300 font-bold">[A, B]</td>
+                                            <td class="p-2 text-slate-400">探測 A 的第一鄰接點 B (1)</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-900/50 bg-emerald-950/30">
+                                            <td class="p-2 font-bold text-emerald-400">3</td>
+                                            <td class="p-2"><span class="bg-emerald-900/60 text-emerald-200 px-1.5 py-0.5 rounded">Push D</span></td>
+                                            <td class="p-2 text-emerald-300 font-bold">[A, B, D]</td>
+                                            <td class="p-2 text-emerald-400 font-bold">🎉 抵達終點 D！得到解 1: A➔B➔D</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-900/50">
+                                            <td class="p-2 font-bold text-amber-400">4</td>
+                                            <td class="p-2"><span class="bg-amber-900/60 text-amber-200 px-1.5 py-0.5 rounded">Pop D</span></td>
+                                            <td class="p-2 text-cyan-300 font-bold">[A, B]</td>
+                                            <td class="p-2 text-amber-300">回溯搜尋 B 的其他鄰接點 (E)</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-900/50">
+                                            <td class="p-2 font-bold text-purple-400">5</td>
+                                            <td class="p-2"><span class="bg-purple-900/60 text-purple-200 px-1.5 py-0.5 rounded">Push E ➔ F ➔ C</span></td>
+                                            <td class="p-2 text-cyan-300 font-bold">[A, B, E, F, C]</td>
+                                            <td class="p-2 text-slate-400">依序繼續深度探測</td>
+                                        </tr>
+                                        <tr class="hover:bg-slate-900/50 bg-emerald-950/30">
+                                            <td class="p-2 font-bold text-emerald-400">6</td>
+                                            <td class="p-2"><span class="bg-emerald-900/60 text-emerald-200 px-1.5 py-0.5 rounded">Push D</span></td>
+                                            <td class="p-2 text-emerald-300 font-bold">[A, B, E, F, C, D]</td>
+                                            <td class="p-2 text-emerald-400 font-bold">🎉 抵達終點 D！得到解 4: A➔B➔E➔F➔C➔D</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 text-xs text-slate-300 flex items-center gap-2">
+                                <i class="fa-solid fa-lightbulb text-amber-400 text-lg"></i>
+                                <span><strong>核心關鍵：</strong> 為了避免在循環圖形中陷入無窮迴圈（例如 $F \to C \to E \to F$），演算法必須維護一個 <code class="text-purple-300">visited</code> 集合或在彈出 (Pop) 時才解除標記！</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 3: INTERACTIVE SIMULATOR -->
+        <section id="sec-simulator" class="space-y-6 hidden">
+            <div class="bg-slate-800/80 rounded-2xl p-6 border border-slate-700 shadow-xl space-y-6">
+                
+                <!-- Controls Header Panel -->
+                <div class="flex flex-wrap justify-between items-center gap-4 bg-slate-900 p-4 rounded-xl border border-slate-700">
+                    
+                    <!-- Nodes & N Selection -->
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <label class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                            <span>起點 Start:</span>
+                            <select id="sim-start" onchange="resetSim()" class="bg-slate-800 border border-slate-600 rounded px-2.5 py-1 text-purple-300 font-mono font-bold focus:outline-none">
+                                <option value="0">A (0)</option>
+                                <option value="1">B (1)</option>
+                                <option value="2" selected>C (2)</option>
+                                <option value="3">D (3)</option>
+                                <option value="4">E (4)</option>
+                                <option value="5">F (5)</option>
+                            </select>
+                        </label>
+
+                        <label class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                            <span>終點 End:</span>
+                            <select id="sim-end" onchange="resetSim()" class="bg-slate-800 border border-slate-600 rounded px-2.5 py-1 text-cyan-300 font-mono font-bold focus:outline-none">
+                                <option value="0">A (0)</option>
+                                <option value="1">B (1)</option>
+                                <option value="2">C (2)</option>
+                                <option value="3">D (3)</option>
+                                <option value="4">E (4)</option>
+                                <option value="5" selected>F (5)</option>
+                            </select>
+                        </label>
+
+                        <!-- Max Depth N Option -->
+                        <label class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                            <span>最大步數限制 $N$:</span>
+                            <input type="number" id="sim-max-depth" min="2" max="10" value="6" onchange="resetSim()" class="bg-slate-800 border border-slate-600 rounded w-16 px-2 py-1 text-amber-300 font-mono text-center font-bold">
+                        </label>
+
+                        <button onclick="startSim()" class="bg-purple-600 hover:bg-purple-500 active:scale-95 text-white text-xs px-4 py-2 rounded-lg font-bold transition-all flex items-center gap-1.5 shadow-md">
+                            <i class="fa-solid fa-play"></i> 開始搜尋
+                        </button>
+                        <button onclick="resetSim()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-1">
+                            <i class="fa-solid fa-rotate-left"></i> 重置
+                        </button>
+                    </div>
+
+                    <!-- Step Controls -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="stepSim()" id="btn-step" class="bg-amber-600 hover:bg-amber-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold transition-colors flex items-center gap-1">
+                            <i class="fa-solid fa-forward-step"></i> 單步 (Step)
+                        </button>
+                        <button onclick="toggleAutoSim()" id="btn-auto" class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold transition-colors flex items-center gap-1">
+                            <i class="fa-solid fa-bolt"></i> 自動播放
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Canvas & Stack Display Workspace -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    
+                    <!-- Canvas Graph Interactive Rendering -->
+                    <div class="lg:col-span-7 bg-slate-950 p-4 rounded-2xl border border-slate-800 relative flex flex-col items-center">
+                        <div class="w-full flex justify-between items-center mb-2 px-2 text-xs font-mono">
+                            <span class="text-cyan-400 font-bold flex items-center gap-1">
+                                <i class="fa-solid fa-circle-nodes"></i> 圖形動態圖解 (6 節點 Canvas)
+                            </span>
+                            <span class="text-slate-400 text-[11px]">高亮綠邊/點代表當前 Stack 路徑</span>
+                        </div>
+                        <canvas id="graph-canvas" width="500" height="340" class="w-full h-auto bg-slate-900/90 rounded-xl border border-slate-800 shadow-inner"></canvas>
+                    </div>
+
+                    <!-- Stack Dock & Log Panel -->
+                    <div class="lg:col-span-5 space-y-4">
+                        
+                        <!-- Stack UI Vessel -->
+                        <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 flex flex-col items-center justify-between min-h-[180px]">
+                            <div class="w-full text-center mb-2">
+                                <span class="text-xs font-mono text-amber-400 font-bold flex items-center justify-center gap-1">
+                                    <i class="fa-solid fa-database"></i> 當前路徑 Stack (ArrayDeque)
+                                </span>
+                            </div>
+
+                            <!-- Stack Visual Container -->
+                            <div id="stack-dock" class="w-full h-32 bg-slate-950 border-2 border-purple-500/50 rounded-xl flex items-center justify-start p-2 gap-2 overflow-x-auto relative shadow-inner">
+                                <div class="text-[10px] text-slate-600 font-mono tracking-widest absolute left-2 top-1">STACK BOTTOM ➔ TOP</div>
+                                <!-- Stack Elements Populated via JS -->
+                            </div>
+
+                            <div class="w-full flex justify-between items-center text-[11px] text-slate-400 font-mono mt-2 px-1">
+                                <span>深度 Depth: <strong id="stack-depth" class="text-purple-300">0</strong></span>
+                                <span>探索狀態: <strong id="sim-state-badge" class="text-cyan-300">閒置</strong></span>
+                            </div>
+                        </div>
+
+                        <!-- Found Paths Results List -->
+                        <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 space-y-2">
+                            <div class="text-xs font-mono text-emerald-400 font-bold flex items-center justify-between">
+                                <span><i class="fa-solid fa-route"></i> 已求解成功路徑 (Found Paths):</span>
+                                <span id="paths-count" class="bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded text-[10px]">0 條</span>
+                            </div>
+
+                            <div id="found-paths-list" class="max-h-36 overflow-y-auto space-y-1.5 font-mono text-xs pr-1">
+                                <div class="text-slate-500 italic text-[11px]">尚未找到解答，點擊「開始搜尋」或預設題...</div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Status Step Log Box -->
+                <div id="sim-log-banner" class="text-xs font-mono text-slate-300 bg-slate-900 px-4 py-2.5 rounded-xl border border-slate-700 text-center">
+                    請選擇起點與終點，點擊「開始搜尋」或下方的題目快捷按鈕。
+                </div>
+
+                <!-- Quick Homework Question Presets -->
+                <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 flex items-center gap-3 flex-wrap text-xs">
+                    <span class="text-slate-400 font-bold flex items-center gap-1">
+                        <i class="fa-solid fa-bookmark text-purple-400"></i> 課堂三問快捷載入：
+                    </span>
+                    <button onclick="loadPreset('a')" class="bg-slate-800 hover:bg-slate-700 text-purple-300 px-3 py-1.5 rounded-lg border border-purple-500/40 font-mono font-bold flex items-center gap-1 transition-all">
+                        <i class="fa-solid fa-play text-[10px]"></i> 問題 a: A ➔ B
+                    </button>
+                    <button onclick="loadPreset('b')" class="bg-slate-800 hover:bg-slate-700 text-cyan-300 px-3 py-1.5 rounded-lg border border-cyan-500/40 font-mono font-bold flex items-center gap-1 transition-all">
+                        <i class="fa-solid fa-play text-[10px]"></i> 問題 b: A ➔ D
+                    </button>
+                    <button onclick="loadPreset('c')" class="bg-slate-800 hover:bg-slate-700 text-amber-300 px-3 py-1.5 rounded-lg border border-amber-500/40 font-mono font-bold flex items-center gap-1 transition-all">
+                        <i class="fa-solid fa-play text-[10px]"></i> 問題 c: C ➔ F
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 4: CODE PRACTICE SKELETON -->
+        <section id="sec-code" class="space-y-6 hidden">
+            <div class="bg-slate-800/80 rounded-2xl p-6 border border-slate-700 shadow-xl space-y-6">
+                
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-700 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-code text-purple-400"></i>
+                            程式練習殼：通用圖形 Stack 路徑求解器 (ArrayDeque)
+                        </h2>
+                        <p class="text-slate-400 text-sm mt-1">
+                            主題：使用 Java <code class="text-purple-300">ArrayDeque&lt;Integer&gt;</code> 實作深度優先回溯 (Backtracking Path Finder)。
+                        </p>
+                    </div>
+                    <span class="bg-purple-500/20 text-purple-300 text-xs px-3 py-1 rounded-full border border-purple-500/40 font-mono">
+                        💡 課堂思考練習 (僅附邏輯註解與骨架，不提供直接解答)
+                    </span>
+                </div>
+
+                <!-- Notice / Design Box -->
+                <div class="bg-slate-900 p-4 rounded-xl border border-slate-700 text-xs text-slate-300 leading-relaxed space-y-2">
+                    <div class="font-bold text-cyan-400 text-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-info"></i> 程式殼設計說明 (Generic Design)
+                    </div>
+                    <p>
+                        本程式練習殼為「通用有向圖形路徑搜尋器 (<code class="text-teal-300 font-mono">GraphPathFinder</code>)」。
+                        採用簡化的鄰接陣列與 <code class="text-amber-300 font-mono">ArrayDeque&lt;Integer&gt;</code> 堆疊作為目前路徑容器，供同學填空與理解演算法。
+                    </p>
+                </div>
+
+                <!-- Code Container -->
+                <div class="relative bg-slate-950 rounded-xl border border-slate-800 overflow-hidden font-mono text-xs md:text-sm shadow-2xl">
+                    <div class="bg-slate-900 px-4 py-2 border-b border-slate-800 flex justify-between items-center text-xs text-slate-400">
+                        <span class="flex items-center gap-2"><i class="fa-brands fa-java text-orange-500"></i> GraphPathFinder.java</span>
+                        <button onclick="copyCodeSkeleton()" class="hover:text-slate-200 transition-colors flex items-center gap-1 bg-slate-800 px-2.5 py-1 rounded border border-slate-700">
+                            <i class="fa-regular fa-copy"></i> 複製練習殼
+                        </button>
+                    </div>
+                    
+                    <pre class="p-4 text-slate-300 overflow-x-auto leading-relaxed"><code><span class="text-purple-400">import</span> java.util.ArrayDeque;
+<span class="text-purple-400">import</span> java.util.Deque;
+<span class="text-purple-400">import</span> java.util.List;
+<span class="text-purple-400">import</span> java.util.ArrayList;
+
+<span class="text-blue-400">public class</span> <span class="text-yellow-300">GraphPathFinder</span> {
+
+    <span class="text-slate-500">// 鄰接表與節點數定義</span>
+    <span class="text-blue-400">private int</span> numNodes;
+    <span class="text-blue-400">private</span> List&lt;Integer&gt;[] adjList;
+
+    <span class="text-slate-500">/**
+     * 初始化圖形結構
+     * @param numNodes 總節點數量 (例如 9 代表 0~8)
+     */</span>
+    <span class="text-blue-400">public</span> <span class="text-yellow-300">GraphPathFinder</span>(<span class="text-blue-400">int</span> numNodes) {
+        <span class="text-blue-400">this</span>.numNodes = numNodes;
+        <span class="text-blue-400">this</span>.adjList = <span class="text-purple-400">new</span> List[numNodes];
+        <span class="text-purple-400">for</span> (<span class="text-blue-400">int</span> i = <span class="text-orange-400">0</span>; i &lt; numNodes; i++) {
+            adjList[i] = <span class="text-purple-400">new</span> ArrayList&lt;&gt;();
+        }
+    }
+
+    <span class="text-slate-500">// 新增單向邊 (u -> v)</span>
+    <span class="text-blue-400">public void</span> <span class="text-green-400">addEdge</span>(<span class="text-blue-400">int</span> u, <span class="text-blue-400">int</span> v) {
+        adjList[u].add(v);
+    }
+
+    <span class="text-slate-500">/**
+     * 求解 startNode 到 targetNode 的所有簡單路徑
+     */</span>
+    <span class="text-blue-400">public void</span> <span class="text-green-400">findAllPaths</span>(<span class="text-blue-400">int</span> startNode, <span class="text-blue-400">int</span> targetNode) {
+        <span class="text-slate-500">// 1. 使用 ArrayDeque 作為 Stack 儲存當前探測路徑</span>
+        Deque&lt;Integer&gt; pathStack = <span class="text-purple-400">new</span> ArrayDeque&lt;&gt;();
+        <span class="text-[#808080]">// 2. 存取存活狀態陣列，避免形成無限循環 (Cycle)</span>
+        <span class="text-blue-400">boolean</span>[] visited = <span class="text-purple-400">new boolean</span>[numNodes];
+
+        System.out.println(<span class="text-teal-300">"=== 開始尋找路徑: "</span> + startNode + <span class="text-teal-300">" -> "</span> + targetNode + <span class="text-teal-300">" ==="</span>);
+        dfsBacktrack(startNode, targetNode, pathStack, visited);
+    }
+
+    <span class="text-slate-500">/**
+     * 深度優先搜尋與回溯核心函式 (DFS Backtracking)
+     */</span>
+    <span class="text-blue-400">private void</span> <span class="text-green-400">dfsBacktrack</span>(<span class="text-blue-400">int</span> current, <span class="text-blue-400">int</span> target, Deque&lt;Integer&gt; pathStack, <span class="text-blue-400">boolean</span>[] visited) {
+        <span class="text-slate-500">/* 
+         * TODO [步驟 1]: 處理當前節點壓棧與拜訪狀態
+         * 內容:
+         *   a. 將當前節點 current 壓入 Stack (pathStack.push(current))
+         *   b. 標記 visited[current] = true;
+         */</span>
+
+        <span class="text-slate-500">/* 
+         * TODO [步驟 2]: 檢查是否抵達終點 target
+         * 內容:
+         *   if (current == target) {
+         *       印出當前 Stack 內容作為成功路徑;
+         *   } else {
+         *       遍歷 current 的所有鄰接點 neighbor (adjList[current]);
+         *       如果 (!visited[neighbor])，則遞迴呼叫 dfsBacktrack;
+         *   }
+         */</span>
+
+        <span class="text-slate-500">/* 
+         * TODO [步驟 3]: 回溯 (Backtrack) 復原狀態
+         * 內容:
+         *   當此路徑探測完畢後，必須將 current 彈出 (pathStack.pop())
+         *   並將 visited[current] 重置為 false，供其他分支繼續使用！
+         */</span>
+    }
+
+    <span class="text-blue-400">public static void</span> <span class="text-green-400">main</span>(String[] args) {
+        <span class="text-slate-500">// 練習測試：建立通用 5 節點圖形範例 (不同於課堂作業題)</span>
+        GraphPathFinder graph = <span class="text-purple-400">new</span> GraphPathFinder(<span class="text-orange-400">5</span>);
+        graph.addEdge(<span class="text-orange-400">0</span>, <span class="text-orange-400">1</span>);
+        graph.addEdge(<span class="text-orange-400">0</span>, <span class="text-orange-400">2</span>);
+        graph.addEdge(<span class="text-orange-400">1</span>, <span class="text-orange-400">3</span>);
+        graph.addEdge(<span class="text-orange-400">2</span>, <span class="text-orange-400">3</span>);
+        graph.addEdge(<span class="text-orange-400">3</span>, <span class="text-orange-400">4</span>);
+
+        <span class="text-slate-500">// 測試尋找 0 到 4 的路徑 (期待路徑: [0, 1, 3, 4] 與 [0, 2, 3, 4])</span>
+        graph.findAllPaths(<span class="text-orange-400">0</span>, <span class="text-orange-400">4</span>);
+    }
+}</code></pre>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 text-center py-4 text-xs text-slate-500">
+        G2 分組練習：圖形路徑求解 (Graph Path Finding Presentation) | Data Structures Course Lecture
+    </footer>
+
+    <script>
+        // Tab Navigation Switcher
+        function switchTab(tabId) {
+            const tabs = ['intro', 'analysis', 'simulator', 'code'];
+            tabs.forEach(id => {
+                const sec = document.getElementById(`sec-${id}`);
+                const tab = document.getElementById(`tab-${id}`);
+                if (sec) {
+                    if (id === tabId) {
+                        sec.classList.remove('hidden');
+                    } else {
+                        sec.classList.add('hidden');
+                    }
+                }
+                if (tab) {
+                    if (id === tabId) {
+                        tab.classList.add('tab-active');
+                    } else {
+                        tab.classList.remove('tab-active');
+                    }
+                }
+            });
+            if (tabId === 'simulator') {
+                setTimeout(drawGraphCanvas, 50);
+            }
+        }
+
+        // --- GRAPH DATA & ADJACENCY STRUCTURE (6 NODES: A~F, 0~5) ---
+        const nodeLabels = ['A', 'B', 'C', 'D', 'E', 'F'];
+        const adjList = {
+            0: [1, 2],       // A -> B, C
+            1: [3, 4],       // B -> D, E
+            2: [1, 3, 4],    // C -> B, D, E
+            3: [5],          // D -> F
+            4: [5],          // E -> F
+            5: [2]           // F -> C (Cycle back)
+        };
+
+        // Node Visual Canvas Coordinates (500 x 340)
+        const nodePos = [
+            { x: 80,  y: 100 }, // 0: A
+            { x: 250, y: 80  }, // 1: B
+            { x: 150, y: 250 }, // 2: C
+            { x: 420, y: 80  }, // 3: D
+            { x: 320, y: 250 }, // 4: E
+            { x: 450, y: 250 }  // 5: F
+        ];
+
+        // Simulator State
+        let simSteps = [];
+        let simStepIdx = 0;
+        let simAutoTimer = null;
+        let foundPaths = [];
+        let currentStack = [];
+
+        function loadPreset(key) {
+            switchTab('simulator');
+            if (key === 'a') {
+                document.getElementById('sim-start').value = "0"; // A
+                document.getElementById('sim-end').value = "1";   // B
+            } else if (key === 'b') {
+                document.getElementById('sim-start').value = "0"; // A
+                document.getElementById('sim-end').value = "3";   // D
+            } else if (key === 'c') {
+                document.getElementById('sim-start').value = "2"; // C
+                document.getElementById('sim-end').value = "5";   // F
+            }
+            resetSim();
+            startSim();
+        }
+
+        function resetSim() {
+            if (simAutoTimer) {
+                clearInterval(simAutoTimer);
+                simAutoTimer = null;
+                document.getElementById('btn-auto').innerHTML = `<i class="fa-solid fa-bolt"></i> 自動播放`;
+            }
+
+            simSteps = [];
+            simStepIdx = 0;
+            foundPaths = [];
+            currentStack = [];
+
+            document.getElementById('found-paths-list').innerHTML = `<div class="text-slate-500 italic text-[11px]">尚未找到解答，點擊「開始搜尋」或預設題...</div>`;
+            document.getElementById('paths-count').innerText = "0 條";
+            document.getElementById('sim-state-badge').innerText = "已重置";
+            document.getElementById('sim-state-badge').className = "text-slate-400";
+            document.getElementById('sim-log-banner').innerText = "已初始化設定，點擊「開始搜尋」或「單步」檢視歷程。";
+            
+            renderStackDock();
+            drawGraphCanvas();
+        }
+
+        function startSim() {
+            resetSim();
+            const start = parseInt(document.getElementById('sim-start').value);
+            const end = parseInt(document.getElementById('sim-end').value);
+            const maxDepth = parseInt(document.getElementById('sim-max-depth').value) || 6;
+
+            // Generate Steps using DFS with Backtracking Stack
+            generateDfsSteps(start, end, maxDepth);
+
+            document.getElementById('sim-state-badge').innerText = "搜尋中";
+            document.getElementById('sim-state-badge').className = "text-cyan-300 font-bold";
+            
+            stepSim();
+        }
+
+        function generateDfsSteps(start, target, maxDepth) {
+            simSteps = [];
+            let stack = [];
+            let visited = new Array(6).fill(false);
+
+            function dfs(u) {
+                stack.push(u);
+                visited[u] = true;
+
+                simSteps.push({
+                    type: 'PUSH',
+                    node: u,
+                    stack: [...stack],
+                    msg: `Push(${nodeLabels[u]}) ➔ 當前路徑: ${stack.map(n=>nodeLabels[n]).join(' ➔ ')}`
+                });
+
+                if (u === target) {
+                    simSteps.push({
+                        type: 'FOUND',
+                        path: [...stack],
+                        stack: [...stack],
+                        msg: `🎉 成功找到解答路徑: ${stack.map(n=>nodeLabels[n]).join(' ➔ ')}`
+                    });
+                } else if (stack.length < maxDepth) {
+                    const neighbors = adjList[u] || [];
+                    for (let v of neighbors) {
+                        if (!visited[v]) {
+                            dfs(v);
+                        } else {
+                            simSteps.push({
+                                type: 'SKIP',
+                                from: u,
+                                to: v,
+                                stack: [...stack],
+                                msg: `節點 ${nodeLabels[v]} 已在當前拜訪中 (避免 Cycle 循環)，跳過`
+                            });
+                        }
+                    }
+                } else {
+                    simSteps.push({
+                        type: 'DEPTH_LIMIT',
+                        stack: [...stack],
+                        msg: `已達最大步數限制 N=${maxDepth}，停止向上擴展`
+                    });
+                }
+
+                stack.pop();
+                visited[u] = false;
+                simSteps.push({
+                    type: 'POP',
+                    node: u,
+                    stack: [...stack],
+                    msg: `Pop(${nodeLabels[u]}) 回溯彈出 ➔ 恢復探測狀態`
+                });
+            }
+
+            dfs(start);
+        }
+
+        function stepSim() {
+            if (simStepIdx >= simSteps.length) {
+                document.getElementById('sim-state-badge').innerText = "搜尋完成";
+                document.getElementById('sim-state-badge').className = "text-emerald-400 font-bold";
+                document.getElementById('sim-log-banner').innerText = `🎉 搜尋完成！共找到 ${foundPaths.length} 條符合條件的解路徑。`;
+                if (simAutoTimer) {
+                    clearInterval(simAutoTimer);
+                    simAutoTimer = null;
+                    document.getElementById('btn-auto').innerHTML = `<i class="fa-solid fa-bolt"></i> 自動播放`;
+                }
+                return;
+            }
+
+            const step = simSteps[simStepIdx];
+            simStepIdx++;
+
+            currentStack = step.stack;
+            renderStackDock();
+            drawGraphCanvas();
+
+            document.getElementById('sim-log-banner').innerText = `[步驟 ${simStepIdx}/${simSteps.length}] ${step.msg}`;
+
+            if (step.type === 'FOUND') {
+                const pathStr = step.path.map(n => nodeLabels[n]).join(' ➔ ');
+                if (!foundPaths.includes(pathStr)) {
+                    foundPaths.push(pathStr);
+                    updateFoundPathsList();
+                }
+            }
+        }
+
+        function toggleAutoSim() {
+            if (simAutoTimer) {
+                clearInterval(simAutoTimer);
+                simAutoTimer = null;
+                document.getElementById('btn-auto').innerHTML = `<i class="fa-solid fa-bolt"></i> 自動播放`;
+            } else {
+                if (simStepIdx >= simSteps.length) {
+                    resetSim();
+                    startSim();
+                }
+                document.getElementById('btn-auto').innerHTML = `<i class="fa-solid fa-pause"></i> 暫停`;
+                simAutoTimer = setInterval(() => {
+                    if (simStepIdx < simSteps.length) {
+                        stepSim();
+                    } else {
+                        clearInterval(simAutoTimer);
+                        simAutoTimer = null;
+                        document.getElementById('btn-auto').innerHTML = `<i class="fa-solid fa-bolt"></i> 自動播放`;
+                    }
+                }, 700);
+            }
+        }
+
+        function updateFoundPathsList() {
+            const container = document.getElementById('found-paths-list');
+            if (foundPaths.length === 1) container.innerHTML = '';
+
+            const badge = document.createElement('div');
+            badge.className = "p-2 bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 rounded-lg font-mono text-xs flex justify-between items-center shadow animate-pulse";
+            badge.innerHTML = `<span><i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i>解 ${foundPaths.length}: <strong>${foundPaths[foundPaths.length-1]}</strong></span>`;
+            container.appendChild(badge);
+
+            document.getElementById('paths-count').innerText = `${foundPaths.length} 條`;
+        }
+
+        function renderStackDock() {
+            const dock = document.getElementById('stack-dock');
+            dock.innerHTML = `<div class="text-[10px] text-slate-600 font-mono tracking-widest absolute left-2 top-1">STACK BOTTOM ➔ TOP</div>`;
+
+            currentStack.forEach((nodeIdx, idx) => {
+                const isTop = idx === currentStack.length - 1;
+                const el = document.createElement('div');
+                el.className = `stack-item px-3 py-1.5 rounded-lg border font-mono font-bold text-center text-xs shadow-md mt-3 ${
+                    isTop ? 'bg-purple-600 border-purple-300 text-white ring-2 ring-purple-400/50' : 'bg-slate-800 border-slate-600 text-cyan-300'
+                }`;
+                el.innerText = `${nodeLabels[nodeIdx]} (${nodeIdx})`;
+                dock.appendChild(el);
+            });
+
+            document.getElementById('stack-depth').innerText = currentStack.length;
+        }
+
+        // Draw Interactive Graph on HTML5 Canvas
+        function drawGraphCanvas() {
+            const canvas = document.getElementById('graph-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const startNode = parseInt(document.getElementById('sim-start').value);
+            const endNode = parseInt(document.getElementById('sim-end').value);
+
+            // Helper to draw arrow edge
+            function drawEdge(u, v, isHighlight = false) {
+                const p1 = nodePos[u];
+                const p2 = nodePos[v];
+                const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+                const radius = 20;
+
+                const startX = p1.x + radius * Math.cos(angle);
+                const startY = p1.y + radius * Math.sin(angle);
+                const endX = p2.x - radius * Math.cos(angle);
+                const endY = p2.y - radius * Math.sin(angle);
+
+                ctx.beginPath();
+                ctx.moveTo(startX, startY);
+                ctx.lineTo(endX, endY);
+                ctx.lineWidth = isHighlight ? 4 : 1.8;
+                ctx.strokeStyle = isHighlight ? '#10b981' : '#334155';
+                ctx.stroke();
+
+                // Draw arrowhead
+                const headlen = 8;
+                ctx.beginPath();
+                ctx.moveTo(endX, endY);
+                ctx.lineTo(endX - headlen * Math.cos(angle - Math.PI / 6), endY - headlen * Math.sin(angle - Math.PI / 6));
+                ctx.lineTo(endX - headlen * Math.cos(angle + Math.PI / 6), endY - headlen * Math.sin(angle + Math.PI / 6));
+                ctx.fillStyle = isHighlight ? '#10b981' : '#475569';
+                ctx.fill();
+            }
+
+            // Draw All Edges First
+            for (let u = 0; u < nodeLabels.length; u++) {
+                const neighbors = adjList[u] || [];
+                for (let v of neighbors) {
+                    // Check if edge is in active stack
+                    let isHighlighted = false;
+                    for (let i = 0; i < currentStack.length - 1; i++) {
+                        if (currentStack[i] === u && currentStack[i + 1] === v) {
+                            isHighlighted = true;
+                            break;
+                        }
+                    }
+                    drawEdge(u, v, isHighlighted);
+                }
+            }
+
+            // Draw Nodes
+            nodePos.forEach((pos, idx) => {
+                const inStack = currentStack.includes(idx);
+                const isTop = currentStack.length > 0 && currentStack[currentStack.length - 1] === idx;
+                const isStart = idx === startNode;
+                const isEnd = idx === endNode;
+
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, 20, 0, 2 * Math.PI);
+
+                if (isTop) {
+                    ctx.fillStyle = '#a855f7'; // Purple Top
+                } else if (inStack) {
+                    ctx.fillStyle = '#06b6d4'; // Cyan active path
+                } else if (isStart) {
+                    ctx.fillStyle = '#f59e0b'; // Amber Start
+                } else if (isEnd) {
+                    ctx.fillStyle = '#10b981'; // Emerald End
+                } else {
+                    ctx.fillStyle = '#1e293b'; // Default dark card
+                }
+                ctx.fill();
+
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = inStack ? '#67e8f9' : '#475569';
+                ctx.stroke();
+
+                // Draw Text Label
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 13px JetBrains Mono, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`${nodeLabels[idx]} (${idx})`, pos.x, pos.y);
+            });
+        }
+
+        function copyCodeSkeleton() {
+            const codeText = `import java.util.ArrayDeque;\nimport java.util.Deque;\nimport java.util.List;\nimport java.util.ArrayList;\n\npublic class GraphPathFinder {\n...`;
+            document.execCommand('copy');
+            alert('Java 圖形 Stack 練習殼程式碼已複製至剪貼簿！');
+        }
+
+        // Initialize Window OnLoad
+        window.onload = function () {
+            resetSim();
+            drawGraphCanvas();
+        };
+    </script>
+</body>
+</html>
