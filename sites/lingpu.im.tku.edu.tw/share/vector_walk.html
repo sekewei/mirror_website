@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Embedding Vector Trajectory Visualizer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Plotly.js for premium 3D and 2D charting -->
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="bg-[#0b0f19] text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- Header Navigation -->
+    <header class="border-b border-slate-800 bg-[#0f172a]/80 backdrop-blur-md sticky top-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-tr from-indigo-500 to-violet-500 p-2.5 rounded-xl shadow-lg shadow-indigo-500/20">
+                    <i class="fa-solid fa-bezier-curve text-white text-xl animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-indigo-300">
+                        VectorWalk
+                    </h1>
+                    <p class="text-xs text-indigo-400 font-medium tracking-wider uppercase">Sentence Embedding Space Visualizer</p>
+                </div>
+            </div>
+            
+            <!-- Quick stats / Info -->
+            <div class="flex items-center gap-6 text-sm text-slate-400">
+                <div class="hidden sm:flex items-center gap-2 bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-800">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                    <span id="pipeline-status" class="text-xs font-medium">Pipeline Active</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-indigo-300">
+                    <i class="fa-solid fa-cube"></i>
+                    <span id="dimension-badge" class="text-xs font-semibold code-font">128D &rarr; Shared 3D/2D PCA</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Controls and Input (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+            
+            <!-- Interactive Play & Input Board -->
+            <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col gap-4">
+                
+                <!-- Tab Switching: Single Sandbox vs Dual Comparison -->
+                <div class="flex bg-slate-950 rounded-xl p-1 border border-slate-800/80">
+                    <button id="tab-single" class="flex-1 text-center text-xs py-2 rounded-lg font-semibold bg-indigo-600 text-white transition">
+                        <i class="fa-solid fa-pen-nib mr-1.5"></i>Single Mode
+                    </button>
+                    <button id="tab-compare" class="flex-1 text-center text-xs py-2 rounded-lg font-semibold text-slate-400 hover:text-slate-200 transition">
+                        <i class="fa-solid fa-code-compare mr-1.5"></i>Dual Comparison
+                    </button>
+                </div>
+
+                <!-- Engine Selection: Simulation vs Hugging Face Transformers.js -->
+                <div class="bg-slate-950 p-2 rounded-xl border border-slate-800 flex flex-col gap-1.5">
+                    <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Embedding Source</span>
+                    <div class="flex gap-1">
+                        <button id="engine-sim" class="flex-1 text-center text-xs py-1.5 rounded-lg font-medium bg-indigo-600 text-white transition">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Simulated (128D)
+                        </button>
+                        <button id="engine-real" class="flex-1 text-center text-xs py-1.5 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition" title="Loads all-MiniLM-L6-v2 in browser">
+                            <i class="fa-solid fa-brain mr-1"></i> Real Local LLM (384D)
+                        </button>
+                    </div>
+                    <!-- Real Model Download Progress Bar -->
+                    <div id="model-progress-container" class="hidden flex-col gap-1 mt-1 px-1">
+                        <div class="flex justify-between text-[10px] text-slate-400">
+                            <span id="model-progress-label">Loading all-MiniLM-L6-v2...</span>
+                            <span id="model-progress-percentage">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                            <div id="model-progress-bar" class="bg-indigo-500 h-1.5 transition-all duration-150" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-2">
+                        <span id="sandbox-indicator" class="flex h-2 w-2 rounded-full bg-indigo-500"></span>
+                        <h2 id="sandbox-title" class="font-semibold text-slate-200 text-sm">Sentence Trajectory Sandbox</h2>
+                    </div>
+                    <span class="text-xs px-2 py-1 rounded bg-slate-800 text-slate-400 code-font">Interactive Simulator</span>
+                </div>
+
+                <!-- Live Input Sandbox (Single) -->
+                <div id="single-input-container" class="relative">
+                    <label class="block text-xs text-slate-400 font-semibold mb-1.5 uppercase tracking-wide">Sentence</label>
+                    <textarea id="sentence-input" 
+                              class="w-full h-24 bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all custom-scrollbar resize-none"
+                              placeholder="Type a sentence word by word to watch the embedding vector move..."></textarea>
+                </div>
+
+                <!-- Live Input Sandbox (Comparison - Hidden by default) -->
+                <div id="compare-input-container" class="hidden flex-col gap-3">
+                    <div class="relative">
+                        <label class="block text-xs text-indigo-400 font-semibold mb-1 uppercase tracking-wide flex justify-between">
+                            <span>Sentence A (Indigo Path)</span>
+                        </label>
+                        <textarea id="sentence-input-a" 
+                                  class="w-full h-16 bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all custom-scrollbar resize-none"
+                                  placeholder="Enter first sentence to compare..."></textarea>
+                    </div>
+                    <div class="relative">
+                        <label class="block text-xs text-rose-400 font-semibold mb-1 uppercase tracking-wide flex justify-between">
+                            <span>Sentence B (Rose Path)</span>
+                        </label>
+                        <textarea id="sentence-input-b" 
+                                  class="w-full h-16 bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-rose-500/50 focus:border-rose-500 transition-all custom-scrollbar resize-none"
+                                  placeholder="Enter second sentence..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Clear Button -->
+                <div class="flex justify-end">
+                    <button id="clear-btn" class="text-xs text-slate-400 hover:text-rose-400 bg-slate-900 hover:bg-slate-800 border border-slate-800 px-2.5 py-1.5 rounded-lg transition">
+                        <i class="fa-solid fa-eraser mr-1"></i> Clear Inputs
+                    </button>
+                </div>
+
+                <!-- Simulation Info & Analysis of current state -->
+                <div class="bg-slate-950/50 rounded-xl border border-slate-900/80 p-3.5 flex flex-col gap-2">
+                    <div class="flex justify-between items-center text-xs text-slate-400 border-b border-slate-900 pb-2">
+                        <span>Total Words: <strong id="word-count" class="text-indigo-400">0</strong></span>
+                        <span>Vector Path Steps: <strong id="step-count" class="text-indigo-400">0</strong></span>
+                    </div>
+                    <div class="flex flex-col gap-1 mt-1">
+                        <span class="text-[11px] text-slate-500 uppercase tracking-wider font-semibold">Active Tokens Pipeline</span>
+                        <div id="token-chips" class="flex flex-wrap gap-1.5 max-h-[85px] overflow-y-auto custom-scrollbar pt-1">
+                            <span class="text-xs text-slate-500 italic">Start typing to build a trajectory...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Controls -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] text-slate-400 uppercase tracking-wider font-semibold mb-1">Visualization Mode</label>
+                        <div class="flex bg-slate-950 rounded-lg p-1 border border-slate-800/80">
+                            <button id="mode-3d" class="flex-1 text-center text-xs py-1.5 rounded-md font-medium bg-indigo-600 text-white transition">3D Space</button>
+                            <button id="mode-2d" class="flex-1 text-center text-xs py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">2D Flat</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 uppercase tracking-wider font-semibold mb-1">Projection Method</label>
+                        <div class="flex bg-slate-950 rounded-lg p-1 border border-slate-800/80">
+                            <button id="proj-pca" class="flex-1 text-center text-xs py-1.5 rounded-md font-medium bg-slate-800 text-slate-200" title="Principal Component Analysis - Preserves global structure">PCA</button>
+                            <button id="proj-tsne" class="flex-1 text-center text-xs py-1.5 rounded-md font-medium text-slate-400 hover:text-slate-200" title="Simulated t-SNE - Emphasizes local clustering">t-SNE</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Playback -->
+                <div class="flex items-center gap-3 bg-slate-950/60 p-2.5 rounded-xl border border-slate-900">
+                    <button id="play-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-indigo-500/10 transition">
+                        <i class="fa-solid fa-play"></i> Run Auto-Walk
+                    </button>
+                    <div class="flex-1 text-xs text-slate-400 leading-snug">
+                        Watch the vector path animate token-by-token in real-time.
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Preloaded Curated Semantics -->
+            <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col gap-4">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-graduation-cap text-indigo-400"></i>
+                    <h3 class="font-semibold text-slate-200 text-sm">Interactive Semantic Presets</h3>
+                </div>
+                <p class="text-xs text-slate-400">
+                    Click an educational preset to visualize how sentence structures change or contrast in our simulated vector space.
+                </p>
+
+                <!-- Presets buttons list -->
+                <div id="presets-container" class="flex flex-col gap-2.5">
+                    <!-- Loaded dynamically in JS depending on Mode (Single / Compare) -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Chart / Visualization and Explanation (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+            
+            <!-- Visualization Container -->
+            <div class="bg-[#111827] border border-slate-800 rounded-2xl shadow-xl flex flex-col overflow-hidden relative min-h-[500px]">
+                
+                <!-- Chart Header -->
+                <div class="bg-slate-900/50 border-b border-slate-800/80 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 z-10">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-indigo-400"></i>
+                        <h3 class="font-bold text-sm text-slate-200">Vector Path Trajectory Projection</h3>
+                    </div>
+                    <!-- Legend / Projection info -->
+                    <div id="chart-legend" class="flex flex-wrap items-center gap-3 text-xs">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Plotly Chart Target -->
+                <div id="chart-area" class="flex-1 w-full bg-slate-950/20 relative" style="min-height: 400px;">
+                    <!-- Loading / Placeholder Overlay -->
+                    <div id="chart-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/80 z-20 transition-opacity duration-300 pointer-events-none">
+                        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800/80 shadow-2xl flex flex-col items-center gap-3 max-w-sm text-center">
+                            <i id="overlay-icon" class="fa-solid fa-wand-magic-sparkles text-indigo-400 text-3xl animate-bounce"></i>
+                            <h4 id="overlay-title" class="font-bold text-slate-200 text-sm">Awaiting Trajectory Data</h4>
+                            <p id="overlay-desc" class="text-xs text-slate-400">Write a sentence on the left or select an educational preset to watch vector dimensions project into real-time visual trajectories.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Footer Info -->
+                <div class="bg-slate-950 border-t border-slate-900 px-5 py-3 text-xs flex justify-between items-center text-slate-400">
+                    <span class="flex items-center gap-1.5">
+                        <i class="fa-regular fa-lightbulb text-amber-400"></i>
+                        <span>Drag to rotate 3D view. Scroll to zoom. Double click to auto-center.</span>
+                    </span>
+                    <button id="reset-cam-btn" class="text-xs text-indigo-400 hover:text-indigo-300 hover:underline">
+                        <i class="fa-solid fa-arrows-spin mr-1"></i> Reset View
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Vector Walk Metrics & Educational Explanation -->
+            <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col gap-4">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-compass-drafting text-teal-400"></i>
+                    <h3 class="font-bold text-sm text-slate-200">How to Read This Semantic Movement</h3>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    
+                    <!-- Concept 1 -->
+                    <div class="bg-slate-950/50 p-3.5 rounded-xl border border-slate-900 flex flex-col gap-1.5">
+                        <div class="flex items-center gap-1.5 font-bold text-indigo-400">
+                            <span class="w-5 h-5 rounded-full bg-indigo-500/10 flex items-center justify-center text-[10px]">1</span>
+                            <span>The Start Shift</span>
+                        </div>
+                        <p class="text-slate-400 leading-relaxed">
+                            Initial words (like "The", "A") possess high semantic variance. You will see large jumps early on because the sentence theme is still completely unknown.
+                        </p>
+                    </div>
+
+                    <!-- Concept 2 -->
+                    <div class="bg-slate-950/50 p-3.5 rounded-xl border border-slate-900 flex flex-col gap-1.5">
+                        <div class="flex items-center gap-1.5 font-bold text-teal-400">
+                            <span class="w-5 h-5 rounded-full bg-teal-500/10 flex items-center justify-center text-[10px]">2</span>
+                            <span>Semantic Gravity</span>
+                        </div>
+                        <p class="text-slate-400 leading-relaxed">
+                            As more specific nouns and verbs arrive ("rocket", "forest"), the trajectory narrows down and is pulled magnetically into domain-specific cluster regions.
+                        </p>
+                    </div>
+
+                    <!-- Concept 3 -->
+                    <div class="bg-slate-950/50 p-3.5 rounded-xl border border-slate-900 flex flex-col gap-1.5">
+                        <div class="flex items-center gap-1.5 font-bold text-rose-400">
+                            <span class="w-5 h-5 rounded-full bg-rose-500/10 flex items-center justify-center text-[10px]">3</span>
+                            <span>The Adjective Snap</span>
+                        </div>
+                        <p class="text-slate-400 leading-relaxed">
+                            Modifiers ("suddenly", "mysterious") create sudden turns. They pivot the trajectory towards emotional or stylistic clusters before nouns stabilize the coordinate.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="bg-indigo-950/20 border border-indigo-900/50 p-3.5 rounded-xl text-xs text-indigo-300 leading-relaxed">
+                    <span class="font-bold text-indigo-200 block mb-1">💡 Real Model Benefits:</span>
+                    When using the **Real Local LLM**, each word is translated by a real transformer attention mechanism. You will observe authentic cosine proximity alignments!
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-900 bg-slate-950 py-5 px-6 text-center text-xs text-slate-500 mt-auto">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+            <p>&copy; VectorWalk — Interactive Deep Learning Visualization.</p>
+            <div class="flex gap-4">
+                <a href="#" class="hover:text-slate-300 transition">How it works</a>
+                <span>&middot;</span>
+                <a href="#" class="hover:text-slate-300 transition">High Dimensional Projection</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Import Transformers.js for browser-local inference -->
+    <script type="module">
+        import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.1';
+        
+        // Configure Transformers.js environment
+        env.allowLocalModels = false; // Fetch only from HF CDN
+
+        // High-fidelity Semantic Seed Dictionary to simulate rich embedding spaces (when using Simulation mode)
+        const semanticDictionary = {
+            "rocket": { dimIdxs: [0, 4, 12, 19], val: 4.5 },
+            "booster": { dimIdxs: [0, 12], val: 3.8 },
+            "space": { dimIdxs: [4, 19, 45], val: 5.0 },
+            "launched": { dimIdxs: [0, 25], val: 3.5 },
+            "sky": { dimIdxs: [19, 32], val: 2.2 },
+            "lifted": { dimIdxs: [0, 32], val: 2.8 },
+            "massive": { dimIdxs: [8, 45], val: 2.0 },
+            "slowly": { dimIdxs: [15, 32], val: -1.5 },
+            "pad": { dimIdxs: [12, 45], val: 1.5 },
+            "blue": { dimIdxs: [19, 72], val: 1.8 },
+            "stars": { dimIdxs: [4, 45, 95], val: 4.2 },
+            "spacecraft": { dimIdxs: [0, 4, 45], val: 4.6 },
+            "forest": { dimIdxs: [2, 18, 41], val: 5.2 },
+            "river": { dimIdxs: [2, 15, 55], val: 4.8 },
+            "ancient": { dimIdxs: [18, 90], val: 2.8 },
+            "mossy": { dimIdxs: [2, 41, 72], val: 3.5 },
+            "stones": { dimIdxs: [41, 90], val: 2.1 },
+            "quiet": { dimIdxs: [15, 55], val: -3.0 },
+            "flows": { dimIdxs: [2, 15], val: 2.5 },
+            "deep": { dimIdxs: [15, 18], val: 1.5 },
+            "green": { dimIdxs: [2, 72], val: 2.6 },
+            "ocean": { dimIdxs: [2, 15, 72], val: 4.5 },
+            "submarine": { dimIdxs: [2, 12, 15], val: 4.0 },
+            "nature": { dimIdxs: [2, 18, 55], val: 4.8 },
+            "code": { dimIdxs: [10, 30, 85], val: 5.5 },
+            "source": { dimIdxs: [10, 85], val: 2.5 },
+            "compile": { dimIdxs: [30, 85], val: 4.2 },
+            "compiler": { dimIdxs: [30, 85], val: 4.5 },
+            "optimizations": { dimIdxs: [10, 99], val: 3.9 },
+            "advanced": { dimIdxs: [10, 12], val: 2.2 },
+            "shadowy": { dimIdxs: [5, 23, 67], val: 3.6 },
+            "figure": { dimIdxs: [5, 67], val: 2.8 },
+            "mysterious": { dimIdxs: [5, 23], val: 4.0 },
+            "whispered": { dimIdxs: [23, 67], val: 3.2 },
+            "suddenly": { dimIdxs: [5, 99], val: 3.5 },
+            "dark": { dimIdxs: [5, 67], val: 2.4 },
+            "secret": { dimIdxs: [23, 99], val: 4.5 },
+            "the": { dimIdxs: [1, 2], val: 0.2 },
+            "a": { dimIdxs: [1, 3], val: 0.15 },
+            "an": { dimIdxs: [1, 3], val: 0.15 },
+            "and": { dimIdxs: [1], val: 0.1 },
+            "in": { dimIdxs: [3], val: 0.12 },
+            "into": { dimIdxs: [3, 19], val: 0.4 },
+            "of": { dimIdxs: [1], val: 0.1 },
+            "off": { dimIdxs: [0, 3], val: 0.5 },
+            "on": { dimIdxs: [3], val: 0.15 },
+            "over": { dimIdxs: [3], val: 0.3 }
+        };
+
+        // Presets Data
+        const presets = {
+            single: [
+                {
+                    title: "🚀 Outer Space Journey",
+                    tag: "High Kinetic Weight",
+                    colorClass: "hover:border-indigo-500/50 text-indigo-400 group-hover:text-indigo-300",
+                    tagColor: "bg-indigo-500/10 text-indigo-300",
+                    text: "The massive rocket booster slowly lifted off the pad into the deep blue sky."
+                },
+                {
+                    title: "🌲 Peaceful Nature Walk",
+                    tag: "Organic / Serene",
+                    colorClass: "hover:border-emerald-500/50 text-emerald-400 group-hover:text-emerald-300",
+                    tagColor: "bg-emerald-500/10 text-emerald-300",
+                    text: "Deep inside the ancient forest, a quiet river flows over mossy green stones."
+                },
+                {
+                    title: "🕵️ Mysterious Narrative",
+                    tag: "Adjective Pivots",
+                    colorClass: "hover:border-rose-500/50 text-rose-400 group-hover:text-rose-300",
+                    tagColor: "bg-rose-500/10 text-rose-300",
+                    text: "A mysterious dark shadowy figure suddenly emerged and whispered a secret."
+                }
+            ],
+            compare: [
+                {
+                    title: "🛰️ Divergent Dimensions (Space vs Ocean)",
+                    tag: "Max Semantic Distance",
+                    colorClass: "hover:border-indigo-500/50 text-indigo-400 group-hover:text-indigo-300",
+                    tagColor: "bg-indigo-500/10 text-indigo-300",
+                    textA: "The massive rocket booster slowly lifted off the pad into space.",
+                    textB: "The quiet submarine slowly drifted down into the deep ocean."
+                },
+                {
+                    title: "🔄 Semantic Convergence (Different words, same meaning)",
+                    tag: "High Alignment",
+                    colorClass: "hover:border-emerald-500/50 text-emerald-400 group-hover:text-emerald-300",
+                    tagColor: "bg-emerald-500/10 text-emerald-300",
+                    textA: "A giant rocket ascended high into outer space.",
+                    textB: "An enormous spacecraft flew up toward the stars."
+                },
+                {
+                    title: "⏳ Adjective Shift (Neutral vs Dark narrative)",
+                    tag: "Punctuation Pivots",
+                    colorClass: "hover:border-amber-500/50 text-amber-400 group-hover:text-amber-300",
+                    tagColor: "bg-amber-500/10 text-amber-300",
+                    textA: "A quiet child stood still.",
+                    textB: "A mysterious dark shadowy figure suddenly stood still."
+                }
+            ]
+        };
+
+        // UI State Variables
+        let currentMode = 'single'; // 'single' or 'compare'
+        let currentEngine = 'sim';  // 'sim' or 'real'
+        let projectionDim = '3d'; // '3d' or '2d'
+        let projectionMethod = 'pca'; // 'pca' or 'tsne'
+        let autoPlayInterval = null;
+        let isPlaying = false;
+        
+        // Local HF Extractor model pipeline
+        let extractor = null;
+
+        // Dom Elements references
+        const tabSingle = document.getElementById('tab-single');
+        const tabCompare = document.getElementById('tab-compare');
+        
+        const engineSim = document.getElementById('engine-sim');
+        const engineReal = document.getElementById('engine-real');
+        const modelProgressContainer = document.getElementById('model-progress-container');
+        const modelProgressLabel = document.getElementById('model-progress-label');
+        const modelProgressPercentage = document.getElementById('model-progress-percentage');
+        const modelProgressBar = document.getElementById('model-progress-bar');
+        const pipelineStatus = document.getElementById('pipeline-status');
+        const dimensionBadge = document.getElementById('dimension-badge');
+
+        const sandboxTitle = document.getElementById('sandbox-title');
+        const sandboxIndicator = document.getElementById('sandbox-indicator');
+        
+        const singleInputContainer = document.getElementById('single-input-container');
+        const compareInputContainer = document.getElementById('compare-input-container');
+        
+        const sentenceInput = document.getElementById('sentence-input');
+        const sentenceInputA = document.getElementById('sentence-input-a');
+        const sentenceInputB = document.getElementById('sentence-input-b');
+        
+        const clearBtn = document.getElementById('clear-btn');
+        const wordCountEl = document.getElementById('word-count');
+        const stepCountEl = document.getElementById('step-count');
+        const tokenChipsEl = document.getElementById('token-chips');
+        
+        const mode3dBtn = document.getElementById('mode-3d');
+        const mode2dBtn = document.getElementById('mode-2d');
+        const projPcaBtn = document.getElementById('proj-pca');
+        const projTsneBtn = document.getElementById('proj-tsne');
+        const playBtn = document.getElementById('play-btn');
+        
+        const chartOverlay = document.getElementById('chart-overlay');
+        const overlayIcon = document.getElementById('overlay-icon');
+        const overlayTitle = document.getElementById('overlay-title');
+        const overlayDesc = document.getElementById('overlay-desc');
+
+        const resetCamBtn = document.getElementById('reset-cam-btn');
+        const chartLegend = document.getElementById('chart-legend');
+        const presetsContainer = document.getElementById('presets-container');
+
+        // Initialize Plotly container
+        window.addEventListener('load', () => {
+            initApp();
+        });
+
+        function initApp() {
+            // Mode Tab Switchers
+            tabSingle.addEventListener('click', () => {
+                setMode('single');
+            });
+            tabCompare.addEventListener('click', () => {
+                setMode('compare');
+            });
+
+            // Engine Switchers
+            engineSim.addEventListener('click', () => {
+                setEngine('sim');
+            });
+            engineReal.addEventListener('click', () => {
+                setEngine('real');
+            });
+
+            // Bind Input Events
+            sentenceInput.addEventListener('input', () => {
+                stopAutoPlay();
+                processText();
+            });
+            sentenceInputA.addEventListener('input', () => {
+                stopAutoPlay();
+                processText();
+            });
+            sentenceInputB.addEventListener('input', () => {
+                stopAutoPlay();
+                processText();
+            });
+
+            clearBtn.addEventListener('click', () => {
+                stopAutoPlay();
+                sentenceInput.value = '';
+                sentenceInputA.value = '';
+                sentenceInputB.value = '';
+                processText();
+            });
+
+            // Projection Mode Buttons
+            mode3dBtn.addEventListener('click', () => {
+                projectionDim = '3d';
+                toggleActiveBtn(mode3dBtn, mode2dBtn);
+                processText();
+            });
+
+            mode2dBtn.addEventListener('click', () => {
+                projectionDim = '2d';
+                toggleActiveBtn(mode2dBtn, mode3dBtn);
+                processText();
+            });
+
+            // Projection Method Buttons
+            projPcaBtn.addEventListener('click', () => {
+                projectionMethod = 'pca';
+                toggleActiveBtn(projPcaBtn, projTsneBtn);
+                processText();
+            });
+
+            projTsneBtn.addEventListener('click', () => {
+                projectionMethod = 'tsne';
+                toggleActiveBtn(projTsneBtn, projPcaBtn);
+                processText();
+            });
+
+            // Playback animation button
+            playBtn.addEventListener('click', () => {
+                if (isPlaying) {
+                    stopAutoPlay();
+                } else {
+                    startAutoPlay();
+                }
+            });
+
+            // Reset view action
+            resetCamBtn.addEventListener('click', () => {
+                processText();
+            });
+
+            // Initial Setup
+            setMode('single');
+        }
+
+        // Set App Mode (Single vs Compare)
+        function setMode(mode) {
+            stopAutoPlay();
+            currentMode = mode;
+            
+            if (mode === 'single') {
+                tabSingle.classList.add('bg-indigo-600', 'text-white');
+                tabSingle.classList.remove('text-slate-400', 'hover:text-slate-200');
+                tabCompare.classList.remove('bg-indigo-600', 'text-white');
+                tabCompare.classList.add('text-slate-400', 'hover:text-slate-200');
+
+                sandboxTitle.textContent = "Sentence Trajectory Sandbox";
+                sandboxIndicator.className = "flex h-2 w-2 rounded-full bg-indigo-500";
+
+                singleInputContainer.classList.remove('hidden');
+                compareInputContainer.classList.add('hidden');
+                
+                sentenceInput.value = "The massive rocket booster slowly lifted off the pad into the deep blue sky.";
+            } else {
+                tabCompare.classList.add('bg-indigo-600', 'text-white');
+                tabCompare.classList.remove('text-slate-400', 'hover:text-slate-200');
+                tabSingle.classList.remove('bg-indigo-600', 'text-white');
+                tabSingle.classList.add('text-slate-400', 'hover:text-slate-200');
+
+                sandboxTitle.textContent = "Compare Dual Trajectories";
+                sandboxIndicator.className = "flex h-2 w-2 rounded-full bg-violet-400";
+
+                singleInputContainer.classList.add('hidden');
+                compareInputContainer.classList.remove('hidden');
+
+                sentenceInputA.value = "The massive rocket booster slowly lifted off the pad into space.";
+                sentenceInputB.value = "The quiet submarine slowly drifted down into the deep ocean.";
+            }
+
+            renderPresets();
+            processText();
+        }
+
+        // Handle Real Model / Simulation Switch
+        async function setEngine(engine) {
+            currentEngine = engine;
+            if (engine === 'sim') {
+                engineSim.className = "flex-1 text-center text-xs py-1.5 rounded-lg font-medium bg-indigo-600 text-white transition";
+                engineReal.className = "flex-1 text-center text-xs py-1.5 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition";
+                modelProgressContainer.classList.add('hidden');
+                pipelineStatus.textContent = "Pipeline Active";
+                dimensionBadge.textContent = "128D \u2192 Shared 3D/2D PCA";
+                processText();
+            } else {
+                engineReal.className = "flex-1 text-center text-xs py-1.5 rounded-lg font-medium bg-indigo-600 text-white transition animate-pulse";
+                engineSim.className = "flex-1 text-center text-xs py-1.5 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition";
+                
+                // Show loading block in the Graph Panel until model is ready
+                showOverlayLoading("Initializing Transformers.js...", "Downloading all-MiniLM-L6-v2 directly to your browser (~90MB). Highly optimized local execution.", true);
+
+                if (!extractor) {
+                    modelProgressContainer.classList.remove('hidden');
+                    try {
+                        extractor = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', {
+                            progress_callback: (data) => {
+                                if (data.status === 'progress') {
+                                    const percent = Math.round(data.progress);
+                                    modelProgressLabel.textContent = `Downloading ${data.file.split('/').pop()}...`;
+                                    modelProgressPercentage.textContent = `${percent}%`;
+                                    modelProgressBar.style.width = `${percent}%`;
+                                    showOverlayLoading("Downloading Local LLM...", `Downloading ${data.file.split('/').pop()}: ${percent}%`, true);
+                                } else if (data.status === 'ready') {
+                                    modelProgressLabel.textContent = "Model complete and ready!";
+                                    modelProgressPercentage.textContent = "100%";
+                                    modelProgressBar.style.width = "100%";
+                                }
+                            }
+                        });
+                        modelProgressLabel.textContent = "Loaded all-MiniLM-L6-v2 (384D)";
+                        pipelineStatus.textContent = "HF Browser-Local Model Active";
+                        dimensionBadge.textContent = "384D \u2192 Shared 3D/2D PCA";
+                    } catch (err) {
+                        console.error(err);
+                        showOverlayLoading("Model Load Error", "Failed to download model file from Hugging Face. Check internet or privacy-blockers.", false);
+                        engineReal.className = "flex-1 text-center text-xs py-1.5 rounded-lg font-medium text-slate-400 hover:text-slate-200 transition";
+                        return;
+                    }
+                }
+                
+                engineReal.classList.remove('animate-pulse');
+                modelProgressContainer.classList.add('hidden');
+                processText();
+            }
+        }
+
+        function showOverlayLoading(title, desc, isAnimated) {
+            chartOverlay.style.opacity = '1';
+            chartOverlay.style.pointerEvents = 'auto';
+            overlayTitle.textContent = title;
+            overlayDesc.textContent = desc;
+            overlayIcon.className = isAnimated ? "fa-solid fa-circle-notch text-indigo-400 text-3xl animate-spin" : "fa-solid fa-triangle-exclamation text-rose-500 text-3xl";
+        }
+
+        // Load correct presets depending on Mode
+        function renderPresets() {
+            presetsContainer.innerHTML = '';
+            const activePresets = presets[currentMode];
+            
+            activePresets.forEach(preset => {
+                const btn = document.createElement('button');
+                btn.className = "preset-btn text-left p-3 rounded-xl border border-slate-800 bg-slate-950/30 hover:bg-slate-900/60 transition flex flex-col gap-1 group";
+                
+                let textSnippet = '';
+                if (currentMode === 'single') {
+                    btn.setAttribute('data-text', preset.text);
+                    textSnippet = `"${preset.text.substring(0, 42)}..."`;
+                } else {
+                    btn.setAttribute('data-text-a', preset.textA);
+                    btn.setAttribute('data-text-b', preset.textB);
+                    textSnippet = `A: "${preset.textA.substring(0, 20)}..." vs B: "${preset.textB.substring(0, 20)}..."`;
+                }
+
+                btn.innerHTML = `
+                    <div class="flex justify-between items-center w-full">
+                        <span class="text-xs font-bold ${preset.colorClass}">${preset.title}</span>
+                        <span class="text-[10px] ${preset.tagColor} px-1.5 py-0.5 rounded">${preset.tag}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 line-clamp-1 italic">${textSnippet}</p>
+                `;
+
+                btn.addEventListener('click', () => {
+                    stopAutoPlay();
+                    if (currentMode === 'single') {
+                        sentenceInput.value = preset.text;
+                    } else {
+                        sentenceInputA.value = preset.textA;
+                        sentenceInputB.value = preset.textB;
+                    }
+                    processText();
+                });
+
+                presetsContainer.appendChild(btn);
+            });
+        }
+
+        // Toggle active button style
+        function toggleActiveBtn(active, inactive) {
+            active.classList.add('bg-indigo-600', 'text-white');
+            active.classList.remove('text-slate-400', 'hover:text-slate-200');
+            inactive.classList.remove('bg-indigo-600', 'text-white');
+            inactive.classList.add('text-slate-400', 'hover:text-slate-200');
+        }
+
+        // Auto Play Trajectory Animation loop
+        function startAutoPlay() {
+            isPlaying = true;
+            playBtn.innerHTML = `<i class="fa-solid fa-stop text-rose-400"></i> Stop Auto-Walk`;
+
+            if (currentMode === 'single') {
+                const text = sentenceInput.value.trim();
+                if (!text) return;
+                const words = text.split(/\s+/);
+                sentenceInput.value = '';
+                let currentIndex = 0;
+
+                autoPlayInterval = setInterval(() => {
+                    if (currentIndex < words.length) {
+                        sentenceInput.value = words.slice(0, currentIndex + 1).join(' ');
+                        processText();
+                        currentIndex++;
+                    } else {
+                        stopAutoPlay();
+                        sentenceInput.value = words.join(' ');
+                        processText();
+                    }
+                }, currentEngine === 'real' ? 1200 : 750); // Give real model a bit more time for inference overhead
+            } else {
+                const textA = sentenceInputA.value.trim();
+                const textB = sentenceInputB.value.trim();
+                if (!textA && !textB) return;
+                
+                const wordsA = textA.split(/\s+/);
+                const wordsB = textB.split(/\s+/);
+                
+                sentenceInputA.value = '';
+                sentenceInputB.value = '';
+                let currentIndex = 0;
+                const maxLen = Math.max(wordsA.length, wordsB.length);
+
+                autoPlayInterval = setInterval(() => {
+                    if (currentIndex < maxLen) {
+                        if (currentIndex < wordsA.length) {
+                            sentenceInputA.value = wordsA.slice(0, currentIndex + 1).join(' ');
+                        }
+                        if (currentIndex < wordsB.length) {
+                            sentenceInputB.value = wordsB.slice(0, currentIndex + 1).join(' ');
+                        }
+                        processText();
+                        currentIndex++;
+                    } else {
+                        stopAutoPlay();
+                        sentenceInputA.value = wordsA.join(' ');
+                        sentenceInputB.value = wordsB.join(' ');
+                        processText();
+                    }
+                }, currentEngine === 'real' ? 1400 : 750);
+            }
+        }
+
+        function stopAutoPlay() {
+            if (autoPlayInterval) {
+                clearInterval(autoPlayInterval);
+            }
+            isPlaying = false;
+            playBtn.innerHTML = `<i class="fa-solid fa-play"></i> Run Auto-Walk`;
+        }
+
+        // Core Pipeline: Process text inputs and trigger projection mapping
+        async function processText() {
+            let textA = '';
+            let textB = '';
+
+            if (currentMode === 'single') {
+                textA = sentenceInput.value.trim();
+            } else {
+                textA = sentenceInputA.value.trim();
+                textB = sentenceInputB.value.trim();
+            }
+            
+            if (!textA && !textB) {
+                chartOverlay.style.opacity = '1';
+                chartOverlay.style.pointerEvents = 'auto';
+                overlayIcon.className = "fa-solid fa-wand-magic-sparkles text-indigo-400 text-3xl animate-bounce";
+                overlayTitle.textContent = "Awaiting Trajectory Data";
+                overlayDesc.textContent = "Write a sentence on the left or select an educational preset to watch vector dimensions project into real-time visual trajectories.";
+                wordCountEl.textContent = '0';
+                stepCountEl.textContent = '0';
+                tokenChipsEl.innerHTML = `<span class="text-xs text-slate-500 italic">Start typing to build a trajectory...</span>`;
+                return;
+            }
+
+            // Clean & Split Words helper
+            const getWords = (text) => {
+                if (!text) return [];
+                return text.split(/\s+/);
+            };
+
+            const rawWordsA = getWords(textA);
+            const rawWordsB = getWords(textB);
+            
+            const cleanWordsA = rawWordsA.map(w => w.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").toLowerCase());
+            const cleanWordsB = rawWordsB.map(w => w.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").toLowerCase());
+
+            // Build cumulative sentence trajectories steps
+            let stepsArrayA = [];
+            for (let i = 0; i < rawWordsA.length; i++) {
+                stepsArrayA.push(rawWordsA.slice(0, i + 1).join(' '));
+            }
+
+            let stepsArrayB = [];
+            for (let i = 0; i < rawWordsB.length; i++) {
+                stepsArrayB.push(rawWordsB.slice(0, i + 1).join(' '));
+            }
+
+            // Display Statistics
+            wordCountEl.textContent = rawWordsA.length + rawWordsB.length;
+            stepCountEl.textContent = stepsArrayA.length + stepsArrayB.length;
+
+            // Tokens UI Chips list
+            let chipsHtml = '';
+            rawWordsA.forEach((w) => {
+                chipsHtml += `<span class="text-[10px] code-font px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-500/20">${w}</span>`;
+            });
+            rawWordsB.forEach((w) => {
+                chipsHtml += `<span class="text-[10px] code-font px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/20">${w}</span>`;
+            });
+            tokenChipsEl.innerHTML = chipsHtml || `<span class="text-xs text-slate-500 italic">Start typing to build a trajectory...</span>`;
+
+            // Convert trajectories to High-dimensional embedding vectors
+            let highDimA = [];
+            let highDimB = [];
+
+            if (currentEngine === 'sim') {
+                chartOverlay.style.opacity = '0';
+                chartOverlay.style.pointerEvents = 'none';
+
+                const stepsSplitA = stepsArrayA.map(s => s.toLowerCase().split(/\s+/).map(w => w.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"")));
+                const stepsSplitB = stepsArrayB.map(s => s.toLowerCase().split(/\s+/).map(w => w.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"")));
+
+                highDimA = stepsSplitA.map(step => get128DimEmbedding(step));
+                highDimB = stepsSplitB.map(step => get128DimEmbedding(step));
+            } else {
+                // Using Transformers.js browser local inference!
+                if (!extractor) return;
+                showOverlayLoading("Model Running Inference...", "Hugging Face model all-MiniLM-L6-v2 is extracting real vector representations on the main thread...", true);
+
+                try {
+                    // Extract for Sentence A steps
+                    for (let stepSentence of stepsArrayA) {
+                        const embedding = await getTransformersEmbedding(stepSentence);
+                        highDimA.push(embedding);
+                    }
+                    // Extract for Sentence B steps
+                    for (let stepSentence of stepsArrayB) {
+                        const embedding = await getTransformersEmbedding(stepSentence);
+                        highDimB.push(embedding);
+                    }
+                    chartOverlay.style.opacity = '0';
+                    chartOverlay.style.pointerEvents = 'none';
+                } catch (err) {
+                    console.error("Inference Error: ", err);
+                    showOverlayLoading("Inference Processing Interrupted", "Model encountered an error mapping the context vector. Keep writing to reset.", false);
+                    return;
+                }
+            }
+
+            // Run PCA/t-SNE Reduction on POOLED vectors to ensure identical spatial projection grid!
+            const combinedVectors = [...highDimA, ...highDimB];
+            let projectedCombined = [];
+
+            if (projectionMethod === 'pca') {
+                projectedCombined = runPCAReduction(combinedVectors, currentEngine === 'real' ? 384 : 128);
+            } else {
+                projectedCombined = runTSNEReduction(combinedVectors);
+            }
+
+            // Slice projected points back to Sentence A and Sentence B coordinates
+            const projectedA = projectedCombined.slice(0, highDimA.length);
+            const projectedB = projectedCombined.slice(highDimA.length);
+
+            // Render Chart
+            renderChart(projectedA, rawWordsA, projectedB, rawWordsB);
+        }
+
+        // Real transformers inference engine call
+        async function getTransformersEmbedding(text) {
+            const output = await extractor(text, { pooling: 'mean', normalize: true });
+            // Get array representation
+            return Array.from(output.data);
+        }
+
+        // Simulate 128D Embeddings vector with semantic gravity shifts
+        function get128DimEmbedding(wordsList) {
+            let vec = new Array(128).fill(0.0);
+            
+            wordsList.forEach((word, index) => {
+                const positionMultiplier = 1.0 + (index * 0.05);
+                
+                if (semanticDictionary[word]) {
+                    const entry = semanticDictionary[word];
+                    entry.dimIdxs.forEach(dimIdx => {
+                        vec[dimIdx] += entry.val * positionMultiplier;
+                    });
+                } else {
+                    const pseudoHash = Math.abs(hashCode(word));
+                    const primeDims = [pseudoHash % 128, (pseudoHash + 17) % 128, (pseudoHash + 53) % 128];
+                    const seedVal = ((pseudoHash % 10) - 4.5) * 0.5;
+                    
+                    primeDims.forEach(dim => {
+                        vec[dim] += seedVal * positionMultiplier;
+                    });
+                }
+                
+                vec[index % 128] += 0.45;
+            });
+
+            // Normalize vector in-place (L2 Magnitude constraint)
+            let mag = Math.sqrt(vec.reduce((sum, val) => sum + val*val, 0));
+            if (mag > 0) {
+                vec = vec.map(val => val / mag);
+            }
+            
+            return vec;
+        }
+
+        function hashCode(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                hash = str.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return hash;
+        }
+
+        // Power Iteration PCA Projection Method
+        function runPCAReduction(vectors, dimensionSize) {
+            const stepsCount = vectors.length;
+            const dim = dimensionSize;
+
+            if (stepsCount <= 2) {
+                return vectors.map((v, i) => ({
+                    x: v[0] * 5 + i * 2,
+                    y: v[2] * 4 - i * 0.5,
+                    z: v[5] * 3 + i * 1.5
+                }));
+            }
+
+            // 1. Center high-dim vector dataset
+            let meanVec = new Array(dim).fill(0);
+            for (let i = 0; i < stepsCount; i++) {
+                for (let d = 0; d < dim; d++) meanVec[d] += vectors[i][d];
+            }
+            meanVec = meanVec.map(v => v / stepsCount);
+
+            let centered = vectors.map(v => v.map((val, d) => val - meanVec[d]));
+
+            // 2. Power iterations for first 3 dimensions
+            function getComponent(data, numIterations = 8) {
+                let p = new Array(dim).fill(0).map(() => Math.random() - 0.5);
+                for (let iter = 0; iter < numIterations; iter++) {
+                    let nextP = new Array(dim).fill(0);
+                    for (let i = 0; i < stepsCount; i++) {
+                        let proj = 0;
+                        for (let d = 0; d < dim; d++) proj += data[i][d] * p[d];
+                        for (let d = 0; d < dim; d++) nextP[d] += proj * data[i][d];
+                    }
+                    let mag = Math.sqrt(nextP.reduce((sum, v) => sum + v*v, 0));
+                    if (mag > 0) p = nextP.map(v => v / mag);
+                }
+                return p;
+            }
+
+            const pc1 = getComponent(centered);
+
+            let deflated1 = centered.map(v => {
+                let proj = v.reduce((sum, val, idx) => sum + val * pc1[idx], 0);
+                return v.map((val, idx) => val - proj * pc1[idx]);
+            });
+            const pc2 = getComponent(deflated1);
+
+            let deflated2 = deflated1.map(v => {
+                let proj = v.reduce((sum, val, idx) => sum + val * pc2[idx], 0);
+                return v.map((val, idx) => val - proj * pc2[idx]);
+            });
+            const pc3 = getComponent(deflated2);
+
+            return vectors.map(v => {
+                let x = v.reduce((sum, val, idx) => sum + val * pc1[idx], 0) * 10;
+                let y = v.reduce((sum, val, idx) => sum + val * pc2[idx], 0) * 10;
+                let z = v.reduce((sum, val, idx) => sum + val * pc3[idx], 0) * 10;
+                return { x, y, z };
+            });
+        }
+
+        // t-SNE Local Neighborhood Simulation Mapping
+        function runTSNEReduction(vectors) {
+            let projected = [];
+            let theta = 0.45;
+
+            for (let i = 0; i < vectors.length; i++) {
+                const vec = vectors[i];
+                let magSum = vec.reduce((sum, v, idx) => sum + v * Math.sin(idx), 0);
+                let cosSum = vec.reduce((sum, v, idx) => sum + v * Math.cos(idx), 0);
+                let tanSum = vec.reduce((sum, v, idx) => sum + (v * (idx % 4 === 0 ? 1 : -0.5)), 0);
+
+                let x = magSum * 3.5 + Math.cos(theta * i) * (i * 0.6);
+                let y = cosSum * 3.5 + Math.sin(theta * i) * (i * 0.6);
+                let z = tanSum * 2.5 + Math.sin(theta * i * 0.5) * (i * 0.3);
+
+                projected.push({ x, y, z });
+            }
+            return projected;
+        }
+
+        // Plotly Unified Visualizer for Single vs Double Paths
+        function renderChart(projectedA, wordsA, projectedB, wordsB) {
+            
+            // Build Legend UI
+            if (currentMode === 'single') {
+                chartLegend.innerHTML = `
+                    <span class="flex items-center gap-1.5 text-slate-400">
+                        <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span> Start of Sentence
+                    </span>
+                    <span class="flex items-center gap-1.5 text-slate-400">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Current Target Space
+                    </span>
+                `;
+            } else {
+                chartLegend.innerHTML = `
+                    <span class="flex items-center gap-1.5 text-indigo-400 font-semibold">
+                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Path A
+                    </span>
+                    <span class="flex items-center gap-1.5 text-rose-400 font-semibold">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Path B
+                    </span>
+                `;
+            }
+
+            let traces = [];
+
+            // Add Sentence A Trace
+            if (projectedA.length > 0) {
+                const xA = projectedA.map(p => p.x);
+                const yA = projectedA.map(p => p.y);
+                const zA = projectedA.map(p => p.z);
+                
+                const hoverA = wordsA.map((w, i) => `<strong>[Sentence A] Step ${i+1}:</strong><br>"${wordsA.slice(0, i+1).join(' ')}"`);
+                const labelsA = wordsA.map((w, i) => `A(${i+1}): ${w}`);
+
+                // Progressive Color Gradients
+                const markerColorsA = wordsA.map((_, i) => {
+                    if (i === 0) return '#8b5cf6'; // Violet start
+                    if (i === wordsA.length - 1) return '#10b981'; // Emerald target
+                    return '#6366f1'; // Indigo path
+                });
+
+                if (projectionDim === '3d') {
+                    traces.push({
+                        x: xA, y: yA, z: zA,
+                        mode: 'lines+markers+text',
+                        type: 'scatter3d',
+                        name: 'Sentence A',
+                        text: labelsA,
+                        hoverinfo: 'text',
+                        hovertext: hoverA,
+                        textposition: 'top center',
+                        textfont: { family: 'Plus Jakarta Sans', size: 10, color: '#cbd5e1' },
+                        line: { color: '#4f46e5', width: 4.5 },
+                        marker: {
+                            size: wordsA.map((_, i) => (i === 0 || i === wordsA.length - 1) ? 11 : 7),
+                            color: markerColorsA,
+                            opacity: 0.9,
+                            line: { color: '#0f172a', width: 1.5 }
+                        }
+                    });
+                } else {
+                    traces.push({
+                        x: xA, y: yA,
+                        mode: 'lines+markers+text',
+                        type: 'scatter',
+                        name: 'Sentence A',
+                        text: labelsA,
+                        hoverinfo: 'text',
+                        hovertext: hoverA,
+                        textposition: 'top center',
+                        textfont: { family: 'Plus Jakarta Sans', size: 10, color: '#cbd5e1' },
+                        line: { color: '#4f46e5', width: 3, shape: 'spline' },
+                        marker: {
+                            size: wordsA.map((_, i) => (i === 0 || i === wordsA.length - 1) ? 12 : 8),
+                            color: markerColorsA,
+                            opacity: 0.9,
+                            line: { color: '#0f172a', width: 1.5 }
+                        }
+                    });
+                }
+            }
+
+            // Add Sentence B Trace (Comparison mode)
+            if (currentMode === 'compare' && projectedB.length > 0) {
+                const xB = projectedB.map(p => p.x);
+                const yB = projectedB.map(p => p.y);
+                const zB = projectedB.map(p => p.z);
+                
+                const hoverB = wordsB.map((w, i) => `<strong>[Sentence B] Step ${i+1}:</strong><br>"${wordsB.slice(0, i+1).join(' ')}"`);
+                const labelsB = wordsB.map((w, i) => `B(${i+1}): ${w}`);
+
+                const markerColorsB = wordsB.map((_, i) => {
+                    if (i === 0) return '#f59e0b'; // Amber start
+                    if (i === wordsB.length - 1) return '#ec4899'; // Pink/Rose target
+                    return '#f43f5e'; // Rose path
+                });
+
+                if (projectionDim === '3d') {
+                    traces.push({
+                        x: xB, y: yB, z: zB,
+                        mode: 'lines+markers+text',
+                        type: 'scatter3d',
+                        name: 'Sentence B',
+                        text: labelsB,
+                        hoverinfo: 'text',
+                        hovertext: hoverB,
+                        textposition: 'bottom center',
+                        textfont: { family: 'Plus Jakarta Sans', size: 10, color: '#fecdd3' },
+                        line: { color: '#e11d48', width: 4.5 },
+                        marker: {
+                            size: wordsB.map((_, i) => (i === 0 || i === wordsB.length - 1) ? 11 : 7),
+                            color: markerColorsB,
+                            opacity: 0.9,
+                            line: { color: '#0f172a', width: 1.5 }
+                        }
+                    });
+                } else {
+                    traces.push({
+                        x: xB, y: yB,
+                        mode: 'lines+markers+text',
+                        type: 'scatter',
+                        name: 'Sentence B',
+                        text: labelsB,
+                        hoverinfo: 'text',
+                        hovertext: hoverB,
+                        textposition: 'bottom center',
+                        textfont: { family: 'Plus Jakarta Sans', size: 10, color: '#fecdd3' },
+                        line: { color: '#e11d48', width: 3, shape: 'spline' },
+                        marker: {
+                            size: wordsB.map((_, i) => (i === 0 || i === wordsB.length - 1) ? 12 : 8),
+                            color: markerColorsB,
+                            opacity: 0.9,
+                            line: { color: '#0f172a', width: 1.5 }
+                        }
+                    });
+                }
+            }
+
+            // Shared Layout Definitions
+            const layoutOptions = {
+                autosize: true,
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                showlegend: false,
+                margin: { l: 20, r: 20, b: 20, t: 20 },
+            };
+
+            if (projectionDim === '3d') {
+                layoutOptions.scene = {
+                    xaxis: {
+                        title: 'Component 1', gridcolor: '#1e293b', zerolinecolor: '#334155',
+                        backgroundcolor: '#090d16', showbackground: true, color: '#64748b', tickfont: { size: 9 }
+                    },
+                    yaxis: {
+                        title: 'Component 2', gridcolor: '#1e293b', zerolinecolor: '#334155',
+                        backgroundcolor: '#090d16', showbackground: true, color: '#64748b', tickfont: { size: 9 }
+                    },
+                    zaxis: {
+                        title: 'Component 3', gridcolor: '#1e293b', zerolinecolor: '#334155',
+                        backgroundcolor: '#090d16', showbackground: true, color: '#64748b', tickfont: { size: 9 }
+                    },
+                    camera: { eye: { x: 1.5, y: 1.5, z: 1.1 } }
+                };
+                Plotly.newPlot('chart-area', traces, layoutOptions, { responsive: true, displayModeBar: false });
+            } else {
+                layoutOptions.xaxis = { title: 'Component 1', gridcolor: '#1e293b', zerolinecolor: '#334155', color: '#64748b', tickfont: { size: 9 } };
+                layoutOptions.yaxis = { title: 'Component 2', gridcolor: '#1e293b', zerolinecolor: '#334155', color: '#64748b', tickfont: { size: 9 } };
+                Plotly.newPlot('chart-area', traces, layoutOptions, { responsive: true, displayModeBar: false });
+            }
+        }
+    </script>
+</body>
+</html>
