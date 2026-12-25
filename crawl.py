@@ -189,53 +189,101 @@ def taipei_date(iso):
         return iso[:10]
 
 
-def regenerate_index(root):
-    """Deterministic root index.html from sites/*/_site.json."""
-    rows = []
+# Hand-written README/index content lives in these templates so weekly
+# regeneration cannot wash it out. Edit here, not in README.md/index.html.
+# Per-site hand notes (keyed by host); sites without an entry get defaults.
+SITE_NOTES = {
+    "lingpu.im.tku.edu.tw": {
+        "readme": "抓 /share/ 與 /course26/（含 ds 課程頁 8 頁、os/ccna/aws 等子目錄）；"
+                  "staticmap 在範圍外未抓，外站連結保留原 href。",
+        "index_prefix": {"/course26/": "，含 ds 課程頁"},
+    },
+}
+
+README_TEMPLATE = """# mirror_website
+
+https://sekewei.github.io/mirror_website/
+
+網站備份。遞迴撈取指定網站（只抓同網域，外連不跟），依三層結構存放，GitHub Pages 可點選子頁面。
+
+## 結構
+
+- `index.html` — 總索引：備份的網站清單
+- `sites/<網域>/` — 一個網站一個資料夾，照原網站路徑放，站內連結改相對路徑
+  - `_site.json` — 起始 URL、抓取設定
+  - `_manifest.json` — 每頁 URL、檔案路徑、抓取時間、內容雜湊
+- `pages/` — 單頁清單備份（散的 URL，一頁一個資料夾）
+
+## 版本
+
+用 git 歷史當版本：repo 裡永遠是最新版。每週六上午（Asia/Taipei）GitHub Actions 自動重抓（`crawl.py --all`，讀 `sites/*/_site.json`），內容有變更才 commit 並重新部署 Pages；沒變更不 commit。
+
+## 已備份網站
+
+<!-- sites:start -->
+{site_lines}
+<!-- sites:end -->
+"""
+
+INDEX_TEMPLATE = """<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><title>網站備份索引</title></head>
+<body>
+<h1>網站備份索引</h1>
+<ul id="sites">
+{rows}
+</ul>
+{totals}
+</body>
+</html>
+"""
+
+
+def load_sites(root):
+    sites = []
     sites_dir = os.path.join(root, "sites")
     for host in sorted(os.listdir(sites_dir)):
         sj = os.path.join(sites_dir, host, "_site.json")
-        if not os.path.isfile(sj):
-            continue
-        site = json.load(open(sj))
+        if os.path.isfile(sj):
+            sites.append((host, json.load(open(sj))))
+    return sites
+
+
+def regenerate_index(root):
+    """Deterministic root index.html: INDEX_TEMPLATE + per-site rows."""
+    rows, totals = [], []
+    for host, site in load_sites(root):
         date = taipei_date(site.get("crawled_at", ""))
+        notes = SITE_NOTES.get(host, {}).get("index_prefix", {})
         for prefix in site.get("path_prefixes", []):
             start = next((u for u in site.get("start_urls", [])
                           if urllib.parse.urlparse(u).path.rstrip("/") == prefix.rstrip("/")), "")
             rows.append(f'<li><a href="sites/{host}{prefix}">{host}{prefix}</a>'
-                        f' — 備份日期 {date}；原站 {start}</li>')
-        rows.append(f"<p>{host} 共 {site.get('pages_fetched', 0)} 頁，"
-                    f"{site.get('total_bytes_fetched', 0):,} bytes。</p>")
-    html = ("<!DOCTYPE html>\n<html lang=\"zh-Hant\">\n"
-            "<head><meta charset=\"utf-8\"><title>網站備份索引</title></head>\n<body>\n"
-            "<h1>網站備份索引</h1>\n<ul id=\"sites\">\n" + "\n".join(rows) +
-            "\n</ul>\n</body>\n</html>\n")
-    return html
+                        f' — 備份日期 {date}{notes.get(prefix, "")}；原站 {start}</li>')
+        totals.append(f"<p>{host} 共 {site.get('pages_fetched', 0)} 頁，"
+                      f"{site.get('total_bytes_fetched', 0):,} bytes。</p>")
+    return INDEX_TEMPLATE.format(rows="\n".join(rows), totals="\n".join(totals))
+
+
+def regenerate_readme(root):
+    """Deterministic README.md: README_TEMPLATE + auto site list."""
+    lines = []
+    for host, site in load_sites(root):
+        note = SITE_NOTES.get(host, {}).get("readme")
+        if not note:
+            prefixes = "、".join(site.get("path_prefixes", []))
+            note = f"抓 {prefixes}；外站連結保留原 href。"
+        lines.append(f"- {host} — {taipei_date(site.get('crawled_at', ''))}，"
+                     f"{site.get('pages_fetched', 0)} 頁，"
+                     f"{site.get('total_bytes_fetched', 0):,} bytes。{note}")
+    return README_TEMPLATE.format(site_lines="\n".join(lines))
 
 
 def update_readme(root):
-    """Refresh the site list between markers in README.md, if markers exist."""
+    """Rewrite README.md from template when it differs."""
     path = os.path.join(root, "README.md")
-    if not os.path.isfile(path):
-        return
-    text = open(path).read()
-    if "<!-- sites:start -->" not in text or "<!-- sites:end -->" not in text:
-        return
-    lines = []
-    sites_dir = os.path.join(root, "sites")
-    for host in sorted(os.listdir(sites_dir)):
-        sj = os.path.join(sites_dir, host, "_site.json")
-        if not os.path.isfile(sj):
-            continue
-        site = json.load(open(sj))
-        prefixes = "、".join(site.get("path_prefixes", []))
-        lines.append(f"- {host} — {taipei_date(site.get('crawled_at', ''))}，"
-                     f"{site.get('pages_fetched', 0)} 頁，"
-                     f"{site.get('total_bytes_fetched', 0):,} bytes。抓 {prefixes}；"
-                     f"外站連結保留原 href。")
-    new = re.sub(r"(<!-- sites:start -->).*?(<!-- sites:end -->)",
-                 r"\1\n" + "\n".join(lines) + r"\n\2", text, flags=re.S)
-    if new != text:
+    new = regenerate_readme(root)
+    if not os.path.isfile(path) or open(path).read() != new:
         open(path, "w").write(new)
 
 
