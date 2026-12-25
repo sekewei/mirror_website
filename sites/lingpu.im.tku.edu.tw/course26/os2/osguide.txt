@@ -3,15 +3,15 @@ Syllabus for 114-2 TKU Courses
 1. Subject: Operating System Practices
 
 2. Instructor:
-	ÃQ¥@ªN Email: sekewei@mail.tku.edu.tw
+	é­ä¸–æ° Email: sekewei@mail.tku.edu.tw
 
    Teaching Assistant:
-   	§ºµqŞ³ Email: 613630101@o365.tku.edu.tw
+   	å®‹çš“ç‘‹ Email: 613630101@o365.tku.edu.tw
 
    Bulletin:
    	https://iclass.tku.edu.tw/course/261125/content#/
 
-3. Intended Classes: MI2C, ¸êºŞ¨t(¤é)¤G¦~C¯Z
+3. Intended Classes: MI2C, è³‡ç®¡ç³»(æ—¥)äºŒå¹´Cç­
 
 4. Type: Required Course
 
@@ -22,31 +22,31 @@ Syllabus for 114-2 TKU Courses
 7. Outline:
 
 Week01-03
-	5.Process Synchronization ¦æµ{¦P¨B
+	5.Process Synchronization è¡Œç¨‹åŒæ­¥
 
 Week04-07
-	6.Concurrent Processes ¨Ã¦æ¦æµ{
+	6.Concurrent Processes ä¸¦è¡Œè¡Œç¨‹
 
 Week08
 	15.Linux Operating Systems
 
 Week09
-	Midterm ´Á¤¤¦Ò
+	Midterm æœŸä¸­è€ƒ
 
 Week10-12
-	7.Device Management ³]³Æ
+	7.Device Management è¨­å‚™
 
 Week13-15
-	8.File Management ÀÉ®×
+	8.File Management æª”æ¡ˆ
 
 Week16
-	11.Security and Ethics ¦w¥ş¤Î¹D¼w
+	11.Security and Ethics å®‰å…¨åŠé“å¾·
 
 Week17
-	Final ´Á¥½¦Ò
+	Final æœŸæœ«è€ƒ
 
 Week18
-        ¼u©Ê±Ğ¾Ç¶g
+        å½ˆæ€§æ•™å­¸é€±
         Review and QA Activity
 
 
@@ -56,26 +56,26 @@ Week18
 
 10. Textbook:
 
-    Understanding Operating Systems, 8e, A. McHoes and I.M.Flynn, Cengage, 2018, °ª¥ß
+    Understanding Operating Systems, 8e, A. McHoes and I.M.Flynn, Cengage, 2018, é«˜ç«‹
 
 11. References:
-    Modern Operating Systems, 4th Ed., Tanenbaum, A.S., Prentice-Hall, 2015, °ª¥ß
-    Operating System Concepts, 9th Ed., Silberschatz et al., Wiley, 2014, ·s¤ë
-    Operating Systems: A Spiral Approach, Elmasri, Carrick, & Levine, McGraw-Hill, 2010, ¥şµØ
-    Principles of Modern Operating Systems, J.M.Garrido and R. Schlesinger, J&B, 2008, ¶}µo
-    Operating Systems, 3rd Ed., Nutt, G., Pearson Education, 2003, ¥şµØ
-    Operating Systems -- A Concept-Based Approach, Dhamdhere, D.M., McGraw-Hill, 2002, ·É®ü
+    Modern Operating Systems, 4th Ed., Tanenbaum, A.S., Prentice-Hall, 2015, é«˜ç«‹
+    Operating System Concepts, 9th Ed., Silberschatz et al., Wiley, 2014, æ–°æœˆ
+    Operating Systems: A Spiral Approach, Elmasri, Carrick, & Levine, McGraw-Hill, 2010, å…¨è¯
+    Principles of Modern Operating Systems, J.M.Garrido and R. Schlesinger, J&B, 2008, é–‹ç™¼
+    Operating Systems, 3rd Ed., Nutt, G., Pearson Education, 2003, å…¨è¯
+    Operating Systems -- A Concept-Based Approach, Dhamdhere, D.M., McGraw-Hill, 2002, æ»„æµ·
     Operating Systems -- Internals and Design Principles, 3rd Ed, W. Stallings, Prentice-Hall, 1998
     --
     Operating Systems: Three Easy Pieces, Remzi H. Arpaci-Dusseau and Andrea C. Arpaci-Dusseau
 	http://pages.cs.wisc.edu/~remzi/OSTEP/
     --
-    §@·~¨t²Î,Á§´¼¤å,ºX¼Ğ,2003
-    §@·~¨t²Î,­JÄ~¶§,¾Ç³e,2003
-    §@·~¨t²Î¾É½×,·¨¥¿§»,ª¾«°,2003
-    §@·~¨t²Î,¤ıÀA¸ÎÄ¶,°ö¥Í,2003
+    ä½œæ¥­ç³»çµ±,è–›æ™ºæ–‡,æ——æ¨™,2003
+    ä½œæ¥­ç³»çµ±,èƒ¡ç¹¼é™½,å­¸è²«,2003
+    ä½œæ¥­ç³»çµ±å°è«–,æ¥Šæ­£å®,çŸ¥åŸ,2003
+    ä½œæ¥­ç³»çµ±,ç‹éŒ¦è£•è­¯,åŸ¹ç”Ÿ,2003
 	Operating Systems, 4th Ed., Stallings, W., Prentice-Hall, 2002
-    §@·~¨t²Î¾É½×,¤ı«H³Õ,ª÷¥İ,2002
+    ä½œæ¥­ç³»çµ±å°è«–,ç‹ä¿¡åš,é‡‘ç¦¾,2002
 
 12. Grading:
 	Midterm (30%) + Final (40%) + Lab (30%)
@@ -86,10 +86,10 @@ Week18
 
 14. Related Course Outlines
 
-A.Tibame: ·L³nDevOpsÂà«¬¤§®È (1.9hr)
+A.Tibame: å¾®è»ŸDevOpsè½‰å‹ä¹‹æ—… (1.9hr)
   https://tku.tibame.com/course/407
-  1.·L³nDevOpsÂà«¬¤§®È
-        ¶}³õ
+  1.å¾®è»ŸDevOpsè½‰å‹ä¹‹æ—…
+        é–‹å ´
         DevOps sharing_Canonical view of DevOps
         DevOps sharing_Our learnings
         DevOps sharing_Our learnings as a SaaS provider
@@ -100,23 +100,23 @@ A.Tibame: ·L³nDevOpsÂà«¬¤§®È (1.9hr)
 B.mchoes-18-cengage-understanding operating systems
 Part One: Operating Systems Concepts
 
-	1.Introducing Operating Systems ¾ú¥v
-	2.Early Memory Management Systems °O¾ĞÅéºŞ²z
-	3.Memory Management Includes Virtual Memory µêÀÀ°O¾ĞÅé
+	1.Introducing Operating Systems æ­·å²
+	2.Early Memory Management Systems è¨˜æ†¶é«”ç®¡ç†
+	3.Memory Management Includes Virtual Memory è™›æ“¬è¨˜æ†¶é«”
 
-	4.Processor Management ³B²z¾¹ºŞ²z
-	5.Process Synchronization ¦æµ{¦P¨B
-	6.Concurrent Processes ¨Ã¦æ¦æµ{
+	4.Processor Management è™•ç†å™¨ç®¡ç†
+	5.Process Synchronization è¡Œç¨‹åŒæ­¥
+	6.Concurrent Processes ä¸¦è¡Œè¡Œç¨‹
 
-	7.Device Management ³]³Æ
-	8.File Management ÀÉ®×
+	7.Device Management è¨­å‚™
+	8.File Management æª”æ¡ˆ
 
-	9.Network Organization Concepts ºô¸ô·§©À
-	10.Management of Network Functions ºô¸ô¥\¯à
+	9.Network Organization Concepts ç¶²è·¯æ¦‚å¿µ
+	10.Management of Network Functions ç¶²è·¯åŠŸèƒ½
 
-	11.Security and Ethics ¦w¥ş¤Î¹D¼w
+	11.Security and Ethics å®‰å…¨åŠé“å¾·
 
-	12.System Management ¨t²ÎºŞ²z
+	12.System Management ç³»çµ±ç®¡ç†
 
 Part Two: Operating Systems in Practice
 
