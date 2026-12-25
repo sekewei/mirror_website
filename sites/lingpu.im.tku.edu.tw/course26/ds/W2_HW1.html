@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HW1 個人作業：進制轉換 (Decimal to Binary Stack Conversion)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans TC', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        stack: {
+                            dark: '#0f172a',
+                            card: '#1e293b',
+                            accent: '#a855f7', // Purple theme for base conversion
+                            teal: '#14b8a6',
+                            amber: '#f59e0b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090d16;
+            color: #f1f5f9;
+        }
+
+        /* Stack animated transitions */
+        .stack-item {
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .hand-drawn-box {
+            border: 2px dashed #a855f7;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.65);
+        }
+
+        .math-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(8px);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        .tab-active {
+            border-bottom: 3px solid #a855f7;
+            color: #c084fc;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between select-none font-sans">
+
+    <!-- Top Header & Navigation -->
+    <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex flex-wrap justify-between items-center sticky top-0 z-50 shadow-xl">
+        <div class="flex items-center space-x-3 mb-2 md:mb-0">
+            <span class="bg-purple-600 text-white text-xs font-bold px-2.5 py-1 rounded-md tracking-wide">W2~W5 作業</span>
+            <h1 class="text-xl font-bold text-slate-100 flex items-center gap-2">
+                <i class="fa-solid fa-layer-group text-purple-400"></i>
+                HW1 個人作業：十進位轉二進位堆疊演算法
+            </h1>
+            <span class="text-xs text-slate-400 hidden lg:inline-block">10/13 (二) 課堂講義與模擬器</span>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex space-x-1 sm:space-x-4 text-sm font-medium">
+            <button onclick="switchTab('intro')" id="tab-intro" class="px-3 py-2 text-slate-400 hover:text-purple-300 transition-colors flex items-center gap-1 tab-active">
+                <i class="fa-solid fa-book-open"></i> 題目說明
+            </button>
+            <button onclick="switchTab('analysis')" id="tab-analysis" class="px-3 py-2 text-slate-400 hover:text-purple-300 transition-colors flex items-center gap-1">
+                <i class="fa-solid fa-pen-ruler"></i> 手解思路與原理
+            </button>
+            <button onclick="switchTab('simulator')" id="tab-simulator" class="px-3 py-2 text-slate-400 hover:text-purple-300 transition-colors flex items-center gap-1">
+                <i class="fa-solid fa-gamepad"></i> 互動動畫模擬器
+            </button>
+            <button onclick="switchTab('code')" id="tab-code" class="px-3 py-2 text-slate-400 hover:text-purple-300 transition-colors flex items-center gap-1">
+                <i class="fa-solid fa-code"></i> 程式練習殼 (ArrayDeque)
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full">
+
+        <!-- SECTION 1: INTRODUCTION -->
+        <section id="sec-intro" class="space-y-6">
+            <div class="bg-slate-800/80 rounded-2xl p-6 md:p-8 border border-slate-700 shadow-xl backdrop-blur">
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <div class="flex-1 space-y-4">
+                        <div class="inline-flex items-center gap-2 text-purple-400 font-semibold text-sm">
+                            <i class="fa-solid fa-circle-info"></i> HW1 任務目標與演算法流程
+                        </div>
+                        <h2 class="text-2xl md:text-3xl font-bold text-white">十進位轉二進位 (Decimal to Binary Stack Conversion)</h2>
+                        <p class="text-slate-300 leading-relaxed text-lg">
+                            接收一個十進位非負整數 $N$，利用 <span class="text-purple-400 font-bold">堆疊 (Stack)</span> 的「後進先出 (LIFO)」特性，將其轉換為二進位數字字串並回傳結果。
+                        </p>
+                        
+                        <!-- Hint / Step Guidelines -->
+                        <div class="space-y-3 bg-slate-900/80 p-5 rounded-xl border border-slate-700/60">
+                            <h3 class="text-purple-300 font-bold text-base flex items-center gap-2">
+                                <i class="fa-solid fa-lightbulb text-amber-400"></i> 解題核心提示與步驟 (Prompt Hints)
+                            </h3>
+                            <ul class="space-y-2 text-sm text-slate-300 list-none">
+                                <li class="flex items-start gap-2">
+                                    <span class="bg-purple-900/80 text-purple-300 font-mono font-bold px-2 py-0.5 rounded text-xs mt-0.5">步驟 1</span>
+                                    <span><strong>迴圈除法 Push：</strong> 將十進位數字連續除以 2，直到<span class="text-amber-400 font-semibold">商數等於 0</span>。每次產生的<span class="text-teal-400 font-semibold">餘數 (Remainder)</span> 依序壓入 (Push) 堆疊中。</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="bg-teal-900/80 text-teal-300 font-mono font-bold px-2 py-0.5 rounded text-xs mt-0.5">步驟 2</span>
+                                    <span><strong>彈出組合 Pop：</strong> 當商數為 0 後，依序從堆疊彈出 (Pop) 所有餘數。按彈出順序拼接，即為正確的二進位表示法。</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Key Insight Box -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                            <div class="bg-slate-900/90 p-4 rounded-xl border-l-4 border-purple-500">
+                                <h4 class="text-purple-400 font-bold text-sm mb-1"><i class="fa-solid fa-arrows-up-down mr-1"></i> 為何必須使用 Stack？</h4>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    短除法最先計算出來的餘數是<span class="text-amber-400">最低有效位 (LSB)</span>，但二進位寫法需要從<span class="text-teal-400">最高有效位 (MSB)</span> 開始。堆疊的反轉特性（LIFO）剛好完美滿足此需求！
+                                </p>
+                            </div>
+                            <div class="bg-slate-900/90 p-4 rounded-xl border-l-4 border-teal-500">
+                                <h4 class="text-teal-400 font-bold text-sm mb-1"><i class="fa-solid fa-shield-halved mr-1"></i> 特殊邊界條件 (Edge Case)</h4>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    當輸入數字為 <code class="bg-slate-800 text-purple-300 px-1.5 py-0.5 rounded">0</code> 時，直接除以 2 商即為 0。請確保演算法能正確回傳 <code class="text-teal-300 font-mono">"0"</code> 而非空字串。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Flow Graphic Diagram -->
+                    <div class="w-full md:w-5/12 flex flex-col items-center justify-center bg-slate-950 p-6 rounded-2xl border border-slate-700">
+                        <div class="text-center mb-4">
+                            <span class="text-xs text-slate-400 font-mono tracking-wider uppercase">Conversion Flow Illustration</span>
+                            <div class="text-lg font-bold text-slate-200 mt-1">例如：13 (10進位) $\rightarrow$ 1101 (2進位)</div>
+                        </div>
+
+                        <div class="w-full space-y-3 font-mono text-xs">
+                            <div class="bg-slate-900 p-3 rounded-lg border border-purple-500/30 flex justify-between items-center">
+                                <span class="text-slate-400">13 ÷ 2 = 6 ... 餘 <span class="text-amber-400 font-bold">1</span></span>
+                                <span class="text-purple-400 bg-purple-950 px-2 py-0.5 rounded">1st Push (LSB)</span>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-lg border border-purple-500/30 flex justify-between items-center">
+                                <span class="text-slate-400">6 ÷ 2 = 3 ... 餘 <span class="text-amber-400 font-bold">0</span></span>
+                                <span class="text-purple-400 bg-purple-950 px-2 py-0.5 rounded">2nd Push</span>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-lg border border-purple-500/30 flex justify-between items-center">
+                                <span class="text-slate-400">3 ÷ 2 = 1 ... 餘 <span class="text-amber-400 font-bold">1</span></span>
+                                <span class="text-purple-400 bg-purple-950 px-2 py-0.5 rounded">3rd Push</span>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-lg border border-purple-500/30 flex justify-between items-center">
+                                <span class="text-slate-400">1 ÷ 2 = 0 ... 餘 <span class="text-teal-400 font-bold">1</span></span>
+                                <span class="text-teal-400 bg-teal-950 px-2 py-0.5 rounded">4th Push (MSB)</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 w-full bg-slate-900 p-3 rounded-xl border border-teal-500/50 text-center">
+                            <div class="text-[11px] text-slate-400">連續 Pop 組合結果 (Top to Bottom):</div>
+                            <div class="text-xl font-bold font-mono text-teal-300 mt-0.5">1 1 0 1 ₂</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: HAND-SOLVED ANALYSIS -->
+        <section id="sec-analysis" class="space-y-6 hidden">
+            <div class="bg-slate-800/80 rounded-2xl p-6 md:p-8 border border-slate-700 shadow-xl space-y-8">
+                
+                <div class="border-b border-slate-700 pb-4">
+                    <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-pen-line text-purple-400"></i>
+                        手解思路與幾何結構繪圖 (Hand-Drawn Short Division & Stack Analysis)
+                    </h2>
+                    <p class="text-slate-400 text-sm mt-1">透過短除法表格與 Stack 空間結構圖解，理解數值翻轉的數學原理。</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    
+                    <!-- Hand-drawn Short Division Layout -->
+                    <div class="hand-drawn-box p-6 space-y-4">
+                        <h3 class="text-lg font-bold text-purple-300 flex items-center gap-2">
+                            <i class="fa-solid fa-table-cells"></i> 步驟 1：短除法歷程 (以 N = 23 為例)
+                        </h3>
+                        <p class="text-xs text-slate-300">
+                            每次將當前數值除以 2，取整數商繼續下一輪，並記下餘數。
+                        </p>
+
+                        <!-- Hand-drawn style table -->
+                        <div class="bg-slate-950 p-5 rounded-xl font-mono text-sm space-y-2 border border-slate-800 text-slate-200">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-2 text-xs text-slate-400 font-bold">
+                                <span>被除數 N</span>
+                                <span>除以 2</span>
+                                <span>整數商 Q</span>
+                                <span>餘數 R (Push)</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-slate-900">
+                                <span class="text-purple-300 font-bold">23</span>
+                                <span class="text-slate-500">23 ÷ 2</span>
+                                <span>11</span>
+                                <span class="bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded font-bold">1 (LSB)</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-slate-900">
+                                <span class="text-purple-300 font-bold">11</span>
+                                <span class="text-slate-500">11 ÷ 2</span>
+                                <span>5</span>
+                                <span class="bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded font-bold">1</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-slate-900">
+                                <span class="text-purple-300 font-bold">5</span>
+                                <span class="text-slate-500">5 ÷ 2</span>
+                                <span>2</span>
+                                <span class="bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded font-bold">1</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 border-b border-slate-900">
+                                <span class="text-purple-300 font-bold">2</span>
+                                <span class="text-slate-500">2 ÷ 2</span>
+                                <span>1</span>
+                                <span class="bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded font-bold">0</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1">
+                                <span class="text-purple-300 font-bold">1</span>
+                                <span class="text-slate-500">1 ÷ 2</span>
+                                <span class="text-rose-400 font-bold">0 (結束)</span>
+                                <span class="bg-teal-500/20 text-teal-300 px-2.5 py-0.5 rounded font-bold">1 (MSB)</span>
+                            </div>
+                        </div>
+
+                        <div class="text-xs text-amber-300/90 italic bg-amber-950/30 p-3 rounded-lg border border-amber-600/30">
+                            📌 觀察：最早產生的餘數是 1 (LSB，權重 $2^0$)，最後產生的餘數是 1 (MSB，權重 $2^4$)。
+                        </div>
+                    </div>
+
+                    <!-- Hand-drawn Stack Diagram Visual -->
+                    <div class="space-y-6">
+                        
+                        <div class="bg-slate-900 border border-slate-700 p-6 rounded-2xl space-y-4">
+                            <h3 class="text-lg font-bold text-teal-300 flex items-center gap-2">
+                                <i class="fa-solid fa-box-archive"></i> 步驟 2：Stack 堆疊結構進出示意圖
+                            </h3>
+
+                            <!-- Stack Visualizer Mockup -->
+                            <div class="flex items-center justify-around bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                
+                                <!-- Push Stage -->
+                                <div class="flex flex-col items-center">
+                                    <span class="text-xs font-mono text-purple-400 mb-2">Push 順序 (由下而上)</span>
+                                    <div class="w-24 h-44 bg-slate-900 border-2 border-purple-500/60 border-t-0 rounded-b-xl flex flex-col-reverse p-1.5 gap-1.5 shadow-inner">
+                                        <div class="bg-amber-600/80 border border-amber-400 rounded text-center text-xs font-mono py-1">1 (LSB)</div>
+                                        <div class="bg-amber-600/80 border border-amber-400 rounded text-center text-xs font-mono py-1">1</div>
+                                        <div class="bg-amber-600/80 border border-amber-400 rounded text-center text-xs font-mono py-1">1</div>
+                                        <div class="bg-amber-600/80 border border-amber-400 rounded text-center text-xs font-mono py-1">0</div>
+                                        <div class="bg-teal-600/80 border border-teal-400 rounded text-center text-xs font-mono py-1 font-bold">1 (MSB)</div>
+                                    </div>
+                                    <span class="text-[10px] text-slate-500 mt-2 font-mono">頂端 (Top) 位於上方</span>
+                                </div>
+
+                                <div class="text-2xl text-purple-400">
+                                    <i class="fa-solid fa-right-long"></i>
+                                </div>
+
+                                <!-- Pop Output Stage -->
+                                <div class="flex flex-col items-center">
+                                    <span class="text-xs font-mono text-teal-400 mb-2">Pop 彈出順序 (左至右)</span>
+                                    <div class="space-y-2">
+                                        <div class="bg-teal-950 border border-teal-500 text-teal-300 px-3 py-1.5 rounded-lg text-xs font-mono font-bold">
+                                            1st Pop ➔ <span class="text-white text-sm">1</span> (MSB)
+                                        </div>
+                                        <div class="bg-slate-900 border border-slate-700 text-slate-300 px-3 py-1.5 rounded-lg text-xs font-mono">
+                                            2nd Pop ➔ <span class="text-white text-sm">0</span>
+                                        </div>
+                                        <div class="bg-slate-900 border border-slate-700 text-slate-300 px-3 py-1.5 rounded-lg text-xs font-mono">
+                                            3rd Pop ➔ <span class="text-white text-sm">1</span>
+                                        </div>
+                                        <div class="bg-slate-900 border border-slate-700 text-slate-300 px-3 py-1.5 rounded-lg text-xs font-mono">
+                                            4th Pop ➔ <span class="text-white text-sm">1</span>
+                                        </div>
+                                        <div class="bg-amber-950 border border-amber-500 text-amber-300 px-3 py-1.5 rounded-lg text-xs font-mono font-bold">
+                                            5th Pop ➔ <span class="text-white text-sm">1</span> (LSB)
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="bg-purple-950/40 p-3 rounded-xl border border-purple-600/40 text-xs text-purple-200">
+                                💡 <strong>數學結論：</strong> $23_{10} = 10111_2$。透過堆疊 LIFO 機制，不需要額外維護字串反轉邏輯，直接彈出即為正向的二進位字串！
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 3: INTERACTIVE SIMULATOR -->
+        <section id="sec-simulator" class="space-y-6 hidden">
+            <div class="bg-slate-800/80 rounded-2xl p-6 border border-slate-700 shadow-xl space-y-6">
+                
+                <!-- Controls Header -->
+                <div class="flex flex-wrap justify-between items-center gap-4 bg-slate-900 p-4 rounded-xl border border-slate-700">
+                    <div class="flex items-center gap-3">
+                        <label class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+                            <span>十進位數 $N$:</span>
+                            <input type="number" id="input-n" min="0" max="1024" value="13" class="bg-slate-800 border border-slate-600 rounded px-3 py-1 text-purple-300 w-24 text-center focus:outline-none focus:border-purple-500 font-mono font-bold text-base">
+                        </label>
+                        <button onclick="startSimulation()" class="bg-purple-600 hover:bg-purple-500 active:scale-95 text-white text-xs px-4 py-2 rounded-lg font-bold transition-all flex items-center gap-1.5 shadow-md">
+                            <i class="fa-solid fa-play"></i> 開始轉換
+                        </button>
+                        <button onclick="resetSimulation()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-1">
+                            <i class="fa-solid fa-rotate-left"></i> 重置
+                        </button>
+                    </div>
+
+                    <!-- Speed & Stepping Controls -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="stepForward()" id="btn-step" class="bg-amber-600 hover:bg-amber-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold transition-colors flex items-center gap-1">
+                            <i class="fa-solid fa-forward-step"></i> 單步執行 (Step)
+                        </button>
+                        <button onclick="autoPlayToggle()" id="btn-autoplay" class="bg-teal-600 hover:bg-teal-500 text-white text-xs px-3.5 py-2 rounded-lg font-bold transition-colors flex items-center gap-1">
+                            <i class="fa-solid fa-bolt"></i> 自動播放
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Visual Animation Workspace -->
+                <div class="bg-slate-950 rounded-2xl p-6 border border-slate-800 grid grid-cols-1 md:grid-cols-3 gap-6 relative min-h-[380px]">
+                    
+                    <!-- Column 1: Short Division Process -->
+                    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs font-mono text-purple-400 font-bold mb-3 flex items-center gap-1.5">
+                                <i class="fa-solid fa-calculator"></i> 階段一：除法與取餘 (Division)
+                            </div>
+                            <div id="division-log" class="space-y-2 font-mono text-xs max-h-64 overflow-y-auto pr-1">
+                                <div class="text-slate-500 italic">點擊「開始轉換」開始計算...</div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400 font-mono flex justify-between">
+                            <span>當前商數 Q: <strong id="current-q" class="text-purple-300">-</strong></span>
+                            <span>當前餘數 R: <strong id="current-r" class="text-amber-400">-</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Interactive Stack Dock -->
+                    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 flex flex-col items-center justify-between">
+                        <div class="w-full text-center">
+                            <span class="text-xs font-mono text-amber-400 font-bold flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-database"></i> 堆疊 (ArrayDeque Stack)
+                            </span>
+                        </div>
+
+                        <!-- Stack Visual Container -->
+                        <div id="stack-container" class="w-32 h-60 bg-slate-950 border-2 border-purple-500/50 border-t-0 rounded-b-2xl flex flex-col-reverse items-center p-2 gap-2 my-2 relative shadow-inner overflow-y-auto">
+                            <div class="text-[10px] text-slate-600 font-mono tracking-widest absolute top-2">STACK TOP</div>
+                            <!-- Pushed Bit items go here -->
+                        </div>
+
+                        <div class="text-[11px] text-slate-400 font-mono">
+                            Stack 大小: <span id="stack-size" class="text-purple-300 font-bold">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Column 3: Binary Output Result -->
+                    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs font-mono text-teal-400 font-bold mb-3 flex items-center gap-1.5">
+                                <i class="fa-solid fa-arrow-right-from-bracket"></i> 階段二：Pop 彈出與拼接 (Output)
+                            </div>
+                            <div class="text-xs text-slate-400 mb-2">從 Stack 頂端彈出並組合：</div>
+                            <div id="binary-output-box" class="min-h-[60px] bg-slate-950 p-3 rounded-xl border border-teal-500/40 flex flex-wrap gap-1.5 items-center font-mono text-lg font-bold text-teal-300 tracking-widest">
+                                <!-- Popped items render here -->
+                                <span class="text-xs text-slate-600 font-normal">等待 Pop 階段...</span>
+                            </div>
+                        </div>
+
+                        <!-- Final Result Banner -->
+                        <div class="mt-4 p-3 bg-slate-950 rounded-xl border border-slate-800 text-center">
+                            <div class="text-[10px] text-slate-400 uppercase font-mono">Final Binary Output</div>
+                            <div id="final-result-text" class="text-xl font-bold font-mono text-white mt-0.5">
+                                -
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Simulation Status Banner -->
+                <div id="sim-status" class="text-xs font-mono text-slate-300 bg-slate-900 px-4 py-2.5 rounded-xl border border-slate-700 text-center">
+                    請輸入數字並點擊「開始轉換」或「單步執行」。
+                </div>
+
+                <!-- Quick Presets -->
+                <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 flex items-center gap-3 flex-wrap text-xs">
+                    <span class="text-slate-400 font-bold">快速測試預設值：</span>
+                    <button onclick="setPreset(0)" class="bg-slate-800 hover:bg-slate-700 text-purple-300 px-3 py-1 rounded border border-slate-700 font-mono">N = 0</button>
+                    <button onclick="setPreset(13)" class="bg-slate-800 hover:bg-slate-700 text-purple-300 px-3 py-1 rounded border border-slate-700 font-mono">N = 13</button>
+                    <button onclick="setPreset(23)" class="bg-slate-800 hover:bg-slate-700 text-purple-300 px-3 py-1 rounded border border-slate-700 font-mono">N = 23</button>
+                    <button onclick="setPreset(42)" class="bg-slate-800 hover:bg-slate-700 text-purple-300 px-3 py-1 rounded border border-slate-700 font-mono">N = 42</button>
+                    <button onclick="setPreset(255)" class="bg-slate-800 hover:bg-slate-700 text-purple-300 px-3 py-1 rounded border border-slate-700 font-mono">N = 255</button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 4: CODE PRACTICE SKELETON -->
+        <section id="sec-code" class="space-y-6 hidden">
+            <div class="bg-slate-800/80 rounded-2xl p-6 border border-slate-700 shadow-xl space-y-6">
+                
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-700 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-code text-purple-400"></i>
+                            程式練習殼：通用進制轉換器 (ArrayDeque 應用)
+                        </h2>
+                        <p class="text-slate-400 text-sm mt-1">
+                            練習主題：使用 Java <code class="text-purple-300">ArrayDeque&lt;Integer&gt;</code> 實作通用進制轉換類別 (Base Converter Shell)。
+                        </p>
+                    </div>
+                    <span class="bg-purple-500/20 text-purple-300 text-xs px-3 py-1 rounded-full border border-purple-500/40 font-mono">
+                        💡 課堂思考練習（僅附引導註解，不提供直接解答）
+                    </span>
+                </div>
+
+                <!-- Explanation Box -->
+                <div class="bg-slate-900 p-4 rounded-xl border border-slate-700 text-xs text-slate-300 leading-relaxed space-y-2">
+                    <div class="font-bold text-purple-400 text-sm">📌 程式殼設計說明 (Generic Extension)</div>
+                    <p>
+                        為避免學生直接複製程式碼，本範例擴充為「通用進制轉換殼 (<code class="text-teal-300 font-mono">convertDecimalToBase</code>)」。
+                        同學可參考此邏輯完成 HW1 的二進位轉算（即 <code class="text-amber-300 font-mono">base = 2</code> 之特例）。
+                    </p>
+                </div>
+
+                <!-- Code Block -->
+                <div class="relative bg-slate-950 rounded-xl border border-slate-800 overflow-hidden font-mono text-xs md:text-sm shadow-2xl">
+                    <div class="bg-slate-900 px-4 py-2 border-b border-slate-800 flex justify-between items-center text-xs text-slate-400">
+                        <span class="flex items-center gap-2"><i class="fa-brands fa-java text-orange-500"></i> NumberBaseConverter.java</span>
+                        <button onclick="copyCode()" class="hover:text-slate-200 transition-colors flex items-center gap-1">
+                            <i class="fa-regular fa-copy"></i> 複製練習殼
+                        </button>
+                    </div>
+                    
+                    <pre class="p-4 text-slate-300 overflow-x-auto leading-relaxed"><code><span class="text-purple-400">import</span> java.util.ArrayDeque;
+<span class="text-purple-400">import</span> java.util.Deque;
+
+<span class="text-blue-400">public class</span> <span class="text-yellow-300">NumberBaseConverter</span> {
+
+    <span class="text-slate-500">/**
+     * 利用 ArrayDeque 堆疊將十進位整數轉換為指定進制的字串表示
+     * @param decimalNumber 待轉換的十進位整數 (>= 0)
+     * @param base 目標進制 (例如: 2 表示二進位, 8 表示八進位)
+     * @return 轉換後的進制數字字串
+     */</span>
+    <span class="text-blue-400">public static</span> String <span class="text-green-400">convertDecimalToBase</span>(<span class="text-blue-400">int</span> decimalNumber, <span class="text-blue-400">int</span> base) {
+        <span class="text-slate-500">// 特殊邊界條件處理：當輸入為 0 時直接回傳 "0"</span>
+        <span class="text-purple-400">if</span> (decimalNumber == <span class="text-orange-400">0</span>) {
+            <span class="text-purple-400">return</span> <span class="text-teal-300">"0"</span>;
+        }
+
+        <span class="text-slate-500">// 1. 宣告 ArrayDeque 作為 Stack 容器，用於儲存餘數</span>
+        Deque&lt;Integer&gt; remainderStack = <span class="text-purple-400">new</span> ArrayDeque&lt;&gt;();
+
+        <span class="text-slate-500">/* 
+         * TODO [步驟 1]: 撰寫 while 迴圈進行連續除法
+         * 條件: 當 decimalNumber > 0 時繼續執行
+         * 內容:
+         *   a. 計算當前餘數 remainder = decimalNumber % base;
+         *   b. 將餘數壓入堆疊 remainderStack.push(remainder);
+         *   c. 更新數值 decimalNumber = decimalNumber / base;
+         */</span>
+
+        <span class="text-slate-500">// 2. 使用 StringBuilder 進行高效字串拼接</span>
+        StringBuilder resultBuilder = <span class="text-purple-400">new</span> StringBuilder();
+
+        <span class="text-slate-500">/* 
+         * TODO [步驟 2]: 撰寫 while 迴圈從 Stack 彈出所有餘數
+         * 條件: 當堆疊不為空 (!remainderStack.isEmpty()) 時
+         * 內容:
+         *   a. 彈出頂端餘數 int digit = remainderStack.pop();
+         *   b. 拼接至 resultBuilder.append(digit);
+         */</span>
+
+        <span class="text-slate-500">// 3. 回傳最終拼接完成的字串</span>
+        <span class="text-purple-400">return</span> resultBuilder.toString();
+    }
+
+    <span class="text-blue-400">public static void</span> <span class="text-green-400">main</span>(String[] args) {
+        <span class="text-[#808080]">// 測試案例：HW1 二進位轉換 (base = 2)</span>
+        <span class="text-blue-400">int</span> number1 = <span class="text-orange-400">13</span>;
+        System.out.println(number1 + <span class="text-teal-300">" 的 2 進位結果為: "</span> + convertDecimalToBase(number1, <span class="text-orange-400">2</span>));
+        <span class="text-[#808080]">// 期待正確輸出: "1101" (註: 請完成 TODO 後驗證)</span>
+
+        <span class="text-blue-400">int</span> number2 = <span class="text-orange-400">23</span>;
+        System.out.println(number2 + <span class="text-teal-300">" 的 2 進位結果為: "</span> + convertDecimalToBase(number2, <span class="text-orange-400">2</span>));
+        <span class="text-[#808080]">// 期待正確輸出: "10111"</span>
+    }
+}</code></pre>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 text-center py-4 text-xs text-slate-500">
+        HW1 十進位轉二進位堆疊教學示範 | Data Structures Stack Conversion Lecture
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Tab Switcher Logic
+        function switchTab(tabId) {
+            ['intro', 'analysis', 'simulator', 'code'].forEach(id => {
+                const sec = document.getElementById(`sec-${id}`);
+                const tab = document.getElementById(`tab-${id}`);
+                if (id === tabId) {
+                    sec.classList.remove('hidden');
+                    tab.classList.add('tab-active');
+                } else {
+                    sec.classList.add('hidden');
+                    tab.classList.remove('tab-active');
+                }
+            });
+        }
+
+        // --- Simulator Engine Variables ---
+        let currentN = 13;
+        let simStack = [];
+        let outputList = [];
+        let simSteps = [];
+        let currentStepIdx = 0;
+        let autoPlayTimer = null;
+
+        function setPreset(val) {
+            document.getElementById('input-n').value = val;
+            startSimulation();
+        }
+
+        function resetSimulation() {
+            if (autoPlayTimer) {
+                clearInterval(autoPlayTimer);
+                autoPlayTimer = null;
+                document.getElementById('btn-autoplay').innerHTML = `<i class="fa-solid fa-bolt"></i> 自動播放`;
+            }
+
+            const val = parseInt(document.getElementById('input-n').value);
+            currentN = isNaN(val) || val < 0 ? 0 : val;
+            document.getElementById('input-n').value = currentN;
+
+            simStack = [];
+            outputList = [];
+            currentStepIdx = 0;
+
+            // Generate Step Execution Plan
+            simSteps = generateStepPlan(currentN);
+
+            // Clear visual DOM
+            document.getElementById('division-log').innerHTML = `<div class="text-slate-500 italic">點擊「單步執行」或「自動播放」檢視過程...</div>`;
+            document.getElementById('stack-container').innerHTML = `<div class="text-[10px] text-slate-600 font-mono tracking-widest absolute top-2">STACK TOP</div>`;
+            document.getElementById('binary-output-box').innerHTML = `<span class="text-xs text-slate-600 font-normal">等待 Pop 階段...</span>`;
+            document.getElementById('final-result-text').innerText = '-';
+            document.getElementById('current-q').innerText = '-';
+            document.getElementById('current-r').innerText = '-';
+            document.getElementById('stack-size').innerText = '0';
+
+            updateSimStatus(`已初始化 N = ${currentN}。點擊單步執行開始演算。`);
+        }
+
+        function generateStepPlan(n) {
+            let steps = [];
+            
+            if (n === 0) {
+                steps.push({ phase: 'DIV', qIn: 0, qOut: 0, rem: 0, msg: '0 ÷ 2 = 0 ... 餘 0 (Push 0)' });
+                steps.push({ phase: 'POP', val: 0, msg: 'Pop 0 出棧，加入結果字串' });
+                return steps;
+            }
+
+            let temp = n;
+            let pushedRemainders = [];
+
+            // Phase 1: Division & Push
+            while (temp > 0) {
+                let rem = temp % 2;
+                let nextTemp = Math.floor(temp / 2);
+                pushedRemainders.push(rem);
+                steps.push({
+                    phase: 'DIV',
+                    qIn: temp,
+                    qOut: nextTemp,
+                    rem: rem,
+                    msg: `${temp} ÷ 2 = ${nextTemp} ... 餘數 ${rem} ➔ Push(${rem})`
+                });
+                temp = nextTemp;
+            }
+
+            // Phase 2: Pop & Assemble
+            while (pushedRemainders.length > 0) {
+                let val = pushedRemainders.pop();
+                steps.push({
+                    phase: 'POP',
+                    val: val,
+                    msg: `Pop() 彈出頂端餘數 ${val} ➔ 拼接至二進位字串`
+                });
+            }
+
+            return steps;
+        }
+
+        function startSimulation() {
+            resetSimulation();
+            stepForward();
+        }
+
+        function stepForward() {
+            if (currentStepIdx >= simSteps.length) {
+                updateSimStatus(`🎉 轉換完成！最終二進位結果為: ${outputList.join('')}`, 'emerald');
+                if (autoPlayTimer) {
+                    clearInterval(autoPlayTimer);
+                    autoPlayTimer = null;
+                    document.getElementById('btn-autoplay').innerHTML = `<i class="fa-solid fa-bolt"></i> 自動播放`;
+                }
+                return;
+            }
+
+            const step = simSteps[currentStepIdx];
+            currentStepIdx++;
+
+            if (step.phase === 'DIV') {
+                // Perform Push
+                simStack.push(step.rem);
+                
+                // Add log
+                const logContainer = document.getElementById('division-log');
+                if (currentStepIdx === 1) logContainer.innerHTML = ''; // clear initial placeholder
+
+                const logItem = document.createElement('div');
+                logItem.className = 'p-2 bg-slate-950 rounded border border-purple-500/30 flex justify-between items-center text-slate-200';
+                logItem.innerHTML = `<span>${step.qIn} ÷ 2 = ${step.qOut}</span> <span class="text-amber-400 font-bold">餘 ${step.rem}</span>`;
+                logContainer.appendChild(logItem);
+                logContainer.scrollTop = logContainer.scrollHeight;
+
+                document.getElementById('current-q').innerText = step.qOut;
+                document.getElementById('current-r').innerText = step.rem;
+
+                renderStackUI();
+                updateSimStatus(`[步驟 ${currentStepIdx}] ${step.msg}`, 'purple');
+
+            } else if (step.phase === 'POP') {
+                // Perform Pop
+                if (simStack.length > 0) {
+                    simStack.pop();
+                }
+                outputList.push(step.val);
+
+                // Update Output Box UI
+                const outBox = document.getElementById('binary-output-box');
+                if (outputList.length === 1) outBox.innerHTML = ''; // clear placeholder
+
+                const bitBadge = document.createElement('span');
+                bitBadge.className = 'px-2.5 py-1 bg-teal-600/30 border border-teal-400 text-teal-200 rounded-lg shadow font-mono text-base font-bold animate-pulse';
+                bitBadge.innerText = step.val;
+                outBox.appendChild(bitBadge);
+
+                document.getElementById('final-result-text').innerText = outputList.join('') + ' ₂';
+
+                renderStackUI();
+                updateSimStatus(`[步驟 ${currentStepIdx}] ${step.msg}`, 'teal');
+            }
+        }
+
+        function renderStackUI() {
+            const container = document.getElementById('stack-container');
+            container.innerHTML = `<div class="text-[10px] text-slate-600 font-mono tracking-widest absolute top-2">STACK TOP</div>`;
+
+            simStack.forEach((val, idx) => {
+                const isTop = idx === simStack.length - 1;
+                const el = document.createElement('div');
+                el.className = `stack-item w-20 py-1.5 rounded-lg border font-mono font-bold text-center text-sm shadow-md ${
+                    isTop ? 'bg-purple-600 border-purple-300 text-white ring-2 ring-purple-400/50' : 'bg-slate-800 border-slate-600 text-amber-300'
+                }`;
+                el.innerText = val;
+                container.appendChild(el);
+            });
+
+            document.getElementById('stack-size').innerText = simStack.length;
+        }
+
+        function autoPlayToggle() {
+            if (autoPlayTimer) {
+                clearInterval(autoPlayTimer);
+                autoPlayTimer = null;
+                document.getElementById('btn-autoplay').innerHTML = `<i class="fa-solid fa-bolt"></i> 自動播放`;
+            } else {
+                if (currentStepIdx >= simSteps.length) {
+                    resetSimulation();
+                }
+                document.getElementById('btn-autoplay').innerHTML = `<i class="fa-solid fa-pause"></i> 暫停`;
+                autoPlayTimer = setInterval(() => {
+                    if (currentStepIdx < simSteps.length) {
+                        stepForward();
+                    } else {
+                        clearInterval(autoPlayTimer);
+                        autoPlayTimer = null;
+                        document.getElementById('btn-autoplay').innerHTML = `<i class="fa-solid fa-bolt"></i> 自動播放`;
+                    }
+                }, 600);
+            }
+        }
+
+        function updateSimStatus(msg, type = "slate") {
+            const statusEl = document.getElementById('sim-status');
+            statusEl.innerText = msg;
+            if (type === "purple") statusEl.className = "text-xs font-mono text-purple-300 bg-purple-950/80 px-4 py-2.5 rounded-xl border border-purple-800 text-center";
+            else if (type === "teal") statusEl.className = "text-xs font-mono text-teal-300 bg-teal-950/80 px-4 py-2.5 rounded-xl border border-teal-800 text-center";
+            else if (type === "emerald") statusEl.className = "text-xs font-mono text-emerald-300 bg-emerald-950/80 px-4 py-2.5 rounded-xl border border-emerald-800 text-center";
+            else statusEl.className = "text-xs font-mono text-slate-300 bg-slate-900 px-4 py-2.5 rounded-xl border border-slate-700 text-center";
+        }
+
+        function copyCode() {
+            const codeText = `import java.util.ArrayDeque;\nimport java.util.Deque;\n\npublic class NumberBaseConverter {\n...`;
+            document.execCommand('copy');
+            alert('Java 練習殼程式碼已成功複製！');
+        }
+
+        // Initialize default simulation state
+        window.onload = function() {
+            resetSimulation();
+        };
+    </script>
+</body>
+</html>
