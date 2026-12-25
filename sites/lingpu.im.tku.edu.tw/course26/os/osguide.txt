@@ -3,15 +3,15 @@ Syllabus for 115-1 TKU Courses
 1. Subject: Operating Systems
 
 2. Instructor:
-	ÃQ¥@ªN Email: sekewei@mail.tku.edu.tw
+	é­ä¸–æ° Email: sekewei@mail.tku.edu.tw
 
    Teaching Assistant:
-   	§Å©[¶P Email: 614630290@o365.tku.edu.tw
+   	å·«å¤è³€ Email: 614630290@o365.tku.edu.tw
 
    Learning Platform:
    	https://iclass.tku.edu.tw/course/267159/content#/
 
-3. Intended Classes: MI2C, ¸êºŞ¨t(¤é)¤G¦~C¯Z
+3. Intended Classes: MI2C, è³‡ç®¡ç³»(æ—¥)äºŒå¹´Cç­
 
 4. Type: Required Course
 
@@ -21,54 +21,54 @@ Syllabus for 115-1 TKU Courses
 
 7. Outline:
 
-	-- ¤W¾Ç´Á
+	-- ä¸Šå­¸æœŸ
 
 Week01-03
-	1.Introducing Operating Systems ¾ú¥v
+	1.Introducing Operating Systems æ­·å²
 
 Week04-07
-	4.Processor Management ³B²z¾¹ºŞ²z
+	4.Processor Management è™•ç†å™¨ç®¡ç†
 
 Week08
-	12.System Management ¨t²ÎºŞ²z
+	12.System Management ç³»çµ±ç®¡ç†
 
 Week09
-	´Á¤¤¦Ò¶g
+	æœŸä¸­è€ƒé€±
 
 Week10-12
-	2.Early Memory Management Systems °O¾ĞÅéºŞ²z
+	2.Early Memory Management Systems è¨˜æ†¶é«”ç®¡ç†
 
 Week13-15
-	3.Memory Management Includes Virtual Memory µêÀÀ°O¾ĞÅé
+	3.Memory Management Includes Virtual Memory è™›æ“¬è¨˜æ†¶é«”
 
 Week16
 	16.Android Operating Systems
 
 Week17
-        ´Á¥½¦Ò¶g
+        æœŸæœ«è€ƒé€±
 
 Week18
-        ¼u©Ê±Ğ¾Ç¶g
+        å½ˆæ€§æ•™å­¸é€±
         Review and QA Activity
 
-	-- ¤U¾Ç´Á
+	-- ä¸‹å­¸æœŸ
 
-	5.Process Synchronization ¦æµ{¦P¨B
-	6.Concurrent Processes ¨Ã¦æ¦æµ{
+	5.Process Synchronization è¡Œç¨‹åŒæ­¥
+	6.Concurrent Processes ä¸¦è¡Œè¡Œç¨‹
 	-
-	11.Security and Ethics ¦w¥ş¤Î¹D¼w
+	11.Security and Ethics å®‰å…¨åŠé“å¾·
 
-	´Á¤¤¦Ò
+	æœŸä¸­è€ƒ
 
-	7.Device Management ³]³Æ
-	8.File Management ÀÉ®×
+	7.Device Management è¨­å‚™
+	8.File Management æª”æ¡ˆ
 	-
 	14.Windows Operating Systems
 
-	-- ¦Û­×
+	-- è‡ªä¿®
 
-	9.Network Organization Concepts ºô¸ô·§©À
-	10.Management of Network Functions ºô¸ô¥\¯à
+	9.Network Organization Concepts ç¶²è·¯æ¦‚å¿µ
+	10.Management of Network Functions ç¶²è·¯åŠŸèƒ½
 
 	13.Unix Operating Systems
 	15.Linux Operating Systems
@@ -80,17 +80,17 @@ Week18
 
 10. Textbook:
 
-    Understanding Operating Systems, 8e, A. McHoes and I.M.Flynn, Cengage, 2018, °ª¥ß
+    Understanding Operating Systems, 8e, A. McHoes and I.M.Flynn, Cengage, 2018, é«˜ç«‹
 
 11. References:
-    Operating System Concepts, Global Ed., Silberschatz et al., Wiley, 2019, ·s¤ë
-    Modern Operating Systems, 4th Ed., Tanenbaum, A.S., Prentice-Hall, 2015, °ª¥ß
+    Operating System Concepts, Global Ed., Silberschatz et al., Wiley, 2019, æ–°æœˆ
+    Modern Operating Systems, 4th Ed., Tanenbaum, A.S., Prentice-Hall, 2015, é«˜ç«‹
     Operating Systems: Three Easy Pieces, Arpaci-Dusseau et al., 2015.
       http://pages.cs.wisc.edu/~remzi/OSTEP/#book-chapters
     Operating Systems, LECTURE NOTES, Yuan, 2017.
       http://www.eecg.toronto.edu/~yuan/teaching/ece344/lectures.html
     --
-    §@·~¨t²Î·§½×,½sÄ¶¾H«À¤å,°ª¥ß,2010
+    ä½œæ¥­ç³»çµ±æ¦‚è«–,ç·¨è­¯é„§å§šæ–‡,é«˜ç«‹,2010
 
 12. Grading:
 	Midterm (30%) + Final (40%) + Lab (30%)
@@ -103,23 +103,23 @@ Week18
 mchoes-18-cengage-understanding operating systems
 Part One: Operating Systems Concepts
 
-	1.Introducing Operating Systems ¾ú¥v
-	2.Early Memory Management Systems °O¾ĞÅéºŞ²z
-	3.Memory Management Includes Virtual Memory µêÀÀ°O¾ĞÅé
+	1.Introducing Operating Systems æ­·å²
+	2.Early Memory Management Systems è¨˜æ†¶é«”ç®¡ç†
+	3.Memory Management Includes Virtual Memory è™›æ“¬è¨˜æ†¶é«”
 
-	4.Processor Management ³B²z¾¹ºŞ²z
-	5.Process Synchronization ¦æµ{¦P¨B
-	6.Concurrent Processes ¨Ã¦æ¦æµ{
+	4.Processor Management è™•ç†å™¨ç®¡ç†
+	5.Process Synchronization è¡Œç¨‹åŒæ­¥
+	6.Concurrent Processes ä¸¦è¡Œè¡Œç¨‹
 
-	7.Device Management ³]³Æ
-	8.File Management ÀÉ®×
+	7.Device Management è¨­å‚™
+	8.File Management æª”æ¡ˆ
 
-	9.Network Organization Concepts ºô¸ô·§©À
-	10.Management of Network Functions ºô¸ô¥\¯à
+	9.Network Organization Concepts ç¶²è·¯æ¦‚å¿µ
+	10.Management of Network Functions ç¶²è·¯åŠŸèƒ½
 
-	11.Security and Ethics ¦w¥ş¤Î¹D¼w
+	11.Security and Ethics å®‰å…¨åŠé“å¾·
 
-	12.System Management ¨t²ÎºŞ²z
+	12.System Management ç³»çµ±ç®¡ç†
 
 Part Two: Operating Systems in Practice
 
