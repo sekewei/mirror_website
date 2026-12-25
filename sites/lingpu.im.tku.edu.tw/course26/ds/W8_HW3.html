@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HW3 個人作業：火車進出佇列互動教學簡報</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            bg: '#f8fafc',
+                            card: '#ffffff',
+                            border: '#e2e8f0',
+                            text: '#0f172a',
+                            subtext: '#475569',
+                            primary: '#2563eb',
+                            primaryHover: '#1d4ed8',
+                            indigo: '#6366f1',
+                            amber: '#d97706',
+                            emerald: '#059669',
+                            rose: '#e11d48'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; color: #0f172a; }
+        .tab-btn.active {
+            background-color: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2), 0 2px 4px -1px rgba(37, 99, 235, 0.1);
+        }
+        .code-block {
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Header / Navigation -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-blue-600 text-white rounded-lg shadow-md">
+                        <i class="fa-solid fa-train text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-slate-900 leading-tight">資料結構與演算法：火車進出佇列 (Train Rearrangement)</h1>
+                        <p class="text-xs text-slate-500">HW3 個人作業 W6~W9 觀念與實作互動簡報</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-2 text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
+                    <span><i class="fa-solid fa-layer-group text-blue-600"></i> n=4 佇列軌道</span>
+                    <span class="text-slate-300">|</span>
+                    <span><i class="fa-solid fa-arrow-right-sort-numeric text-indigo-600"></i> m=9 車廂排序</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="bg-slate-50 border-t border-slate-200 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto flex space-x-2 py-2 overflow-x-auto">
+                <button onclick="switchTab('tab1')" id="btn-tab1" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-file-lines"></i> 1. 題目與解答
+                </button>
+                <button onclick="switchTab('tab2')" id="btn-tab2" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition-all flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-route"></i> 2. 手解思路與圖解
+                </button>
+                <button onclick="switchTab('tab3')" id="btn-tab3" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition-all flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-gamepad"></i> 3. 動畫模擬器
+                </button>
+                <button onclick="switchTab('tab4')" id="btn-tab4" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition-all flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-pen-to-square"></i> 4. 課堂互動測驗
+                </button>
+                <button onclick="switchTab('tab5')" id="btn-tab5" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition-all flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-code"></i> 5. 程式練習殼
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+        <!-- ================= TAB 1: 題目與解答 ================= -->
+        <section id="tab1" class="tab-content block space-y-6">
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+                    <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-question text-blue-600"></i> 題目敘述與限制條件
+                    </h2>
+                    <span class="px-3 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-xs font-semibold">
+                        繳交日期：11/10 (二)
+                    </span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-3 text-slate-700 text-sm leading-relaxed">
+                        <p class="font-semibold text-slate-900"><i class="fa-solid fa-circle-right text-blue-500 mr-1"></i> 問題背景與目標：</p>
+                        <ul class="list-disc list-inside space-y-1 pl-2 text-slate-600">
+                            <li>火車廂由右邊開入，各節編號為 <code class="font-mono bg-slate-100 px-1 py-0.5 rounded text-blue-700">1 ~ m</code>。</li>
+                            <li>當 <code class="font-mono font-bold">m = 9</code> 時，右邊初始車廂順序（左頭到右尾）為：<strong class="text-slate-900">3, 6, 9, 2, 4, 7, 1, 8, 5</strong>。</li>
+                            <li>中間設有 <code class="font-mono font-bold">n = 4</code> 個佇列軌道 (Track 1 ~ Track 4)。</li>
+                            <li>第 <code class="font-mono">n</code> 個佇列（Track 4）為<span class="text-rose-600 font-semibold">直通軌道</span>：保留供車廂由右直接開到左（進入馬上開出，不得停留）。</li>
+                            <li>目標：在左側依序拼出左頭到右尾為 <strong class="text-emerald-600 font-mono">1, 2, 3, ..., m (1 ~ 9)</strong> 的排序火車。</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-lightbulb text-amber-500"></i> 提示 A：車廂移進佇列演算法貪婪規則
+                        </h3>
+                        <ol class="list-decimal list-inside space-y-2 text-xs text-slate-600 font-medium">
+                            <li class="pl-1"><span class="font-semibold text-slate-800">規則 1：</span>優先挑選「尾端元素比自己小」的佇列放進去（維護佇列內部遞增順序）。</li>
+                            <li class="pl-1"><span class="font-semibold text-slate-800">規則 2：</span>若可放佇列有多個，挑選「尾端元素與自己最接近（差值最小）」的佇列。</li>
+                            <li class="pl-1"><span class="font-semibold text-slate-800">規則 3：</span>若皆不滿足，若存在空佇列（Track 1~3），則放入空佇列中。</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 子問題與解答卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Answer Card 1 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-2.5 py-1 bg-blue-100 text-blue-700 font-bold text-xs rounded-md">子問題 (a)</span>
+                        <i class="fa-solid fa-circle-check text-emerald-500 text-lg"></i>
+                    </div>
+                    <h4 class="font-bold text-slate-900 mb-2">本題是否有解？</h4>
+                    <p class="text-sm text-slate-600">
+                        <strong class="text-emerald-600">有解！</strong> 利用 <code class="font-mono">n=4</code> 個佇列（3個暫存佇列 + 1個直通軌道），遵循貪婪進佇列規則，可完美將 9 節車廂重組為 1~9 順序。
+                    </p>
+                </div>
+
+                <!-- Answer Card 2 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-2.5 py-1 bg-indigo-100 text-indigo-700 font-bold text-xs rounded-md">子問題 (b)</span>
+                        <i class="fa-solid fa-sitemap text-indigo-500 text-lg"></i>
+                    </div>
+                    <h4 class="font-bold text-slate-900 mb-2">佇列容量與調度分工</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        • <strong>Track 1:</strong> 存放 <span class="font-mono font-bold text-blue-600">[3, 6, 9]</span><br>
+                        • <strong>Track 2:</strong> 存放 <span class="font-mono font-bold text-indigo-600">[2, 4, 7]</span><br>
+                        • <strong>Track 3:</strong> 存放 <span class="font-mono font-bold text-amber-600">[1, 8]</span> 或 <span class="font-mono font-bold text-amber-600">[8]</span><br>
+                        • <strong>Track 4:</strong> 直通通道 (車廂 1, 5 等快速通過)
+                    </p>
+                </div>
+
+                <!-- Answer Card 3 -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-2.5 py-1 bg-emerald-100 text-emerald-700 font-bold text-xs rounded-md">子問題 (c)</span>
+                        <i class="fa-solid fa-list-check text-emerald-600 text-lg"></i>
+                    </div>
+                    <h4 class="font-bold text-slate-900 mb-2">關鍵調度步驟摘要</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        1. 車廂 1 經由 Track 3 (或 Track 4 直通) 率先輸出至左邊。<br>
+                        2. 車廂 2 進入 Track 2，車廂 3, 4, 5, 6, 7, 8, 9 依序分流。<br>
+                        3. 按照左側當前所需號碼 <code class="font-mono text-emerald-600 font-bold">1 → 9</code> 依序將車廂 Head 移至左側。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: 手解思路與圖解 ================= -->
+        <section id="tab2" class="tab-content hidden space-y-6">
+            <!-- 拓撲幾何結構圖解 -->
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+                <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-diagram-project text-indigo-600"></i> 火車進出佇列軌道拓撲圖 (Queue Network Geometry)
+                </h3>
+                <div class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 flex justify-center items-center">
+                    <svg viewBox="0 0 800 280" class="w-full max-w-3xl h-auto">
+                        <!-- Left Track (Destination) -->
+                        <rect x="20" y="110" width="140" height="60" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2" />
+                        <text x="90" y="140" text-anchor="middle" font-weight="bold" fill="#047857" font-size="14">左側 Output Track</text>
+                        <text x="90" y="158" text-anchor="middle" fill="#059669" font-size="11">目標: 1, 2, 3...9</text>
+
+                        <!-- Junction Left -->
+                        <circle cx="210" cy="140" r="8" fill="#64748b" />
+                        <line x1="160" y1="140" x2="210" y2="140" stroke="#64748b" stroke-width="3" />
+
+                        <!-- Connecting Lines to Queues -->
+                        <path d="M 210 140 L 260 40" stroke="#3b82f6" stroke-width="2" fill="none" stroke-dasharray="4" />
+                        <path d="M 210 140 L 260 100" stroke="#6366f1" stroke-width="2" fill="none" stroke-dasharray="4" />
+                        <path d="M 210 140 L 260 180" stroke="#f59e0b" stroke-width="2" fill="none" stroke-dasharray="4" />
+                        <path d="M 210 140 L 260 240" stroke="#ef4444" stroke-width="2" fill="none" stroke-dasharray="4" />
+
+                        <!-- Queue Tracks (n=4) -->
+                        <!-- Track 1 -->
+                        <g transform="translate(260, 20)">
+                            <rect x="0" y="0" width="280" height="40" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+                            <text x="15" y="25" font-weight="bold" fill="#1d4ed8" font-size="12">Track 1 Queue</text>
+                            <rect x="180" y="8" width="80" height="24" rx="4" fill="#3b82f6" />
+                            <text x="220" y="24" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">3, 6, 9</text>
+                        </g>
+
+                        <!-- Track 2 -->
+                        <g transform="translate(260, 80)">
+                            <rect x="0" y="0" width="280" height="40" rx="6" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+                            <text x="15" y="25" font-weight="bold" fill="#4338ca" font-size="12">Track 2 Queue</text>
+                            <rect x="180" y="8" width="80" height="24" rx="4" fill="#6366f1" />
+                            <text x="220" y="24" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">2, 4, 7</text>
+                        </g>
+
+                        <!-- Track 3 -->
+                        <g transform="translate(260, 160)">
+                            <rect x="0" y="0" width="280" height="40" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+                            <text x="15" y="25" font-weight="bold" fill="#b45309" font-size="12">Track 3 Queue</text>
+                            <rect x="180" y="8" width="80" height="24" rx="4" fill="#f59e0b" />
+                            <text x="220" y="24" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">1, 8</text>
+                        </g>
+
+                        <!-- Track 4 (Bypass) -->
+                        <g transform="translate(260, 220)">
+                            <rect x="0" y="0" width="280" height="40" rx="6" fill="#fef2f2" stroke="#ef4444" stroke-width="2" stroke-dasharray="3,3"/>
+                            <text x="15" y="25" font-weight="bold" fill="#b91c1c" font-size="12">Track 4 (直通 Bypass)</text>
+                            <text x="220" y="25" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="bold">不得停留</text>
+                        </g>
+
+                        <!-- Junction Right -->
+                        <circle cx="590" cy="140" r="8" fill="#64748b" />
+                        <path d="M 540 40 L 590 140" stroke="#3b82f6" stroke-width="2" />
+                        <path d="M 540 100 L 590 140" stroke="#6366f1" stroke-width="2" />
+                        <path d="M 540 180 L 590 140" stroke="#f59e0b" stroke-width="2" />
+                        <path d="M 540 240 L 590 140" stroke="#ef4444" stroke-width="2" />
+
+                        <!-- Right Track (Source) -->
+                        <line x1="590" y1="140" x2="640" y2="140" stroke="#64748b" stroke-width="3" />
+                        <rect x="640" y="110" width="140" height="60" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="2" />
+                        <text x="710" y="135" text-anchor="middle" font-weight="bold" fill="#334155" font-size="12">右側 Input Track</text>
+                        <text x="710" y="153" text-anchor="middle" fill="#64748b" font-size="11">3,6,9,2,4,7,1,8,5</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 步驟追蹤表格 (Step Trace Table) -->
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+                <h3 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-table-list text-blue-600"></i> 手解演算法步驟追蹤表 (Step Trace Table)
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                <th class="p-3 font-semibold w-12">步驟</th>
+                                <th class="p-3 font-semibold w-28">動作 (Action)</th>
+                                <th class="p-3 font-semibold">Track 1</th>
+                                <th class="p-3 font-semibold">Track 2</th>
+                                <th class="p-3 font-semibold">Track 3</th>
+                                <th class="p-3 font-semibold">Left (Output)</th>
+                                <th class="p-3 font-semibold">Right (Remaining)</th>
+                                <th class="p-3 font-semibold">規則與邏輯說明</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-600 font-mono">
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-800">0</td>
+                                <td class="p-3 font-sans text-slate-500">初始狀態</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3 font-bold text-emerald-600">[]</td>
+                                <td class="p-3 text-blue-600">[3,6,9,2,4,7,1,8,5]</td>
+                                <td class="p-3 font-sans text-slate-500">初始等待調度。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-800">1</td>
+                                <td class="p-3 font-sans"><span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded font-bold">Push T1</span></td>
+                                <td class="p-3 text-blue-600 font-bold">[3]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3">[6,9,2,4,7,1,8,5]</td>
+                                <td class="p-3 font-sans text-slate-600">車廂 3：進入空佇列 T1 (提示A - 規則 3)。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-800">2</td>
+                                <td class="p-3 font-sans"><span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded font-bold">Push T1</span></td>
+                                <td class="p-3 text-blue-600 font-bold">[3, 6]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3">[9,2,4,7,1,8,5]</td>
+                                <td class="p-3 font-sans text-slate-600">車廂 6：尾元素 3 < 6，放在 T1 (規則 1)。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-800">3</td>
+                                <td class="p-3 font-sans"><span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded font-bold">Push T1</span></td>
+                                <td class="p-3 text-blue-600 font-bold">[3, 6, 9]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3">[2,4,7,1,8,5]</td>
+                                <td class="p-3 font-sans text-slate-600">車廂 9：尾元素 6 < 9，放在 T1 (規則 1)。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-800">4</td>
+                                <td class="p-3 font-sans"><span class="px-2 py-0.5 bg-indigo-100 text-indigo-800 rounded font-bold">Push T2</span></td>
+                                <td class="p-3">[3, 6, 9]</td>
+                                <td class="p-3 text-indigo-600 font-bold">[2]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3">[4,7,1,8,5]</td>
+                                <td class="p-3 font-sans text-slate-600">車廂 2：T1 尾部 9 > 2，選擇進入空佇列 T2。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-800">5</td>
+                                <td class="p-3 font-sans"><span class="px-2 py-0.5 bg-indigo-100 text-indigo-800 rounded font-bold">Push T2</span></td>
+                                <td class="p-3">[3, 6, 9]</td>
+                                <td class="p-3 text-indigo-600 font-bold">[2, 4]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3">[7,1,8,5]</td>
+                                <td class="p-3 font-sans text-slate-600">車廂 4：T2 尾部 2 < 4，放在 T2 (規則 1)。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-800">6</td>
+                                <td class="p-3 font-sans"><span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded font-bold">Push T3</span></td>
+                                <td class="p-3">[3, 6, 9]</td>
+                                <td class="p-3">[2, 4, 7]</td>
+                                <td class="p-3 text-amber-600 font-bold">[1]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3">[8,5]</td>
+                                <td class="p-3 font-sans text-slate-600">車廂 7 放 T2，車廂 1 放入空佇列 T3。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 bg-emerald-50/50">
+                                <td class="p-3 font-bold text-slate-800">7</td>
+                                <td class="p-3 font-sans"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold">Pop T3 → Left</span></td>
+                                <td class="p-3">[3, 6, 9]</td>
+                                <td class="p-3">[2, 4, 7]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3 font-bold text-emerald-600">[1]</td>
+                                <td class="p-3">[8,5]</td>
+                                <td class="p-3 font-sans text-emerald-700 font-medium">車廂 1 出隊移至左側！(需求匹配:1)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 bg-emerald-50/50">
+                                <td class="p-3 font-bold text-slate-800">8</td>
+                                <td class="p-3 font-sans"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold">Pop T2 → Left</span></td>
+                                <td class="p-3">[3, 6, 9]</td>
+                                <td class="p-3">[4, 7]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3 font-bold text-emerald-600">[1, 2]</td>
+                                <td class="p-3">[8,5]</td>
+                                <td class="p-3 font-sans text-emerald-700 font-medium">車廂 2 出隊移至左側！(需求匹配:2)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 bg-emerald-50/50">
+                                <td class="p-3 font-bold text-slate-800">9</td>
+                                <td class="p-3 font-sans"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold">Pop T1 → Left</span></td>
+                                <td class="p-3">[6, 9]</td>
+                                <td class="p-3">[4, 7]</td>
+                                <td class="p-3 font-bold text-amber-600">[8]</td>
+                                <td class="p-3 font-bold text-emerald-600">[1, 2, 3]</td>
+                                <td class="p-3">[5]</td>
+                                <td class="p-3 font-sans text-emerald-700 font-medium">車廂 3 出隊移至左側；車廂 8 放 T3。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-800">...</td>
+                                <td class="p-3 font-sans">依序輸出 4~9</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3 font-bold text-emerald-600">[1,2,3,4,5,6,7,8,9]</td>
+                                <td class="p-3">[]</td>
+                                <td class="p-3 font-sans text-slate-600">完成全數車廂依序重組輸出。</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: 動畫模擬器 ================= -->
+        <section id="tab3" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+                <!-- 控制面板 Header -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 border-b border-slate-100 pb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-play text-blue-600"></i> 火車佇列重組實時 Canvas 模擬器
+                        </h3>
+                        <p class="text-xs text-slate-500">動態繪製 Queue 狀態變更與車廂軌道移轉動作</p>
+                    </div>
+
+                    <!-- Preset Button -->
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-500">快捷載入預設：</span>
+                        <button onclick="loadPresetHW3()" class="px-3 py-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 rounded-lg text-xs font-bold transition-all flex items-center gap-1">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> 作業本題 (3,6,9,2,4,7,1,8,5)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 模擬控制列 -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <button id="btn-start" onclick="startSimulation()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg text-xs shadow transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-play"></i> 開始模擬
+                        </button>
+                        <button id="btn-step" onclick="stepSimulation()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-lg text-xs shadow transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-forward-step"></i> 單步 (Step)
+                        </button>
+                        <button id="btn-auto" onclick="toggleAutoPlay()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs shadow transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-play" id="auto-icon"></i> <span id="auto-text">自動播放</span>
+                        </button>
+                        <button onclick="resetSimulation()" class="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold rounded-lg text-xs transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-right"></i> 重置
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-4 text-xs font-medium text-slate-600">
+                        <div class="flex items-center gap-2">
+                            <span>播放速度：</span>
+                            <input type="range" id="speed-slider" min="300" max="1500" value="700" class="w-24 accent-blue-600">
+                        </div>
+                        <div class="px-3 py-1 bg-white border border-slate-200 rounded-lg">
+                            目前步驟: <span id="step-counter" class="font-mono font-bold text-blue-600">0 / 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Canvas Visualizer Container -->
+                <div class="w-full bg-slate-900 rounded-xl p-4 shadow-inner overflow-hidden border border-slate-800 flex flex-col items-center">
+                    <canvas id="simCanvas" width="900" height="420" class="w-full max-w-4xl h-auto rounded-lg"></canvas>
+                </div>
+
+                <!-- Real-time Queue State Dock -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
+                        <div class="text-xs font-bold text-blue-800 mb-2 flex justify-between">
+                            <span>Track 1 Queue</span>
+                            <span id="dock-t1-cnt" class="font-mono">0 節</span>
+                        </div>
+                        <div id="dock-t1" class="flex gap-1.5 min-h-[36px] items-center p-2 bg-white rounded-lg border border-blue-100 font-mono font-bold text-sm text-blue-600 overflow-x-auto">
+                            <span class="text-slate-300 text-xs font-normal">空</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3">
+                        <div class="text-xs font-bold text-indigo-800 mb-2 flex justify-between">
+                            <span>Track 2 Queue</span>
+                            <span id="dock-t2-cnt" class="font-mono">0 節</span>
+                        </div>
+                        <div id="dock-t2" class="flex gap-1.5 min-h-[36px] items-center p-2 bg-white rounded-lg border border-indigo-100 font-mono font-bold text-sm text-indigo-600 overflow-x-auto">
+                            <span class="text-slate-300 text-xs font-normal">空</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                        <div class="text-xs font-bold text-amber-800 mb-2 flex justify-between">
+                            <span>Track 3 Queue</span>
+                            <span id="dock-t3-cnt" class="font-mono">0 節</span>
+                        </div>
+                        <div id="dock-t3" class="flex gap-1.5 min-h-[36px] items-center p-2 bg-white rounded-lg border border-amber-100 font-mono font-bold text-sm text-amber-600 overflow-x-auto">
+                            <span class="text-slate-300 text-xs font-normal">空</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+                        <div class="text-xs font-bold text-rose-800 mb-2 flex justify-between">
+                            <span>Track 4 (直通 Bypass)</span>
+                            <span class="font-mono text-rose-500 text-[10px]">即進即出</span>
+                        </div>
+                        <div id="dock-t4" class="flex gap-1.5 min-h-[36px] items-center p-2 bg-white rounded-lg border border-rose-100 font-mono font-bold text-sm text-rose-600">
+                            <span class="text-slate-400 text-xs font-normal">無車廂通過</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Action Log -->
+                <div class="mt-4 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs flex items-center gap-3">
+                    <span class="font-bold text-slate-700 whitespace-nowrap"><i class="fa-solid fa-terminal text-blue-600"></i> 當前動作日誌：</span>
+                    <span id="action-log" class="font-mono text-slate-800 font-semibold">等待點擊「開始模擬」...</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: 課堂互動測驗 ================= -->
+        <section id="tab4" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-6 border-b border-slate-100 pb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-square-check text-emerald-600"></i> 課堂即時互動測驗 (Interactive Quiz)
+                        </h3>
+                        <p class="text-xs text-slate-500">考驗火車佇列規則、貪婪選擇與佇列 (Queue) 特性觀念</p>
+                    </div>
+                    <button onclick="generateRandomQuiz()" class="px-3.5 py-2 bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 font-bold rounded-lg text-xs transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-shuffle"></i> 再試一題 / 換新題目
+                    </button>
+                </div>
+
+                <!-- Question Container -->
+                <div id="quiz-container" class="space-y-6 max-w-3xl mx-auto bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                    <div class="flex items-start gap-3">
+                        <span id="quiz-badge" class="px-2.5 py-1 bg-blue-600 text-white font-bold text-xs rounded-md whitespace-nowrap">單選題</span>
+                        <h4 id="quiz-question" class="text-base font-bold text-slate-900 leading-snug">
+                            載入題目中...
+                        </h4>
+                    </div>
+
+                    <!-- Options Grid -->
+                    <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                        <!-- Options generated dynamically -->
+                    </div>
+
+                    <!-- Feedback Box -->
+                    <div id="quiz-feedback" class="hidden p-4 rounded-xl border transition-all text-sm">
+                        <!-- Feedback content dynamically injected -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 5: 程式練習殼 ================= -->
+        <section id="tab5" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-code text-indigo-600"></i> Java 程式作業練習殼 (Skeleton Code)
+                        </h3>
+                        <p class="text-xs text-slate-500">使用 Standard <code class="font-mono text-indigo-600">ArrayDeque&lt;Integer&gt;</code> 實作車廂調度邏輯</p>
+                    </div>
+                    <button onclick="copyCode()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-lg text-xs transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-copy"></i> 複製程式碼
+                    </button>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base"></i>
+                    <span><strong>作業提示：</strong>本程式殼已包含 <code class="font-mono">moveCar()</code> 與 <code class="font-mono">printQueueState()</code> 規範方法。請補充 <code class="font-mono">TODO</code> 演算法核心！測試資料採用第二組數據驗證。</span>
+                </div>
+
+                <!-- Code Display Box -->
+                <pre class="code-block p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed"><code id="java-code-content">import java.util.ArrayDeque;
+import java.util.Arrays;
+
+public class TrainQueueRearrange {
+
+    // 提示 B: 將車廂從 from 佇列取出，加入 to 佇列
+    public static void moveCar(ArrayDeque&lt;Integer&gt; from, ArrayDeque&lt;Integer&gt; to) {
+        if (!from.isEmpty()) {
+            int car = from.pollFirst(); // 佇列 FIFO: 從前端取出
+            to.addLast(car);            // 加入目標佇列尾端
+        }
+    }
+
+    // 提示 B: 列印 6 個佇列內容
+    public static void printQueueState(ArrayDeque&lt;Integer&gt; carOnLeft,
+                                       ArrayDeque&lt;Integer&gt; track1, ArrayDeque&lt;Integer&gt; track2, 
+                                       ArrayDeque&lt;Integer&gt; track3, ArrayDeque&lt;Integer&gt; track4,
+                                       ArrayDeque&lt;Integer&gt; carOnRight) {
+        System.out.println("==================================================");
+        System.out.println("Left (Sorted) : " + carOnLeft);
+        System.out.println("Track 1       : " + track1);
+        System.out.println("Track 2       : " + track2);
+        System.out.println("Track 3       : " + track3);
+        System.out.println("Track 4 (Pass): " + track4);
+        System.out.println("Right (Input) : " + carOnRight);
+        System.out.println("==================================================");
+    }
+
+    public static void main(String[] args) {
+        // 使用測試資料 2 (與 HW3 本題不同的驗證數據: m=6, 測試車廂: 4, 2, 6, 1, 3, 5)
+        ArrayDeque&lt;Integer&gt; carOnRight = new ArrayDeque&lt;&gt;(Arrays.asList(4, 2, 6, 1, 3, 5));
+        ArrayDeque&lt;Integer&gt; carOnLeft = new ArrayDeque&lt;&gt;();
+        
+        ArrayDeque&lt;Integer&gt; track1 = new ArrayDeque&lt;&gt;();
+        ArrayDeque&lt;Integer&gt; track2 = new ArrayDeque&lt;&gt;();
+        ArrayDeque&lt;Integer&gt; track3 = new ArrayDeque&lt;&gt;();
+        ArrayDeque&lt;Integer&gt; track4 = new ArrayDeque&lt;&gt;(); // 直通佇列
+
+        int expectedNext = 1; // 目前左邊等待進站的最優先車廂號碼
+
+        System.out.println("--- 初始狀態 ---");
+        printQueueState(carOnLeft, track1, track2, track3, track4, carOnRight);
+
+        /* 
+         * TODO: 請在此寫出車廂進出佇列的主要迴圈邏輯
+         * 
+         * 提示步驟：
+         * 1. 檢查 Track 1~3 的 Queue Header 是否等於 expectedNext？
+         *    若有，呼叫 moveCar(trackX, carOnLeft)，expectedNext++。
+         * 
+         * 2. 否則，若 carOnRight 非空，取出右邊第一個車廂 C：
+         *    - 若 C == expectedNext，經由 Track 4 直通: 
+         *      moveCar(carOnRight, track4); moveCar(track4, carOnLeft); expectedNext++;
+         *    - 否則根據 提示A (規則1~3) 選擇適合的 track (1~3)，呼叫 moveCar(carOnRight, trackX)。
+         * 
+         * 3. 重複上述過程直至所有車廂移至 carOnLeft。
+         */
+
+        System.out.println("\n--- 實作作業演算法後執行結果 ---");
+        // printQueueState(carOnLeft, track1, track2, track3, track4, carOnRight);
+    }
+}</code></pre>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            資管與資料結構教學互動簡報 • HW3 火車進出佇列 (Train Rearrangement via n-Queues)
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Tab Switcher
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('text-slate-600');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.add('active');
+            activeBtn.classList.remove('text-slate-600');
+
+            if(tabId === 'tab3') {
+                setTimeout(initCanvas, 50);
+            }
+        }
+
+        // ================= TAB 3 SIMULATION LOGIC =================
+        let canvas, ctx;
+        let simSteps = [];
+        let currentStepIndex = 0;
+        let autoPlayInterval = null;
+
+        const hw3Data = [3, 6, 9, 2, 4, 7, 1, 8, 5];
+
+        function loadPresetHW3() {
+            resetSimulation();
+            startSimulation();
+        }
+
+        function buildSteps(inputCars) {
+            let right = [...inputCars];
+            let left = [];
+            let t1 = [], t2 = [], t3 = [], t4 = [];
+            let steps = [];
+
+            let nextExpected = 1;
+            let totalCars = inputCars.length;
+
+            steps.push({
+                right: [...right], left: [...left],
+                t1: [...t1], t2: [...t2], t3: [...t3], t4: [...t4],
+                log: "初始狀態：" + right.join(', ')
+            });
+
+            while (left.length < totalCars) {
+                let moved = false;
+
+                // Check T1
+                if (t1.length > 0 && t1[0] === nextExpected) {
+                    let car = t1.shift();
+                    left.push(car);
+                    nextExpected++;
+                    moved = true;
+                    steps.push({
+                        right: [...right], left: [...left], t1: [...t1], t2: [...t2], t3: [...t3], t4: [...t4],
+                        log: `Track 1 隊頭車廂 [${car}] 移至左側 (匹配號碼 ${car})`
+                    });
+                    continue;
+                }
+                // Check T2
+                if (t2.length > 0 && t2[0] === nextExpected) {
+                    let car = t2.shift();
+                    left.push(car);
+                    nextExpected++;
+                    moved = true;
+                    steps.push({
+                        right: [...right], left: [...left], t1: [...t1], t2: [...t2], t3: [...t3], t4: [...t4],
+                        log: `Track 2 隊頭車廂 [${car}] 移至左側 (匹配號碼 ${car})`
+                    });
+                    continue;
+                }
+                // Check T3
+                if (t3.length > 0 && t3[0] === nextExpected) {
+                    let car = t3.shift();
+                    left.push(car);
+                    nextExpected++;
+                    moved = true;
+                    steps.push({
+                        right: [...right], left: [...left], t1: [...t1], t2: [...t2], t3: [...t3], t4: [...t4],
+                        log: `Track 3 隊頭車廂 [${car}] 移至左側 (匹配號碼 ${car})`
+                    });
+                    continue;
+                }
+
+                // If right has cars, move car from right
+                if (right.length > 0) {
+                    let car = right.shift();
+
+                    // If car matches next expected, pass through T4 (Bypass)
+                    if (car === nextExpected) {
+                        t4.push(car);
+                        steps.push({
+                            right: [...right], left: [...left], t1: [...t1], t2: [...t2], t3: [...t3], t4: [...t4],
+                            log: `車廂 [${car}] 進入 Track 4 (直通軌道)`
+                        });
+                        let p = t4.shift();
+                        left.push(p);
+                        nextExpected++;
+                        steps.push({
+                            right: [...right], left: [...left], t1: [...t1], t2: [...t2], t3: [...t3], t4: [...t4],
+                            log: `車廂 [${car}] 由 Track 4 直通輸出至左側`
+                        });
+                        moved = true;
+                        continue;
+                    }
+
+                    // Otherwise apply Rules 1~3 to place in T1, T2, or T3
+                    let validTracks = [];
+                    let tracks = [t1, t2, t3];
+
+                    // Rule 1 & 2: Pick track with tail < car and closest
+                    let bestTrackIndex = -1;
+                    let maxTail = -1;
+
+                    for (let i = 0; i < 3; i++) {
+                        if (tracks[i].length > 0) {
+                            let tail = tracks[i][tracks[i].length - 1];
+                            if (tail < car) {
+                                if (tail > maxTail) {
+                                    maxTail = tail;
+                                    bestTrackIndex = i;
+                                }
+                            }
+                        }
+                    }
+
+                    // Rule 3: Empty track
+                    if (bestTrackIndex === -1) {
+                        for (let i = 0; i < 3; i++) {
+                            if (tracks[i].length === 0) {
+                                bestTrackIndex = i;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (bestTrackIndex !== -1) {
+                        tracks[bestTrackIndex].push(car);
+                        moved = true;
+                        steps.push({
+                            right: [...right], left: [...left], t1: [...t1], t2: [...t2], t3: [...t3], t4: [...t4],
+                            log: `車廂 [${car}] 依規則進入 Track ${bestTrackIndex + 1}`
+                        });
+                    } else {
+                        steps.push({
+                            right: [...right], left: [...left], t1: [...t1], t2: [...t2], t3: [...t3], t4: [...t4],
+                            log: `警告：車廂 [${car}] 無法放入任何佇列 (無解狀態)`
+                        });
+                        break;
+                    }
+                }
+
+                if (!moved && right.length === 0) {
+                    break;
+                }
+            }
+
+            return steps;
+        }
+
+        function initCanvas() {
+            canvas = document.getElementById('simCanvas');
+            if(!canvas) return;
+            ctx = canvas.getContext('2d');
+            renderState();
+        }
+
+        function startSimulation() {
+            simSteps = buildSteps(hw3Data);
+            currentStepIndex = 0;
+            renderState();
+        }
+
+        function stepSimulation() {
+            if (simSteps.length === 0) startSimulation();
+            if (currentStepIndex < simSteps.length - 1) {
+                currentStepIndex++;
+                renderState();
+            } else {
+                pauseAutoPlay();
+            }
+        }
+
+        function toggleAutoPlay() {
+            if (autoPlayInterval) {
+                pauseAutoPlay();
+            } else {
+                if (simSteps.length === 0) startSimulation();
+                const speed = 1800 - parseInt(document.getElementById('speed-slider').value);
+                document.getElementById('auto-icon').className = "fa-solid fa-circle-pause";
+                document.getElementById('auto-text').innerText = "暫停";
+                autoPlayInterval = setInterval(() => {
+                    if (currentStepIndex < simSteps.length - 1) {
+                        currentStepIndex++;
+                        renderState();
+                    } else {
+                        pauseAutoPlay();
+                    }
+                }, speed);
+            }
+        }
+
+        function pauseAutoPlay() {
+            if (autoPlayInterval) {
+                clearInterval(autoPlayInterval);
+                autoPlayInterval = null;
+                document.getElementById('auto-icon').className = "fa-solid fa-circle-play";
+                document.getElementById('auto-text').innerText = "自動播放";
+            }
+        }
+
+        function resetSimulation() {
+            pauseAutoPlay();
+            currentStepIndex = 0;
+            simSteps = [];
+            renderState();
+            document.getElementById('action-log').innerText = "已重置，等待開始...";
+            document.getElementById('step-counter').innerText = "0 / 0";
+            updateDock([], [], [], []);
+        }
+
+        function updateDock(t1, t2, t3, t4) {
+            const updateSingle = (id, cntId, arr) => {
+                const dock = document.getElementById(id);
+                document.getElementById(cntId).innerText = `${arr.length} 節`;
+                if (arr.length === 0) {
+                    dock.innerHTML = `<span class="text-slate-300 text-xs font-normal">空</span>`;
+                } else {
+                    dock.innerHTML = arr.map(c => `<span class="px-2 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-800">${c}</span>`).join('');
+                }
+            };
+
+            updateSingle('dock-t1', 'dock-t1-cnt', t1);
+            updateSingle('dock-t2', 'dock-t2-cnt', t2);
+            updateSingle('dock-t3', 'dock-t3-cnt', t3);
+
+            const dock4 = document.getElementById('dock-t4');
+            if (t4.length === 0) {
+                dock4.innerHTML = `<span class="text-slate-400 text-xs font-normal">無車廂通過</span>`;
+            } else {
+                dock4.innerHTML = t4.map(c => `<span class="px-2 py-0.5 bg-rose-500 text-white rounded">${c}</span>`).join('');
+            }
+        }
+
+        function renderState() {
+            if (!ctx) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Background Track Lines
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 4;
+
+            // Main input track (Right)
+            ctx.beginPath(); ctx.moveTo(650, 210); ctx.lineTo(850, 210); ctx.stroke();
+            // Main output track (Left)
+            ctx.beginPath(); ctx.moveTo(50, 210); ctx.lineTo(250, 210); ctx.stroke();
+
+            // Branch lines
+            const yPositions = [70, 150, 230, 310];
+            const colors = ['#3b82f6', '#6366f1', '#f59e0b', '#ef4444'];
+
+            for (let i = 0; i < 4; i++) {
+                ctx.strokeStyle = colors[i];
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(650, 210);
+                ctx.lineTo(580, yPositions[i]);
+                ctx.lineTo(320, yPositions[i]);
+                ctx.lineTo(250, 210);
+                ctx.stroke();
+
+                // Track Box Label
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(330, yPositions[i] - 18, 240, 36);
+                ctx.strokeStyle = colors[i];
+                ctx.strokeRect(330, yPositions[i] - 18, 240, 36);
+
+                ctx.fillStyle = colors[i];
+                ctx.font = 'bold 12px Inter';
+                ctx.fillText(`Track ${i+1}`, 340, yPositions[i] + 4);
+            }
+
+            if (simSteps.length === 0) {
+                // Draw initial state text
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '16px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText('請點擊「開始模擬」以載入火車數據並展示動態調度', canvas.width / 2, canvas.height / 2);
+                return;
+            }
+
+            const state = simSteps[currentStepIndex];
+            document.getElementById('action-log').innerText = state.log;
+            document.getElementById('step-counter').innerText = `${currentStepIndex + 1} / ${simSteps.length}`;
+
+            updateDock(state.t1, state.t2, state.t3, state.t4);
+
+            // Draw Trains
+            // Helper to draw train car
+            const drawCar = (x, y, num, color = '#2563eb') => {
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.roundRect(x - 16, y - 14, 32, 28, 6);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 14px JetBrains Mono';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(num, x, y);
+            };
+
+            // 1. Right Cars
+            state.right.forEach((carNum, idx) => {
+                drawCar(680 + idx * 38, 210, carNum, '#475569');
+            });
+
+            // 2. Left Cars
+            state.left.forEach((carNum, idx) => {
+                drawCar(220 - idx * 38, 210, carNum, '#059669');
+            });
+
+            // 3. Queue Cars
+            const drawQueueCars = (arr, y, color) => {
+                arr.forEach((carNum, idx) => {
+                    drawCar(530 - idx * 38, y, carNum, color);
+                });
+            };
+
+            drawQueueCars(state.t1, yPositions[0], '#2563eb');
+            drawQueueCars(state.t2, yPositions[1], '#6366f1');
+            drawQueueCars(state.t3, yPositions[2], '#d97706');
+            drawQueueCars(state.t4, yPositions[3], '#e11d48');
+        }
+
+        // Polyfill for roundRect if needed
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+                if (w < 2 * r) r = w / 2;
+                if (h < 2 * r) r = h / 2;
+                this.beginPath();
+                this.moveTo(x + r, y);
+                this.arcTo(x + w, y, x + w, y + h, r);
+                this.arcTo(x + w, y + h, x, y + h, r);
+                this.arcTo(x, y + h, x, y, r);
+                this.arcTo(x, y, x + w, y, r);
+                this.closePath();
+                return this;
+            };
+        }
+
+        // ================= TAB 4 QUIZ LOGIC =================
+        const quizBank = [
+            {
+                q: "當火車廂由右開進佇列，車廂編號為 [3, 6, 9]，在滿佇列貪婪規則下，車廂 3, 6, 9 會依序進入同一個佇列。此時該佇列內的 FIFO 出隊順序為何？",
+                options: [
+                    "A. 3, 6, 9",
+                    "B. 9, 6, 3",
+                    "C. 3, 9, 6",
+                    "D. 無法確定"
+                ],
+                correct: 0,
+                explain: "佇列 (Queue) 為先進先出 (FIFO) 資料結構。因為車廂依 3 → 6 → 9 的順序從尾端 (rear) 入隊，出隊時必定由隊頭 (front) 率先出來，故出隊順序依然為 3, 6, 9。"
+            },
+            {
+                q: "本作業題目中，設有 n = 4 個佇列，其中第 4 個佇列為「直通軌道」。請問第 4 個佇列的作用是什麼？",
+                options: [
+                    "A. 隨時作為暫存車廂的最優先區域",
+                    "B. 供車廂進入後馬上開出，不得停留 (即時輸出)",
+                    "C. 只能存放最大編號的車廂",
+                    "D. 倒序輸出車廂"
+                ],
+                correct: 1,
+                explain: "題目特別規定第 n 個佇列保留供車廂由右直接開到左（進入馬上開出，不得停留），在程式中可作為 Right 直接 pass 到 Left 的直通管道。"
+            },
+            {
+                q: "若佇列 T1 尾部位車廂 4，佇列 T2 尾部位車廂 6。此時右側開來車廂 5，依據提示 A 貪婪規則，車廂 5 應進入哪一個佇列？",
+                options: [
+                    "A. 進入 Track 1 (T1)",
+                    "B. 進入 Track 2 (T2)",
+                    "C. 進入直通軌道",
+                    "D. 隨機選擇"
+                ],
+                correct: 0,
+                explain: "規則 1：挑選佇列尾端比自己小的佇列。T1 尾部 4 < 5 成立；T2 尾部 6 < 5 不成立（6 > 5）。因此車廂 5 必須放入 T1 以維持佇列內遞增順序。"
+            },
+            {
+                q: "若佇列 T1 尾端為 2，佇列 T2 尾端為 4。此時開來車廂 5，兩佇列尾端均比 5 小。根據提示 A 規則 2，車廂 5 會進入哪一個佇列？",
+                options: [
+                    "A. 進入 Track 1 (T1)",
+                    "B. 進入 Track 2 (T2)",
+                    "C. 進入空佇列 T3",
+                    "D. 兩佇列皆可，隨機放"
+                ],
+                correct: 1,
+                explain: "規則 2：若有多個佇列可放，挑選元素「最接近自己（差值最小）」者。5 與 4 的差值 (1) 比 5 與 2 的差值 (3) 更小，故優先放入 T2。"
+            }
+        ];
+
+        let currentQuizIndex = 0;
+
+        function generateRandomQuiz() {
+            currentQuizIndex = Math.floor(Math.random() * quizBank.length);
+            renderQuiz();
+        }
+
+        function renderQuiz() {
+            const quiz = quizBank[currentQuizIndex];
+            document.getElementById('quiz-question').innerText = quiz.q;
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            quiz.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "p-3.5 bg-white border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 rounded-xl text-left font-medium text-slate-700 text-xs transition-all flex items-center justify-between group";
+                btn.innerHTML = `<span>${opt}</span><i class="fa-regular fa-circle text-slate-300 group-hover:text-blue-500"></i>`;
+                btn.onclick = () => checkAnswer(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.className = "hidden p-4 rounded-xl border transition-all text-sm";
+            feedback.innerHTML = "";
+        }
+
+        function checkAnswer(selectedIdx, btnEl) {
+            const quiz = quizBank[currentQuizIndex];
+            const feedback = document.getElementById('quiz-feedback');
+            const allBtns = document.querySelectorAll('#quiz-options button');
+
+            // Disable all option buttons
+            allBtns.forEach(b => b.onclick = null);
+
+            if (selectedIdx === quiz.correct) {
+                btnEl.className = "p-3.5 bg-emerald-50 border-2 border-emerald-500 rounded-xl text-left font-bold text-emerald-800 text-xs flex items-center justify-between";
+                btnEl.innerHTML = `<span>${quiz.options[selectedIdx]}</span><i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>`;
+
+                feedback.className = "p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900 block space-y-1.5";
+                feedback.innerHTML = `
+                    <div class="font-bold flex items-center gap-1.5 text-emerald-700">
+                        <i class="fa-solid fa-circle-check"></i> 回答正確！
+                    </div>
+                    <p class="leading-relaxed">${quiz.explain}</p>
+                `;
+            } else {
+                btnEl.className = "p-3.5 bg-rose-50 border-2 border-rose-400 rounded-xl text-left font-bold text-rose-800 text-xs flex items-center justify-between";
+                btnEl.innerHTML = `<span>${quiz.options[selectedIdx]}</span><i class="fa-solid fa-circle-xmark text-rose-500 text-base"></i>`;
+
+                feedback.className = "p-4 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-900 block space-y-2";
+                feedback.innerHTML = `
+                    <div class="font-bold flex items-center gap-1.5 text-rose-700">
+                        <i class="fa-solid fa-circle-xmark"></i> 再試一次！選擇答案不正確。
+                    </div>
+                    <button onclick="renderQuiz()" class="px-3 py-1 bg-white border border-rose-300 text-rose-700 rounded-md font-bold text-[11px] shadow-sm">
+                        重新作答
+                    </button>
+                    <div class="pt-2 border-t border-rose-200 text-slate-700">
+                        <strong>正確答案解析：</strong> ${quiz.explain}
+                    </div>
+                `;
+            }
+        }
+
+        // Copy Code Helper
+        function copyCode() {
+            const codeText = document.getElementById('java-code-content').innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = codeText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            alert('Java 程式骨架已複製至剪貼簿！');
+        }
+
+        // Window onload initialization
+        window.onload = function() {
+            generateRandomQuiz();
+            initCanvas();
+        };
+    </script>
+</body>
+</html>
