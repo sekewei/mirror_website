@@ -1,210 +1,210 @@
-114-2 �H���j��114�Ǧ~�ײ�2�Ǵ��ҵ{�оǭp����
+114-2 淡江大學114學年度第2學期課程教學計劃表
 
-��. ��ئW��: �����W���P��@
+壹. 科目名稱: 網路規劃與實作
 
-�L. �½ҦѮv:	�Q�@�N	Email: sekewei@mail.tku.edu.tw
+貳. 授課老師:	魏世杰	Email: sekewei@mail.tku.edu.tw
 		[CCENT #402864171249IKWK]
 		[CCNA  #402864170549DOYK]
 		[CCAI  #493917CCNA]
 
-    �U��:	���q޳ Email: 613630101@o365.tku.edu.tw
+    助教:	宋皓瑋 Email: 613630101@o365.tku.edu.tw
 
-    ���Z�ҵ{�оǥ��x:
+    遠距課程教學平台:
 	https://iclass.tku.edu.tw/course/261135/content#/
 
-��. �}�Ҩt�үZ��: ��ިt�T�~��
-�v. �����: ��
-��. �Ǥ���: 2�Ǥ�.
-��. ���׬��: �L
-�m. �оǤ��e�ζi��:
+參. 開課系所班級: 資管系三年級
+肆. 必選修: 選
+伍. 學分數: 2學分.
+陸. 先修科目: 無
+柒. 教學內容及進度:
 	-----
-	CCNA3 Enterprise Networking, Security, and Automation (ENSA) ���~�s���w���۰ʤ�
+	CCNA3 Enterprise Networking, Security, and Automation (ENSA) 企業連網安全自動化
 	-----
-	- OSPF Concepts	and Configuration �}�񦡳̵u���|�u�������ѷ����βպA�]�w
+	- OSPF Concepts	and Configuration 開放式最短路徑優先的路由概念及組態設定
 	01 Single-Area OSPFv2 Concepts
 	02 Single-Area OSPFv2 Configuration
 
-	- CyberSecurity	�����w��
+	- CyberSecurity	網路安全
 	03 Network Security Concepts
 	04 ACL Concepts
 	05 ACLs	for IPv4 Configuration
 	06 NAT for IPv4
 
-	- WAN Concepts �s���������
+	- WAN Concepts 廣域網路概念
 	07 WAN Concepts
 	08 VPN and IPsec Concepts
 
-	- Optimize, Monitor, and Troubleshoot Networks �u�ƺʵ��ζE�_����
+	- Optimize, Monitor, and Troubleshoot Networks 優化監視及診斷網路
 	09 QoS Concepts
 	10 Network Management
 	11 Network Design
 	12 Network Troubleshooting
 
-	- Emerging Network Technologies	�s�������޳N
+	- Emerging Network Technologies	新興網路技術
 	13 Network Virtualization
 	14 Network Automation
 
-*Week01	(�Ӯդ�1)
+*Week01	(來校日1)
 	00 Course Introduction
 	- OSPF Concepts	and Configuration
-	01 Single-Area OSPFv2 Concepts	��ϰ�OSPFv2����
-		OSPF�\��M�S��
-		OSPF�ʥ]
-		OSPF��z
+	01 Single-Area OSPFv2 Concepts	單區域OSPFv2概念
+		OSPF功能和特色
+		OSPF封包
+		OSPF原理
 
-*Week02	(�Ӯդ�2)
-	02 Single-Area OSPFv2 Configuration ��ϰ�OSPFv2�պA
-		OSPF���Ѿ�ID
-		�I���IOSPF����
-		�h���s��OSPF����
-		�ק��ϰ�OSPFv2
-		�w�]���ѶǼ�
-		���ҳ�ϰ�OSPFv2
+*Week02	(來校日2)
+	02 Single-Area OSPFv2 Configuration 單區域OSPFv2組態
+		OSPF路由器ID
+		點到點OSPF網路
+		多重存取OSPF網路
+		修改單區域OSPFv2
+		預設路由傳播
+		驗證單區域OSPFv2
 
 Week03
 	- CyberSecurity
-	03 Network Security Concepts �����w������
-		�����w���ثe���A
-		�¯ٵo�ʪ�
-		�¯ٵo�ʪ̤u��
-		�c�N�n��
-		�`����������
-		IP�z�I�Ϋ¯�
-		TCP��UDP�z�I
-		IP�A��
-		�����w���̨Χ@�k
-		�K�X��
+	03 Network Security Concepts 網路安全概念
+		網路安全目前狀態
+		威脅發動者
+		威脅發動者工具
+		惡意軟體
+		常見網路攻擊
+		IP弱點及威脅
+		TCP及UDP弱點
+		IP服務
+		網路安全最佳作法
+		密碼學
 
 Week04
-	04 ACL Concepts	�s������M�淧��
-		ACL�ت�
-		ACL�U�ξB�n
-		ACL�إ߷ǫh
-		IPv4 ACL����
+	04 ACL Concepts	存取控制清單概念
+		ACL目的
+		ACL萬用遮罩
+		ACL建立準則
+		IPv4 ACL類型
 
-	05 ACLs	for IPv4 Configuration �]�wIPv4	ACL
-		�]�w�з�IPv4 ACL
-		�ק�IPv4 ACL
-		�Q�μз�IPv4 ACL�O�@VTY�s����
-		�]�w����IPv4 ACL
+	05 ACLs	for IPv4 Configuration 設定IPv4	ACL
+		設定標準IPv4 ACL
+		修改IPv4 ACL
+		利用標準IPv4 ACL保護VTY連接埠
+		設定延伸IPv4 ACL
 
 Week05
-	06 NAT for IPv4	���}�ഫ
-		NAT�S��
-		NAT����
-		NAT�u���I
-		�R�ANAT
-		�ʺANAT
+	06 NAT for IPv4	網址轉換
+		NAT特性
+		NAT類型
+		NAT優缺點
+		靜態NAT
+		動態NAT
 		PAT
 		NAT64
 
 Week06-07
 	- WAN Concepts
-	07 WAN Concepts	�s���������
-		WAN�ت�
-		WAN��z
-		�ǲ�WAN�s�u
-		�{�NWAN�s�u
-		�����ں����s�u
+	07 WAN Concepts	廣域網路概念
+		WAN目的
+		WAN原理
+		傳統WAN連線
+		現代WAN連線
+		基於網際網路連線
 
 	- Optimize, Monitor, and Troubleshoot Networks
-	10 Network Management �����޲z
+	10 Network Management 網路管理
 		NTP
 		SNMP
 		Syslog
-		���Ѿ��M�洫���ɮ׺��@
-		IOS�M���޲z
+		路由器和交換器檔案維護
+		IOS映像管理
 
-*Week08	 �����W����  (�Ӯդ�3)
+*Week08	 期中上機考  (來校日3)
 	CCNA_3 Final Skills Exam
 
 
-Week09	�����Ҷg
+Week09	期中考週
 	- WAN Concepts
-	08 VPN and IPsec Concepts �����p�H�����MIPsec����
-		VPN�޳N
-		VPN����
+	08 VPN and IPsec Concepts 虛擬私人網路和IPsec概念
+		VPN技術
+		VPN類型
 		IPsec
 
-*Week10	(�Ӯդ�4)
+*Week10	(來校日4)
 	- Optimize, Monitor, and Troubleshoot Networks
-	09 QoS Concepts	�A�ȫ~�跧��
-		�����ǿ�~��
-		�y�q�S��
-		�ƶ��t��k
-		QoS�ҫ�
-		QoS��@�޳N
+	09 QoS Concepts	服務品質概念
+		網路傳輸品質
+		流量特性
+		排隊演算法
+		QoS模型
+		QoS實作技術
 
 Week11
-	11 Network Design �����]�p
-		���h�ʺ���
-		�i�X�R����
-		�洫���w��
-		���Ѿ��w��
+	11 Network Design 網路設計
+		階層性網路
+		可擴充網路
+		交換器硬體
+		路由器硬體
 
 Week12
-	12 Network Troubleshooting �����E�_
-		�������
-		�����L�{
-		�����u��
-		�������D���g���M���]
-		�E�_IP�s�u
+	12 Network Troubleshooting 網路診斷
+		網路文件
+		除錯過程
+		除錯工具
+		網路問題的症狀和成因
+		診斷IP連線
 
 Week13
 	- Emerging Network Technologies
-	13 Network Virtualization ����������
-		���ݹB��
-		������
-		����������¦�]�I
-		�n��w�q�s��
-		���
+	13 Network Virtualization 網路虛擬化
+		雲端運算
+		虛擬化
+		虛擬網路基礎設施
+		軟體定義連網
+		控制器
 
 Week14-15
-	14 Network Automation �����۰ʤ�
-		�۰ʤƷ���
-		��Ʈ榡
+	14 Network Automation 網路自動化
+		自動化概覽
+		資料格式
 		API
 		REST
-		�պA�޲z�u��
-		IBA�Ϋ��DNA����
+		組態管理工具
+		IBA及思科DNA中心
 
-*Week16	 �����W����  (�Ӯդ�5)
+*Week16	 期末上機考  (來校日5)
 	CCNA_3 Final Exam, Skills Exam,	and Course Feedback
 
 
-Week17	�����Ҷg
+Week17	期末考週
 	Review and QA Activity
 	-
-	NetAcad: Introduction to Cybersecurity �����w��²��
-	TibaMe:	�ɥN�s�D�O�V3 �j���V�z�����ݬ[�c (9.5hr)
+	NetAcad: Introduction to Cybersecurity 網路安全簡介
+	TibaMe:	時代新主力–3 大面向透視雲端架構 (9.5hr)
           https://tku.tibame.com/course/34
 
-Week18	�u�ʱоǶg
+Week18	彈性教學週
 	Intoduction to CCNA Routing and	Switching Certification
 
-��. �½Ҥ覡: ���Z�о�
-�h. �оǳ]��: �q��, �T�j��v��
-�B. �Ч��ҥ�:
+捌. 授課方式: 遠距教學
+玖. 教學設備: 電腦, 三槍投影機
+拾. 教材課本:
 	https://cisco.netacad.net/
 	https://mail.im.tku.edu.tw/~seke/course26/ccna34/
 
-�B��. �ѦҮ��y :
+拾壹. 參考書籍 :
 
 	CCNA 200-301 Official Cert Guide, Volume 1 (English) 1st Ed., W. Odom ,	Cisco Press, 2020
 	CCNA 200-301 Official Cert Guide, Volume 2 (English) 1st Ed., W. Odom ,	Cisco Press, 2020
 
-�B�L. ���Z�Ү֤覡:
+拾貳. 成績考核方式:
 
-	����30%�A����30%�A�@�~30%�A���10%
-	�䤤�A����30% =	CCNA_3 Modules 1-7,10���� + Packet Tracer�ާ@
-	      ����30% =	CCNA_3 Final���� + Packet Tracer�ާ@
-	      �@�~30% =	��CCNA3	��01-06�@6���@�~�@�����A���W�Ǳo���έq���^��
-	      ���10% =	6% �ɥN�s�D�O�V3 �j���V�z�����ݬ[�c (9.5hr)
-			4% �ݨ�,W1,W2,W10�I�W
+	期中30%，期末30%，作業30%，實習10%
+	其中，期中30% =	CCNA_3 Modules 1-7,10筆試 + Packet Tracer操作
+	      期末30% =	CCNA_3 Final筆試 + Packet Tracer操作
+	      作業30% =	自CCNA3	取01-06共6次作業作平均，須上傳得分及訂正擷圖
+	      實習10% =	6% 時代新主力–3 大面向透視雲端架構 (9.5hr)
+			4% 問卷,W1,W2,W10點名
 
-�B��. �Ʀ�:
+拾參. 備考:
 
-A.-- �����W���P��@ �U�Ǵ�CCNA�p�ҲM�� *������6���@�~----
+A.-- 網路規劃與實作 下學期CCNA小考清單 *為必交6次作業----
         --- CCNA_3 ---
 01*     Modules  1 -  2: OSPF Concepts and Configuration Exam
 02*     Modules  3 -  5: Network Security Exam
@@ -220,218 +220,218 @@ A.-- �����W���P��@ �U�Ǵ�CCNA�p�ҲM�� *������6���@�~----
 10      ENSA Practice PT Skills Assessment (PTSA)
 11      ENSA Practice Final Exam (ENSA)
         -
-	Course Final Exam (������)
+	Course Final Exam (期末考)
 	End of Course Survey
-	ENSA Final Skills Exam (PTSA) (������)
+	ENSA Final Skills Exam (PTSA) (期中考)
 
 ----------------------
-100=6���@�~��30%+2���j�Ҧ�60%+��ߦ�10%
+100=6次作業佔30%+2次大考佔60%+實習佔10%
 
 
-B.�ɥN�s�D�O�V3 �j���V�z�����ݬ[�c (9.5hr)
+B.時代新主力–3 大面向透視雲端架構 (9.5hr)
     https://tku.tibame.com/course/34
-    1. �z�����ݬ[�c�G1-��¦���X Cloud Characteristics & Key Features �@ 21 �p�`
-    �ި�
-    �L�Ҥ��b�����ݪA��
-    ���ݨt�η~�ɪ��w�q
-    ���ݨt�ξǬɪ��w�q
-    ���ݨt�ι�ҢwAzure
-    ���ݲ��~���w����u-�w�騤����u
-    ���ݲ��~���w����u-���ݪA�Ȩ�����
-    ���ݲ��~���w����u-�D���A�Ȩ����ӻP�w�������
-    ���ݲ��~���w����u-�����A�Ȩ����ӻPCloud Carrier
-    ���ݲ��~���n����u-�n�騤����u
-    ���ݲ��~���n����u-���ݨt�Ψ����ӻP���ݸg���
-    ���ݲ��~���n����u-���x������
-    ���ݲ��~���n����u-���ΪA�Ȩ�����
-    ���ݪA�Ȫ�����S��-�ظm�t�Ϊ��|�ؿ��
-    ���ݪA�Ȫ�����S��-�i�X�R��
-    ���ݪA�Ȫ�����S��- Dynamic Provisioning
-    ���ݪA�Ȫ�����S��-�i�ΩʩM�i�a��
-    ���ݪA�Ȫ�����S��-�ϰ����
-    ���ݪA�Ȫ�����S��-�e����O
-    ���ݪA�Ȫ�����S��-�t�Φ^�_�O
-    ���ݪA�Ȫ�����S��-���y
+    1. 透視雲端架構：1-基礎面— Cloud Characteristics & Key Features 共 21 小節
+    引言
+    無所不在的雲端服務
+    雲端系統業界的定義
+    雲端系統學界的定義
+    雲端系統實例─Azure
+    雲端產業的硬體分工-硬體角色分工
+    雲端產業的硬體分工-雲端服務供應商
+    雲端產業的硬體分工-主機服務供應商與硬體供應商
+    雲端產業的硬體分工-網路服務供應商與Cloud Carrier
+    雲端產業的軟體分工-軟體角色分工
+    雲端產業的軟體分工-雲端系統供應商與雲端經營者
+    雲端產業的軟體分工-平台供應商
+    雲端產業的軟體分工-應用服務供應商
+    雲端服務的關鍵特色-建置系統的四種選擇
+    雲端服務的關鍵特色-可擴充性
+    雲端服務的關鍵特色- Dynamic Provisioning
+    雲端服務的關鍵特色-可用性和可靠性
+    雲端服務的關鍵特色-區域分割
+    雲端服務的關鍵特色-容錯能力
+    雲端服務的關鍵特色-系統回復力
+    雲端服務的關鍵特色-結語
 
-    2. �z�����ݬ[�c�G2-��¦���XCloud Deployment Model �@ 21 �p�`
-    NIST���ݪA�ȩw�q
-    NIST���ݥͺA�t��
-    NIST�A�ȼҦ�
-    IAAS ²��
-    IAAS ����޳N
-    IAAS ����A��
-    PAAS ²��
-    PAAS ����޳N
-    PAAS ����A��
-    SAAS ²��
-    SAAS ����޳N
-    SAAS ����A��
+    2. 透視雲端架構：2-基礎面—Cloud Deployment Model 共 21 小節
+    NIST雲端服務定義
+    NIST雲端生態系統
+    NIST服務模式
+    IAAS 簡介
+    IAAS 關鍵技術
+    IAAS 關鍵服務
+    PAAS 簡介
+    PAAS 關鍵技術
+    PAAS 關鍵服務
+    SAAS 簡介
+    SAAS 關鍵技術
+    SAAS 關鍵服務
     SPI Model
-    ��L���ݪA�ȼҦ��GDAAS²��
-    ��L���ݪA�ȼҦ��G���ݪA�Ȩ����Ӫ��A�Ȥ���
-    �G�ؼҦ�²��-������
-    �G�ؼҦ�²��-�p����
-    �G�ؼҦ�²��-�V�X��
-    �G�ؼҦ�²��-���s��
-    �G�ؼҦ�²��-�����p����
-    �G�ؼҦ�²��-���y
+    其他雲端服務模式：DAAS簡介
+    其他雲端服務模式：雲端服務供應商的服務分類
+    佈建模式簡介-公有雲
+    佈建模式簡介-私有雲
+    佈建模式簡介-混合雲
+    佈建模式簡介-社群雲
+    佈建模式簡介-虛擬私有雲
+    佈建模式簡介-結語
 
-    3. 3-��¦���XZero-down Architecture �@ 22 �p�`
-    ���y�ʪ��A���Ź�
-    �@�Ӥ��������d��
-    ���ݾ��Ъ��w��س]-���ݾ�����������¦�س]�Ψ�W��
-    ���ݾ��Ъ��w��س]-IPC�������d
-    ���ݾ��Ъ��w��س]-IPC�������d�s��SAN
-    ���ݾ��Ъ��w��س]-Blade�������d
-    ���ݾ��Ъ��w��س]-Blade�������d�s��SAN
-    ���ݾ��Ъ��������ءG���d��������
-    ���ݾ��Ъ��������ءG�����t�m�P���Ѱϰ����
-    ������
-    �\����O��
-    ���ȩ��O��
-    Forest����
-    Forest���B�@
-    ���ݨt�ά[�c
-    �@�Ӷ��ݨt�ιB�@���Ҥl�G�j������
+    3. 3-基礎面—Zero-down Architecture 共 22 小節
+    全球性的服務藍圖
+    一個公有雲的範例
+    雲端機房的硬體建設-雲端機房應有的基礎建設及其規格
+    雲端機房的硬體建設-IPC式的機櫃
+    雲端機房的硬體建設-IPC式的機櫃連接SAN
+    雲端機房的硬體建設-Blade式的機櫃
+    雲端機房的硬體建設-Blade式的機櫃連接SAN
+    雲端機房的網路部建：機櫃網路部建
+    雲端機房的網路部建：機器配置與路由區域切割
+    虛擬化
+    功能性叢集
+    任務性叢集
+    Forest介紹
+    Forest的運作
+    雲端系統架構
+    一個雲端系統運作的例子：搜索引擎
     Data Pipeline
-    ���ݨt�Ϊ��w���ʰ��D�G�w�����I
+    雲端系統的安全性問題：安全風險
     Claim based Authentication
     CAF?
     MAF?
-    ���ݨt�Ϊ��w���ʰ��D-���y
+    雲端系統的安全性問題-結語
 
-    4. 4-���έ��XRestful API �@ 29 �p�`
-    Restful����l�w�q
-    �~�ɱ`�����~��
-    �~�ɲ{�b���w�q
-    ������Restful�A�Ω󶳺�����
-    ���Web Service�����A
-    �\��ɦV��(Functional-driven)�������A��
-    ���ݪA�Ȫ��X�R�ʰ��D
-    �A�Ȥɪ����D
-    SOA�t�ά[�c²��
-    SOA�t�Ϊ��B�@�覡
-    SOA�[�c�����ݪA��
-    �HSOAP���ҹ�@SOA
-    WSDL�d�һ���
-    SOAP�n�D�d�һ���
-    SOAP�^���d�һ���
-    SOA�t�ζ}�o���I
-    ROA�t�ά[�c²��
-    ROA���ݪA��
-    �HHTTP���ҹ�@ROA
-    HTTP�n�D�d�һ���
-    HTTP�^���d�һ���
-    ROA�t�ζ}�o���I
-    REST�]�p�y�{²��
-    REST�]�p�y�{�G�{�w�귽
-    REST�]�p�y�{�G�w�q�귽URI
-    REST�]�p�y�{�G�w�q�Τ@����
-    REST�]�p�y�{�G�ϥα��Ҥ��R
-    REST�]�p�y�{�G��ƥͩR�g��
-    REST�]�p�y�{-�`��
+    4. 4-應用面—Restful API 共 29 小節
+    Restful的原始定義
+    業界常見的誤區
+    業界現在的定義
+    為什麼Restful適用於雲端環境
+    兩種Web Service的型態
+    功能導向式(Functional-driven)的網路服務
+    雲端服務的擴充性問題
+    服務升版問題
+    SOA系統架構簡介
+    SOA系統的運作方式
+    SOA架構的雲端服務
+    以SOAP為例實作SOA
+    WSDL範例說明
+    SOAP要求範例說明
+    SOAP回應範例說明
+    SOA系統開發重點
+    ROA系統架構簡介
+    ROA雲端服務
+    以HTTP為例實作ROA
+    HTTP要求範例說明
+    HTTP回應範例說明
+    ROA系統開發重點
+    REST設計流程簡介
+    REST設計流程：認定資源
+    REST設計流程：定義資源URI
+    REST設計流程：定義統一介面
+    REST設計流程：使用情境分析
+    REST設計流程：資料生命週期
+    REST設計流程-總結
 
-    5. 5-���έ��XElastic Service �@ 25 �p�`
-    ����OElastic Service
-    Elastic Service�A�ȯS��
-    ����ODocker
+    5. 5-應用面—Elastic Service 共 25 小節
+    什麼是Elastic Service
+    Elastic Service服務特色
+    什麼是Docker
     Hypervisor vs. Container
-    Docker����Ҳ�
-    Docker�e��
-    Docker�M����
-    Docker�M����
-    Docker���α���
+    Docker關鍵模組
+    Docker容器
+    Docker映像檔
+    Docker映像檔
+    Docker應用情境
     Dockerfile
     Dockerfile format
-    ���A�ഫ
-    �n��w�q����(SDN)�GGoogle���J��������D
-    ��׳n��w�q����
-    �n��w�q����(SDN)�G�y�q����V��
-    �n��w�q����(SDN)�GManagement Plane
-    �n��w�q����(SDN)�G�T�h���������[�c
-    �n��w�q����(SDN)�G�T�h������������
-    �{�ѵ�������
-    ���������]��
-    Docker�s����������
+    狀態轉換
+    軟體定義網路(SDN)：Google的遇到網路難題
+    何謂軟體定義網路
+    軟體定義網路(SDN)：流量的方向性
+    軟體定義網路(SDN)：Management Plane
+    軟體定義網路(SDN)：三層式的網路架構
+    軟體定義網路(SDN)：三層式的網路元件
+    認識虛擬網路
+    虛擬網路設備
+    Docker連接虛擬網路
     Intra Hypervisor
     Inter Hypervisor
     Inter Switch Stack
-    �p��ϥε�������
+    如何使用虛擬網路
 
-    6. 6-���έ��X Cost/Pricing Metrics
-    �@ 19 �p�`
+    6. 6-應用面— Cost/Pricing Metrics
+    共 19 小節
 
-    ���ݤƲ�´�G�~���A�ȶ��ݤƹ��´���v�T
-    ���ݤƲ�´�G���Ʀ���P
-    ���ݤƲ�´�G�����A�ȶ��ݤƹ��´���v�T
-    ���ݤƲ�´�G���ݤƹ�}�o�y�{���v�T
-    ���ݤƲ�´�G��ܾA�X��service model
-    ���ݳ]�p�����V- Cloud Cube Model
-    ���ݳ]�p�����V-�`�Ϊ��]�p��h
-    �ǲΪ�capacity plan
-    �u�ꪺcapacity�ܤ�
-    �����x�s��O
-    �@��t�Ϊ�Durability
+    雲端化組織：外部服務雲端化對組織的影響
+    雲端化組織：螞蟻式行銷
+    雲端化組織：內部服務雲端化對組織的影響
+    雲端化組織：雲端化對開發流程的影響
+    雲端化組織：選擇適合的service model
+    雲端設計的面向- Cloud Cube Model
+    雲端設計的面向-常用的設計原則
+    傳統的capacity plan
+    真實的capacity變化
+    雲的儲存能力
+    一般系統的Durability
     Checksum Matrix
-    Durability���p��覡
+    Durability的計算方式
     SLA
     SLO
-    �������W����ƫO�K�ʡG���Цw����
-    �������W����ƫO�K�ʡG��ƫO�K��
-    �������W����ƫO�K�ʡG�B��O�K��
-    �������W����ƫO�K��-���y
+    公有雲上的資料保密性：機房安全性
+    公有雲上的資料保密性：資料保密性
+    公有雲上的資料保密性：運算保密性
+    公有雲上的資料保密性-結語
 
-    7. 7-���έ��XContinuous Provisioning �@ 18 �p�`
-    CI/CD/CU�G�����X
-    CI/CD/CU�G�����X���n�B
-    CI/CD/CU�G����o�G
-    CI/CD/CU�G����o�G���n�B
-    CI/CD/CU�G����ɯ�I
-    CI/CD/CU�G����ɯ�II
-    ����OJenkins
-    Jenkins���\��S��
-    Jenkins�D�q���[�c
-    Jenkins���@�~�y�{
-    Jenkins-�n��պA�޲z
-    Jenkins-�ظm�޲z
-    Jenkins-���i�t��
-    �s�n��ͩR�g��
-    �n��ۧڶi��
-    �Q��Elastic service
-    �̨ι��
-    �̨ι��-���y
+    7. 7-應用面—Continuous Provisioning 共 18 小節
+    CI/CD/CU：持續整合
+    CI/CD/CU：持續整合的好處
+    CI/CD/CU：持續發佈
+    CI/CD/CU：持續發佈的好處
+    CI/CD/CU：持續升級I
+    CI/CD/CU：持續升級II
+    什麼是Jenkins
+    Jenkins的功能特性
+    Jenkins主從式架構
+    Jenkins的作業流程
+    Jenkins-軟體組態管理
+    Jenkins-建置管理
+    Jenkins-報告系統
+    新軟體生命週期
+    軟體自我進化
+    利用Elastic service
+    最佳實踐
+    最佳實踐-結語
 
-    8. 8-�[�c���XMobile Cloud Computing �@ 28 �p�`
-    �e��
-    ��צ�ʶ��ݹB��
-    MCC�P�ǲΪA�Ȫ����
-    LTE²��
-    LTE�����[�c
-    Control Plane�MData Plane
+    8. 8-架構面—Mobile Cloud Computing 共 28 小節
+    前言
+    何謂行動雲端運算
+    MCC與傳統服務的比較
+    LTE簡介
+    LTE網路架構
+    Control Plane和Data Plane
     Base Transceiver Station
     Mobility Management Engine
     SAE Gateway
-    ��ʺ����P���ں���
-    �ǲΦ�ʤW��
-    ��X���ʤW��
-    ��X�᪺�A���u��
+    行動網路與網際網路
+    傳統行動上網
+    整合後行動上網
+    整合後的服務優勢
     Liquid Applications
-    ���ݨt�Ϊ���ƫe�m
-    ������ε{�����}�o�GMCC���Ϊ�����
-    ������ε{�����}�o�GThin client
-    ������ε{�����}�o�GClient�N�z�H
-    ������ε{�����}�o�G�������n��]�p
-    ������ε{�����}�o�GAction-Task Mode
-    ������ε{�����}�o�GLiquid Applications�]�p
-    ������ε{�����}�o�GFemtocell Applications�]�p
-    5G�W��{�p
-    5G�L�u�W��
-    5G�L�u�W��
-    5G�s�\��
-    5G�s�A��-���y
-    ���ݬ[�c�s���{
+    雲端系統的資料前置
+    行動應用程式的開發：MCC應用的限制
+    行動應用程式的開發：Thin client
+    行動應用程式的開發：Client代理人
+    行動應用程式的開發：分散式軟體設計
+    行動應用程式的開發：Action-Task Mode
+    行動應用程式的開發：Liquid Applications設計
+    行動應用程式的開發：Femtocell Applications設計
+    5G規格現況
+    5G無線頻譜
+    5G無線規格
+    5G新功能
+    5G新服務-結語
+    雲端架構新里程
 
-C.-- �����W���P��@ �W�Ǵ����e --
+C.-- 網路規劃與實作 上學期內容 --
  v7_CCNA_1 Introduction	to Networks (ITN)
  Modules 1 - 3:	Basic Network Connectivity and Communications
   01 Networking	Today
