@@ -13,3 +13,7 @@
 ## 版本
 
 用 git 歷史當版本：repo 裡永遠是最新版，定期重抓只 commit 有變的檔案。
+
+## 已備份網站
+
+- lingpu.im.tku.edu.tw/share/ — 2026-12-26，2 頁，65,598 bytes。只抓 /share/ 範圍；首頁連出的 /course26/ 課程頁（8 頁）與 staticmap 在範圍外未抓，外站連結保留原 href。
