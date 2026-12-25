@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>佇列廣度優先搜尋 (BFS) 迷宮求解教學簡報</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .tab-btn.active {
+            background-color: #ffffff;
+            color: #2563eb;
+            border-bottom: 2px solid #2563eb;
+            font-weight: 600;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @keyframes queuePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .animate-queue-pop {
+            animation: queuePulse 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col justify-between">
+
+    <!-- Header Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Title & Badge -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+                        <i class="fa-solid me-0 fa-route text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <h1 class="text-lg font-bold text-slate-900 tracking-tight">佇列廣度優先搜尋 (BFS) 迷宮求解</h1>
+                            <span class="px-2 py-0.5 text-xs font-semibold bg-blue-100 text-blue-700 rounded-full border border-blue-200">G5 分組練習</span>
+                        </div>
+                        <p class="text-xs text-slate-500">大專資管資料結構與演算法 · 20x7 Grid BFS Animation Demo</p>
+                    </div>
+                </div>
+
+                <!-- Info Badges -->
+                <div class="hidden md:flex items-center space-x-4 text-xs font-medium text-slate-600">
+                    <span class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+                        <i class="fa-regular fa-compass text-blue-600"></i> 入口: (6,12)
+                    </span>
+                    <span class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+                        <i class="fa-solid fa-flag-checkered text-rose-600"></i> 出口: (0,18)
+                    </span>
+                    <span class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+                        <i class="fa-solid fa-layer-group text-purple-600"></i> 規格: 20 × 7 網格
+                    </span>
+                </div>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="flex space-x-1 border-t border-slate-100 pt-1 overflow-x-auto custom-scrollbar">
+                <button onclick="switchTab('tab1')" id="btn-tab1" class="tab-btn active px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-blue-600 rounded-t-lg transition flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-file-lines"></i> 1. 題目與解答
+                </button>
+                <button onclick="switchTab('tab2')" id="btn-tab2" class="tab-btn px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-blue-600 rounded-t-lg transition flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-sitemap"></i> 2. 手解思路與圖解
+                </button>
+                <button onclick="switchTab('tab3')" id="btn-tab3" class="tab-btn px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-blue-600 rounded-t-lg transition flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-play"></i> 3. 動畫模擬器
+                </button>
+                <button onclick="switchTab('tab4')" id="btn-tab4" class="tab-btn px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-blue-600 rounded-t-lg transition flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-pen-to-square"></i> 4. 課堂互動測驗
+                </button>
+                <button onclick="switchTab('tab5')" id="btn-tab5" class="tab-btn px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-blue-600 rounded-t-lg transition flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-code"></i> 5. 程式練習殼 (Java)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+        
+        <!-- ==================== TAB 1: 題目與解答 ==================== -->
+        <div id="tab1" class="tab-content block space-y-6">
+            <!-- Problem Banner -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="p-2 bg-blue-100 text-blue-600 rounded-lg"><i class="fa-solid fa-bullseye text-xl"></i></span>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">作業題目總覽與情境規範</h2>
+                        <p class="text-sm text-slate-500">G5分組練習：使用佇列 (Queue) 實現寬度優先搜尋 (BFS) 求解 20×7 迷宮</p>
+                    </div>
+                </div>
+
+                <!-- Maze Text Representation Box -->
+                <div class="bg-slate-900 text-slate-100 rounded-xl p-4 font-mono text-xs sm:text-sm overflow-x-auto shadow-inner leading-tight">
+                    <div class="text-slate-400 mb-2">// 20x7 迷宮文字結構圖 (索引 0~19 列, 0~6 行)</div>
+                    <pre class="select-all">
+         01234567890123456789
+        0****************** *   <- 出口入口對應列：Col 18 為 ' ' (0,18)
+        1*     *       **** *
+        2* ***** *****   ** *
+        3* ***** ******* ** *
+        4* *          ** ** *
+        5* ********** **    *
+        6************ *******   <- 入口：Col 12 為 ' ' (6,12)
+</pre>
+                </div>
+
+                <!-- Spec Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">起點 (Start Point)</div>
+                        <div class="text-lg font-bold text-emerald-600 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-play"></i> (Row 6, Col 12)
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">迷宮底部唯一通道入口，放入 Queue 啟動搜尋。</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">終點 (Exit Point)</div>
+                        <div class="text-lg font-bold text-rose-600 flex items-center gap-2">
+                            <i class="fa-solid fa-location-dot"></i> (Row 0, Col 18)
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">迷宮頂部出口，Dequeue 出此點即成功獲取最短路徑。</p>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">探索演算法 (Algorithm)</div>
+                        <div class="text-lg font-bold text-blue-600 flex items-center gap-2">
+                            <i class="fa-solid fa-bars-staggered"></i> Queue-based BFS
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">先進先出 (FIFO) 逐層廣度擴展，保證首次到達即最少步數。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Standard Sub-question QA Cards -->
+            <div class="space-y-4">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-question text-indigo-600"></i> 思考問題與觀念標準解答 (QA Cards)
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- QA Card 1 -->
+                    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:border-blue-300 transition">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="px-2.5 py-1 text-xs font-bold bg-indigo-50 text-indigo-600 rounded-md">子問題 A</span>
+                            <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">觀念核心</span>
+                        </div>
+                        <h4 class="font-bold text-slate-800 mb-2">為什麼迷宮求解「最短路徑」必須使用 BFS 而非 DFS？</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-100">
+                            <strong>答：</strong> BFS (廣度優先) 利用 **Queue (先進先出)** 特性，按距起點的距離「逐層 (Level-by-Level)」均勻向外拓展。因此，第一次摸索到出口點 (0,18) 時，所經歷的步數 **保證必定為全球最短路徑**。反之，DFS 可能陷入某一深深巷而走遠路才回溯。
+                        </p>
+                    </div>
+
+                    <!-- QA Card 2 -->
+                    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:border-blue-300 transition">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="px-2.5 py-1 text-xs font-bold bg-indigo-50 text-indigo-600 rounded-md">子問題 B</span>
+                            <span class="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded">數據計算</span>
+                        </div>
+                        <h4 class="font-bold text-slate-800 mb-2">本 20x7 迷宮從 (6,12) 到 (0,18) 的最短路徑長度與步數為何？</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-100">
+                            <strong>答：</strong> 最短路徑總共包含 **31 個網格節點**（移動步數為 30 步）。<br>
+                            路徑簡述：(6,12) → (4,12) → (4,3) → (1,3) → (1,7) → (4,7) → (4,15) → (5,15) → (5,18) → (0,18)。
+                        </p>
+                    </div>
+
+                    <!-- QA Card 3 -->
+                    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:border-blue-300 transition">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="px-2.5 py-1 text-xs font-bold bg-indigo-50 text-indigo-600 rounded-md">子問題 C</span>
+                            <span class="text-xs font-medium text-amber-600 bg-amber-50 px-2 py-0.5 rounded">探索規則</span>
+                        </div>
+                        <h4 class="font-bold text-slate-800 mb-2">探索順序（如：上、右、下、左）對 BFS 結果有何影響？</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-100">
+                            <strong>答：</strong> 探索方向順序 **不會影響「最短路徑的總步數」**，但會影響 **Visited 節點探索的優先順序與 Queue 的擴展空間動態**。若優先方向朝向終點方向，可更早找到終點並減少無效節點探索。
+                        </p>
+                    </div>
+
+                    <!-- QA Card 4 -->
+                    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:border-blue-300 transition">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="px-2.5 py-1 text-xs font-bold bg-indigo-50 text-indigo-600 rounded-md">子問題 D</span>
+                            <span class="text-xs font-medium text-purple-600 bg-purple-50 px-2 py-0.5 rounded">記憶體複雜度</span>
+                        </div>
+                        <h4 class="font-bold text-slate-800 mb-2">如何在 BFS 中防止重複走訪 (Infinite Loop)？</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-100">
+                            <strong>答：</strong> 使用 `boolean visited[7][20]` 陣列。當一個可走通道點被 **Push/Enqueue 入佇列的瞬間**，就必須立刻將其標記為 `visited = true`，而非等到 Dequeue 出來時才標記，可避免同一個點被多次重複推入 Queue。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 2: 手解思路與圖解 ==================== -->
+        <div id="tab2" class="tab-content hidden space-y-6">
+            <!-- Topological Topology & Analysis Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="p-2 bg-indigo-100 text-indigo-600 rounded-lg"><i class="fa-solid fa-diagram-project text-xl"></i></span>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">迷宮關鍵分岐點拓撲化（6 節點簡化拓撲圖）</h2>
+                        <p class="text-sm text-slate-500">將 20x7 複雜迷宮通道抽象簡化為 6 個核心交會點 (Junction Nodes A~F) 之探索樹結構</p>
+                    </div>
+                </div>
+
+                <!-- SVG Graph Diagram -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex justify-center items-center">
+                    <svg viewBox="0 0 700 240" class="w-full max-w-2xl h-auto">
+                        <!-- Edges -->
+                        <path d="M 100,120 L 210,120" stroke="#cbd5e1" stroke-width="4" stroke-dasharray="6,6"/>
+                        <path d="M 210,120 L 320,60" stroke="#cbd5e1" stroke-width="4"/>
+                        <path d="M 210,120 L 320,180" stroke="#cbd5e1" stroke-width="4"/>
+                        <path d="M 320,60 L 430,60" stroke="#cbd5e1" stroke-width="4"/>
+                        <path d="M 320,180 L 430,180" stroke="#cbd5e1" stroke-width="4"/>
+                        <path d="M 430,60 L 540,120" stroke="#3b82f6" stroke-width="4"/>
+                        <path d="M 430,180 L 540,120" stroke="#cbd5e1" stroke-width="4"/>
+                        <path d="M 540,120 L 630,120" stroke="#10b981" stroke-width="5"/>
+
+                        <!-- Edge Labels -->
+                        <text x="150" y="110" fill="#64748b" font-size="12" font-family="sans-serif">直走(6,12)→(4,12)</text>
+                        <text x="250" y="80" fill="#64748b" font-size="12" font-family="sans-serif">左迴路(4,3)</text>
+                        <text x="250" y="165" fill="#64748b" font-size="12" font-family="sans-serif">死巷(5,1)</text>
+                        <text x="475" y="80" fill="#2563eb" font-size="12" font-weight="bold" font-family="sans-serif">通道(4,15)</text>
+                        <text x="580" y="110" fill="#059669" font-size="12" font-weight="bold" font-family="sans-serif">終點(0,18)</text>
+
+                        <!-- Nodes -->
+                        <!-- Node A (Start) -->
+                        <g transform="translate(100, 120)">
+                            <circle r="22" fill="#10b981" stroke="#047857" stroke-width="3"/>
+                            <text y="5" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">A</text>
+                            <text y="38" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">(6,12) 起點</text>
+                        </g>
+
+                        <!-- Node B (Junction 1) -->
+                        <g transform="translate(210, 120)">
+                            <circle r="22" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3"/>
+                            <text y="5" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">B</text>
+                            <text y="38" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">(4,12) 三叉路</text>
+                        </g>
+
+                        <!-- Node C (Left Loop) -->
+                        <g transform="translate(320, 60)">
+                            <circle r="22" fill="#6366f1" stroke="#4338ca" stroke-width="3"/>
+                            <text y="5" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">C</text>
+                            <text y="38" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">(4,3) 左迴路入口</text>
+                        </g>
+
+                        <!-- Node D (Dead End) -->
+                        <g transform="translate(320, 180)">
+                            <circle r="20" fill="#94a3b8" stroke="#64748b" stroke-width="2"/>
+                            <text y="5" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="13">D</text>
+                            <text y="38" text-anchor="middle" fill="#64748b" font-size="11">(5,1) 死巷</text>
+                        </g>
+
+                        <!-- Node E (Main Corridor) -->
+                        <g transform="translate(430, 60)">
+                            <circle r="22" fill="#6366f1" stroke="#4338ca" stroke-width="3"/>
+                            <text y="5" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">E</text>
+                            <text y="38" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">(1,7) 中繼樞紐</text>
+                        </g>
+
+                        <!-- Node F (Pre-exit) -->
+                        <g transform="translate(540, 120)">
+                            <circle r="22" fill="#f59e0b" stroke="#d97706" stroke-width="3"/>
+                            <text y="5" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">F</text>
+                            <text y="38" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">(5,15) 關鍵門戶</text>
+                        </g>
+
+                        <!-- Node Exit -->
+                        <g transform="translate(630, 120)">
+                            <circle r="22" fill="#e11d48" stroke="#be123c" stroke-width="3"/>
+                            <text y="5" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="14">EXIT</text>
+                            <text y="38" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">(0,18) 出口</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Step Trace Table Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-blue-600"></i> 前 8 關鍵步驟手解追蹤表 (Step Trace Table)
+                    </h3>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-3 py-1 rounded-full font-mono">Order: Up, Right, Down, Left</span>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left text-sm text-slate-600">
+                        <thead class="bg-slate-100 text-slate-800 font-semibold border-b border-slate-200 text-xs uppercase">
+                            <tr>
+                                <th class="p-3">Step</th>
+                                <th class="p-3">Action</th>
+                                <th class="p-3">Current (Dequeue)</th>
+                                <th class="p-3">Queue 佇列狀態 (Front -> Rear)</th>
+                                <th class="p-3">說明與幾何動作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-xs font-mono">
+                            <tr class="bg-emerald-50/50 hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-800">0</td>
+                                <td class="p-3"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded font-bold">INIT</span></td>
+                                <td class="p-3">-</td>
+                                <td class="p-3 text-blue-700 font-bold">[(6,12)]</td>
+                                <td class="p-3 text-slate-700 font-sans">將起點 (6,12) 壓入 Queue，標記 `visited[6][12]=true`</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-800">1</td>
+                                <td class="p-3"><span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded font-bold">DEQUEUE</span></td>
+                                <td class="p-3 font-bold text-purple-700">(6,12)</td>
+                                <td class="p-3 text-blue-700 font-bold">[(5,12)]</td>
+                                <td class="p-3 text-slate-700 font-sans">向上探測 (5,12) 為可走通道，Enqueue 入 Queue。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-800">2</td>
+                                <td class="p-3"><span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded font-bold">DEQUEUE</span></td>
+                                <td class="p-3 font-bold text-purple-700">(5,12)</td>
+                                <td class="p-3 text-blue-700 font-bold">[(4,12)]</td>
+                                <td class="p-3 text-slate-700 font-sans">向上探測 (4,12) 入 Queue（左右為牆壁 *）。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 bg-amber-50/30">
+                                <td class="p-3 font-bold text-slate-800">3</td>
+                                <td class="p-3"><span class="px-2 py-0.5 bg-amber-100 text-amber-700 rounded font-bold">BRANCH</span></td>
+                                <td class="p-3 font-bold text-purple-700">(4,12)</td>
+                                <td class="p-3 text-blue-700 font-bold">[(4,11)]</td>
+                                <td class="p-3 text-slate-700 font-sans">到達分岐點！(4,12) 上為牆，下已走過，向左探索到 (4,11) 入 Queue。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-800">4</td>
+                                <td class="p-3"><span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded font-bold">DEQUEUE</span></td>
+                                <td class="p-3 font-bold text-purple-700">(4,11)</td>
+                                <td class="p-3 text-blue-700 font-bold">[(4,10)]</td>
+                                <td class="p-3 text-slate-700 font-sans">沿橫向長廊持續向左推進，Enqueue (4,10)。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-800">5</td>
+                                <td class="p-3"><span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded font-bold">DEQUEUE</span></td>
+                                <td class="p-3 font-bold text-purple-700">(4,10)</td>
+                                <td class="p-3 text-blue-700 font-bold">[(4,9)]</td>
+                                <td class="p-3 text-slate-700 font-sans">持續向左，Enqueue (4,9)。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 font-bold text-slate-800">6...</td>
+                                <td class="p-3"><span class="px-2 py-0.5 bg-slate-200 text-slate-700 rounded font-bold">LOOP</span></td>
+                                <td class="p-3 font-bold text-purple-700">(4,9)→(4,3)</td>
+                                <td class="p-3 text-blue-700 font-bold">[(4,3)] ...</td>
+                                <td class="p-3 text-slate-700 font-sans">依序經過 (4,8),(4,7)...直到到達左側轉折點 (4,3)。</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 bg-rose-50/40">
+                                <td class="p-3 font-bold text-slate-800">31</td>
+                                <td class="p-3"><span class="px-2 py-0.5 bg-rose-100 text-rose-700 rounded font-bold">GOAL!</span></td>
+                                <td class="p-3 font-bold text-rose-600">(0,18)</td>
+                                <td class="p-3 text-emerald-700 font-bold">SUCCESS</td>
+                                <td class="p-3 text-slate-700 font-sans">從 (5,18) 向上 Dequeue 出終點 (0,18)！演算法結束，回溯呈現金黃色最短路徑。</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 3: 動畫模擬器 ==================== -->
+        <div id="tab3" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left Column: Controls & Queue Visualizer -->
+                <div class="space-y-6 lg:col-span-1">
+                    <!-- Control Panel Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                        <h3 class="font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center justify-between">
+                            <span><i class="fa-solid fa-sliders text-blue-600 mr-2"></i>模擬器控制面板</span>
+                            <span id="status-badge" class="px-2.5 py-0.5 text-xs font-semibold bg-slate-100 text-slate-600 rounded-full">就緒</span>
+                        </h3>
+
+                        <!-- Presets Quick Buttons -->
+                        <div>
+                            <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-2">快捷作業情境 Presets</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="loadPreset('default')" class="px-3 py-2 text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 rounded-lg hover:bg-blue-100 transition text-left">
+                                    <i class="fa-solid fa-star text-amber-500 mr-1"></i> 作業原題 (6,12)→(0,18)
+                                </button>
+                                <button onclick="loadPreset('alternate')" class="px-3 py-2 text-xs font-medium bg-slate-50 text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-100 transition text-left">
+                                    <i class="fa-solid fa-shuffle mr-1"></i> 測試 (1,1)→(5,18)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Settings Form -->
+                        <div class="grid grid-cols-2 gap-3 text-xs">
+                            <div>
+                                <label class="font-medium text-slate-700 block mb-1">起點 (Start)</label>
+                                <select id="select-start" onchange="updateCustomStartEnd()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-mono text-slate-800 focus:outline-none focus:border-blue-500">
+                                    <option value="6,12" selected>(6,12)</option>
+                                    <option value="1,1">(1,1)</option>
+                                    <option value="4,3">(4,3)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="font-medium text-slate-700 block mb-1">終點 (Exit)</label>
+                                <select id="select-end" onchange="updateCustomStartEnd()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-mono text-slate-800 focus:outline-none focus:border-blue-500">
+                                    <option value="0,18" selected>(0,18)</option>
+                                    <option value="5,18">(5,18)</option>
+                                    <option value="1,13">(1,13)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Direction Order Select -->
+                        <div class="text-xs">
+                            <label class="font-medium text-slate-700 block mb-1">探索方向優先順序 Order</label>
+                            <select id="select-order" onchange="resetSim()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-mono text-slate-800">
+                                <option value="URDL" selected>上 → 右 → 下 → 左 (URDL)</option>
+                                <option value="RDL U">右 → 下 → 左 → 上 (RDLU)</option>
+                                <option value="DLUR">下 → 左 → 上 → 右 (DLUR)</option>
+                            </select>
+                        </div>
+
+                        <!-- Speed Slider -->
+                        <div class="text-xs space-y-1">
+                            <div class="flex justify-between font-medium text-slate-700">
+                                <span>播放速度 (Speed)</span>
+                                <span id="speed-val" class="font-mono text-blue-600">200ms</span>
+                            </div>
+                            <input type="range" id="speed-range" min="30" max="600" value="200" oninput="document.getElementById('speed-val').innerText = this.value + 'ms'" class="w-full accent-blue-600">
+                        </div>
+
+                        <!-- Main Buttons Grid -->
+                        <div class="grid grid-cols-2 gap-2 pt-2">
+                            <button id="btn-play" onclick="togglePlay()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 text-sm">
+                                <i class="fa-solid fa-play"></i> <span id="play-text">自動播放</span>
+                            </button>
+                            <button onclick="stepSim()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-xl transition flex items-center justify-center gap-2 text-sm">
+                                <i class="fa-solid fa-forward-step"></i> 單步 (Step)
+                            </button>
+                            <button onclick="resetSim()" class="col-span-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition flex items-center justify-center gap-2 text-xs border border-slate-200">
+                                <i class="fa-solid fa-rotate-left"></i> 重置模擬器 (Reset)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Queue Dynamic Visual Dock -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div class="flex justify-between items-center">
+                            <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-layer-group text-amber-500"></i> Queue 動態容器 Dock
+                            </h4>
+                            <span id="queue-count" class="text-xs font-mono font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">0 元素</span>
+                        </div>
+
+                        <p class="text-xs text-slate-500">左側為 **Front (先出)**，右側為 **Rear (後進)**</p>
+
+                        <!-- Queue Box -->
+                        <div id="queue-container" class="flex gap-2 p-3 bg-slate-900 rounded-xl overflow-x-auto min-h-[64px] items-center custom-scrollbar border border-slate-800">
+                            <span class="text-xs text-slate-500 italic">Queue 為空</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Canvas Display & Metrics -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                        <!-- Header Bar with Metrics -->
+                        <div class="flex flex-wrap justify-between items-center gap-4 border-b border-slate-100 pb-3">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <h3 class="font-bold text-slate-900">20×7 迷宮高解析度 Canvas 畫布</h3>
+                            </div>
+                            <div class="flex items-center space-x-3 text-xs font-mono">
+                                <span class="bg-slate-100 px-2.5 py-1 rounded-md text-slate-700 border border-slate-200">
+                                    步驟: <strong id="metric-steps" class="text-blue-600">0</strong>
+                                </span>
+                                <span class="bg-slate-100 px-2.5 py-1 rounded-md text-slate-700 border border-slate-200">
+                                    已走訪: <strong id="metric-visited" class="text-purple-600">0</strong> 格
+                                </span>
+                                <span class="bg-slate-100 px-2.5 py-1 rounded-md text-slate-700 border border-slate-200">
+                                    Queue 峰值: <strong id="metric-peak" class="text-amber-600">0</strong>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Canvas Center Box -->
+                        <div class="bg-slate-900 rounded-xl p-3 flex justify-center items-center shadow-inner overflow-hidden border border-slate-800">
+                            <canvas id="mazeCanvas" width="680" height="260" class="max-w-full h-auto rounded-lg cursor-crosshair"></canvas>
+                        </div>
+
+                        <!-- Legend Items -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-1">
+                            <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 bg-emerald-500 rounded-sm"></span> 起點 (Start)</div>
+                            <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 bg-rose-500 rounded-sm"></span> 出口 (Exit)</div>
+                            <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 bg-slate-800 border border-slate-600 rounded-sm"></span> 牆壁 (*)</div>
+                            <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 bg-amber-400 rounded-sm"></span> 在 Queue 中</div>
+                            <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 bg-indigo-500 rounded-sm"></span> 當前 Dequeue (Current)</div>
+                            <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 bg-blue-200 rounded-sm"></span> 已走訪 Visited</div>
+                            <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 bg-emerald-400 border border-emerald-600 rounded-sm shadow-sm"></span> 最短路徑 Path</div>
+                        </div>
+
+                        <!-- Step Action Log Banner -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-mono text-slate-700 flex items-center justify-between">
+                            <span class="font-bold text-blue-600 flex items-center gap-1.5">
+                                <i class="fa-solid fa-terminal"></i> Log:
+                            </span>
+                            <span id="log-text" class="truncate ml-2 text-slate-800">點擊「自動播放」或「單步 (Step)」開始 BFS 探索...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 4: 課堂互動測驗 ==================== -->
+        <div id="tab4" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+                <!-- Quiz Header -->
+                <div class="flex justify-between items-center border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="p-2.5 bg-amber-100 text-amber-600 rounded-xl"><i class="fa-solid fa-pen-ruler text-xl"></i></span>
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">課堂隨機單選互動測驗</h2>
+                            <p class="text-sm text-slate-500">檢測您對 BFS、佇列 (Queue) 操作與迷宮維度觀念的掌握度</p>
+                        </div>
+                    </div>
+                    <button onclick="generateRandomQuiz()" class="px-4 py-2 bg-blue-50 text-blue-600 hover:bg-blue-100 font-semibold rounded-xl text-xs transition border border-blue-200 flex items-center gap-2">
+                        <i class="fa-solid fa-arrows-rotate"></i> 重新出題 / 切換題型
+                    </button>
+                </div>
+
+                <!-- Quiz Card Container -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-6 max-w-3xl mx-auto">
+                    <!-- Question Title Box -->
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2 text-xs font-bold text-blue-600 uppercase tracking-wider">
+                            <span id="quiz-tag" class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded">佇列計算題</span>
+                            <span>Question <span id="quiz-num">1</span></span>
+                        </div>
+                        <h3 id="quiz-question" class="text-base font-bold text-slate-900 leading-snug">
+                            載入中...
+                        </h3>
+                    </div>
+
+                    <!-- Options Grid (4-Choice) -->
+                    <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Options generated dynamically -->
+                    </div>
+
+                    <!-- Result Feedback Banner -->
+                    <div id="quiz-feedback" class="hidden p-4 rounded-xl border transition-all text-sm">
+                        <div class="flex items-center gap-2 font-bold mb-1" id="quiz-feedback-title"></div>
+                        <div id="quiz-feedback-desc" class="text-xs leading-relaxed"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 5: 程式練習殼 (Java) ==================== -->
+        <div id="tab5" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="p-2.5 bg-emerald-100 text-emerald-600 rounded-xl"><i class="fa-solid fa-code text-xl"></i></span>
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Java BFS 迷宮求解演算法練習殼</h2>
+                            <p class="text-sm text-slate-500">標準 `ArrayDeque` 實作框架（保留核心邏輯 TODO，附第二套測資）</p>
+                        </div>
+                    </div>
+                    <button onclick="copyCode()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition border border-slate-300 flex items-center gap-2">
+                        <i class="fa-regular fa-copy"></i> 複製 Java 程式碼
+                    </button>
+                </div>
+
+                <!-- Code Container -->
+                <div class="relative bg-slate-900 rounded-xl p-4 overflow-x-auto custom-scrollbar border border-slate-800">
+                    <pre class="text-slate-100 font-mono text-xs sm:text-sm leading-relaxed"><code id="java-code-block">import java.util.ArrayDeque;
+import java.util.Queue;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * 課堂作業練習殼：佇列 (Queue) 廣度優先搜尋 (BFS) 迷宮求解
+ * 備註：請完成 solveMazeBFS 方法中的 TODO 部分
+ */
+public class MazeSolverBFS {
+
+    // 內部類別：記錄座標點 (row, col)
+    static class Point {
+        int r, c;
+        Point parent; // 用於回溯最短路徑
+
+        Point(int r, int c, Point parent) {
+            this.r = r;
+            this.c = c;
+            this.parent = parent;
+        }
+    }
+
+    // 方向向量：上、右、下、左 (URDL)
+    private static final int[] DR = {-1, 0, 1, 0};
+    private static final int[] DC = {0, 1, 0, -1};
+
+    /**
+     * TODO: 請使用 Queue 實現 BFS 演算法尋找從 start 至 end 的最短路徑
+     * @return 最短路徑點清單，若無解則回傳 null
+     */
+    public static List&lt;Point&gt; solveMazeBFS(char[][] maze, Point start, Point end) {
+        int rows = maze.length;
+        int cols = maze[0].length;
+        boolean[][] visited = new boolean[rows][cols];
+
+        // 1. 初始化 ArrayDeque 作為 BFS 佇列
+        Queue&lt;Point&gt; queue = new ArrayDeque&lt;&gt;();
+
+        // 2. 將起點放入 Queue 並標記 visited
+        queue.offer(start);
+        visited[start.r][start.c] = true;
+
+        Point targetNode = null;
+
+        while (!queue.isEmpty()) {
+            Point curr = queue.poll(); // Dequeue 彈出當前節點
+
+            // 檢查是否抵達終點
+            if (curr.r == end.r && curr.c == end.c) {
+                targetNode = curr;
+                break;
+            }
+
+            // =========================================================================
+            // TODO [學生實作重點]:
+            // 1. 寫一個 loop 遍歷 4 個方向 (DR[i], DC[i])
+            // 2. 計算鄰居座標 nr = curr.r + DR[i], nc = curr.c + DC[i]
+            // 3. 檢查邊界條件：nr, nc 在 0~rows-1 與 0~cols-1 範圍內
+            // 4. 檢查通道與走訪狀態：maze[nr][nc] != '*' 且 visited[nr][nc] == false
+            // 5. 若符合，標記 visited[nr][nc] = true，將 new Point(nr, nc, curr) offer 入 queue
+            // =========================================================================
+
+        }
+
+        // 回溯重構路徑
+        if (targetNode == null) return null; // 無法到達
+        List&lt;Point&gt; path = new ArrayList&lt;&gt;();
+        Point p = targetNode;
+        while (p != null) {
+            path.add(p);
+            p = p.parent;
+        }
+        Collections.reverse(path);
+        return path;
+    }
+
+    // =========================================================================
+    // 第二套測試數據：小型 6x6 驗證迷宮 (供學生測試自訂實作)
+    // =========================================================================
+    public static void main(String[] args) {
+        char[][] testMaze = {
+            {'*', '*', '*', '*', '*', '*'},
+            {'*', ' ', ' ', ' ', '*', '*'},
+            {'*', '*', '*', ' ', '*', '*'},
+            {'*', ' ', ' ', ' ', ' ', '*'},
+            {'*', ' ', '*', '*', ' ', '*'},
+            {'*', '*', '*', '*', ' ', '*'}
+        };
+        Point testStart = new Point(1, 1, null);
+        Point testEnd = new Point(5, 4, null);
+
+        System.out.println("Executing BFS Test on 6x6 Maze...");
+        List&lt;Point&gt; result = solveMazeBFS(testMaze, testStart, testEnd);
+
+        if (result != null) {
+            System.out.println("Success! Path length: " + result.size());
+            for (Point p : result) {
+                System.out.printf("(%d, %d) -> ", p.r, p.c);
+            }
+            System.out.println("END");
+        } else {
+            System.out.println("No Path Found or TODO not implemented yet.");
+        }
+    }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            © 2026 大專資管資料結構課程 · 佇列與圖形搜尋專題簡報 · 互動式 Canvas 教學展示
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // GLOBAL MAZE & STATE VARIABLES
+        // =========================================================================
+        const MAZE_GRID = [
+            "****************** *", // Row 0
+            "*     *       **** *", // Row 1
+            "* ***** *****   ** *", // Row 2
+            "* ***** ******* ** *", // Row 3
+            "* *          ** ** *", // Row 4
+            "* ********** **    *", // Row 5
+            "************ *******"  // Row 6
+        ];
+
+        const ROWS = 7;
+        const COLS = 20;
+
+        let startPt = { r: 6, c: 12 };
+        let endPt = { r: 0, c: 18 };
+
+        // Simulation States
+        let stepsHistory = []; // Array of snapshot objects
+        let currentStepIdx = 0;
+        let isPlaying = false;
+        let playInterval = null;
+
+        // Canvas DOM & Context
+        const canvas = document.getElementById('mazeCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById('btn-' + tabId).classList.add('active');
+
+            if (tabId === 'tab3') {
+                setTimeout(() => renderCanvas(), 50);
+            }
+        }
+
+        // =========================================================================
+        // BFS ALGORITHM STEP GENERATOR ENGINE
+        // =========================================================================
+        function buildBFSSteps() {
+            stepsHistory = [];
+
+            const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+            const parentMap = {};
+            const queue = [];
+
+            // Read direction option
+            const dirStr = document.getElementById('select-order')?.value || 'URDL';
+            let dr = [-1, 0, 1, 0];
+            let dc = [0, 1, 0, -1];
+            if (dirStr === 'RDLU') {
+                dr = [0, 1, 0, -1]; dc = [1, 0, -1, 0];
+            } else if (dirStr === 'DLUR') {
+                dr = [1, 0, -1, 0]; dc = [0, -1, 0, 1];
+            }
+
+            // Step 0: Init
+            queue.push({ r: startPt.r, c: startPt.c });
+            visited[startPt.r][startPt.c] = true;
+
+            stepsHistory.push({
+                curr: null,
+                queue: [...queue],
+                visited: visited.map(row => [...row]),
+                parentMap: { ...parentMap },
+                path: [],
+                status: 'INIT',
+                log: `初始化：起點 (${startPt.r},${startPt.c}) 標記 Visited 並放入 Queue。`,
+                peakQueue: 1
+            });
+
+            let peakQ = 1;
+            let found = false;
+            let finalCurr = null;
+
+            while (queue.length > 0) {
+                const curr = queue.shift();
+                finalCurr = curr;
+
+                stepsHistory.push({
+                    curr: curr,
+                    queue: [...queue],
+                    visited: visited.map(row => [...row]),
+                    parentMap: { ...parentMap },
+                    path: [],
+                    status: 'DEQUEUE',
+                    log: `Dequeue 取出節點 (${curr.r},${curr.c})。開始檢查 4 個相鄰方向...`,
+                    peakQueue: peakQ
+                });
+
+                if (curr.r === endPt.r && curr.c === endPt.c) {
+                    found = true;
+                    break;
+                }
+
+                // Explore 4 Directions
+                for (let i = 0; i < 4; i++) {
+                    const nr = curr.r + dr[i];
+                    const nc = curr.c + dc[i];
+
+                    if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+                        if (MAZE_GRID[nr][nc] !== '*' && !visited[nr][nc]) {
+                            visited[nr][nc] = true;
+                            parentMap[`${nr},${nc}`] = { r: curr.r, c: curr.c };
+                            queue.push({ r: nr, c: nc });
+                            if (queue.length > peakQ) peakQ = queue.length;
+
+                            stepsHistory.push({
+                                curr: curr,
+                                queue: [...queue],
+                                visited: visited.map(row => [...row]),
+                                parentMap: { ...parentMap },
+                                path: [],
+                                status: 'ENQUEUE',
+                                log: `發現可行通道 (${nr},${nc})！Enqueue 入 Queue 並設 visited=true。`,
+                                peakQueue: peakQ
+                            });
+                        }
+                    }
+                }
+            }
+
+            // Backtrack shortest path if found
+            let path = [];
+            if (found && finalCurr) {
+                let currKey = `${endPt.r},${endPt.c}`;
+                while (currKey) {
+                    const [r, c] = currKey.split(',').map(Number);
+                    path.unshift({ r, c });
+                    const p = parentMap[currKey];
+                    currKey = p ? `${p.r},${p.c}` : null;
+                }
+
+                stepsHistory.push({
+                    curr: endPt,
+                    queue: [],
+                    visited: visited.map(row => [...row]),
+                    parentMap: { ...parentMap },
+                    path: path,
+                    status: 'SUCCESS',
+                    log: `🎉 成功抵達終點 (${endPt.r},${endPt.c})！回溯生成最短路徑（共 ${path.length} 個節點）。`,
+                    peakQueue: peakQ
+                });
+            } else {
+                stepsHistory.push({
+                    curr: null,
+                    queue: [],
+                    visited: visited.map(row => [...row]),
+                    parentMap: { ...parentMap },
+                    path: [],
+                    status: 'FAILED',
+                    log: `⚠️ 搜尋結束：Queue 為空，無法抵達目標終點。`,
+                    peakQueue: peakQ
+                });
+            }
+        }
+
+        // =========================================================================
+        // CANVAS RENDERING LOGIC
+        // =========================================================================
+        function renderCanvas() {
+            if (!stepsHistory.length) return;
+
+            const state = stepsHistory[currentStepIdx];
+            const cellW = canvas.width / COLS;
+            const cellH = canvas.height / ROWS;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Background Grid
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const x = c * cellW;
+                    const y = r * cellH;
+                    const isWall = (MAZE_GRID[r][c] === '*');
+
+                    if (isWall) {
+                        ctx.fillStyle = '#1e293b'; // Slate 800 for wall
+                        ctx.fillRect(x, y, cellW, cellH);
+                        ctx.strokeStyle = '#0f172a';
+                        ctx.strokeRect(x, y, cellW, cellH);
+                    } else {
+                        // Pathway Base
+                        let fillColor = '#ffffff';
+
+                        if (state.visited[r][c]) {
+                            fillColor = '#dbeafe'; // Light blue visited
+                        }
+
+                        ctx.fillStyle = fillColor;
+                        ctx.fillRect(x, y, cellW, cellH);
+                        ctx.strokeStyle = '#e2e8f0';
+                        ctx.strokeRect(x, y, cellW, cellH);
+                    }
+                }
+            }
+
+            // Highlight Queue Items
+            state.queue.forEach(q => {
+                const x = q.c * cellW;
+                const y = q.r * cellH;
+                ctx.fillStyle = '#fbbf24'; // Amber yellow
+                ctx.fillRect(x + 2, y + 2, cellW - 4, cellH - 4);
+            });
+
+            // Highlight Current Dequeued Item
+            if (state.curr) {
+                const x = state.curr.c * cellW;
+                const y = state.curr.r * cellH;
+                ctx.fillStyle = '#818cf8'; // Indigo
+                ctx.fillRect(x + 1, y + 1, cellW - 2, cellH - 2);
+            }
+
+            // Draw Shortest Path Line and Glow if finished
+            if (state.path && state.path.length > 0) {
+                ctx.beginPath();
+                ctx.strokeStyle = '#10b981'; // Emerald Green
+                ctx.lineWidth = 5;
+                state.path.forEach((pt, idx) => {
+                    const cx = pt.c * cellW + cellW / 2;
+                    const cy = pt.r * cellH + cellH / 2;
+                    if (idx === 0) ctx.moveTo(cx, cy);
+                    else ctx.lineTo(cx, cy);
+                });
+                ctx.stroke();
+
+                state.path.forEach(pt => {
+                    const cx = pt.c * cellW + cellW / 2;
+                    const cy = pt.r * cellH + cellH / 2;
+                    ctx.fillStyle = '#34d399';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, cellW / 4, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            // Draw Start (Green) & End (Red) Icon Nodes
+            drawNodeIcon(startPt.r, startPt.c, '#10b981', 'S');
+            drawNodeIcon(endPt.r, endPt.c, '#f43f5e', 'E');
+
+            // Update UI Labels & Metrics
+            document.getElementById('metric-steps').innerText = currentStepIdx;
+            
+            let countVisited = 0;
+            state.visited.forEach(row => row.forEach(v => { if (v) countVisited++; }));
+            document.getElementById('metric-visited').innerText = countVisited;
+            document.getElementById('metric-peak').innerText = state.peakQueue;
+            document.getElementById('log-text').innerText = state.log;
+
+            // Render Queue Dock
+            renderQueueDock(state.queue);
+        }
+
+        function drawNodeIcon(r, c, color, label) {
+            const cellW = canvas.width / COLS;
+            const cellH = canvas.height / ROWS;
+            const cx = c * cellW + cellW / 2;
+            const cy = r * cellH + cellH / 2;
+
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(cx, cy, Math.min(cellW, cellH) * 0.38, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, cx, cy);
+        }
+
+        function renderQueueDock(queueArr) {
+            const container = document.getElementById('queue-container');
+            document.getElementById('queue-count').innerText = queueArr.length + ' 元素';
+
+            if (!queueArr || queueArr.length === 0) {
+                container.innerHTML = `<span class="text-xs text-slate-500 italic">Queue 為空</span>`;
+                return;
+            }
+
+            container.innerHTML = queueArr.map((item, idx) => `
+                <div class="px-2.5 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-lg text-xs font-mono font-bold whitespace-nowrap animate-queue-pop">
+                    (${item.r},${item.c})
+                </div>
+            `).join('');
+        }
+
+        // =========================================================================
+        // CONTROLS & PRESET LOGIC
+        // =========================================================================
+        function togglePlay() {
+            if (isPlaying) {
+                pauseSim();
+            } else {
+                if (currentStepIdx >= stepsHistory.length - 1) {
+                    currentStepIdx = 0;
+                }
+                isPlaying = true;
+                document.getElementById('play-text').innerText = '暫停';
+                document.getElementById('status-badge').innerText = '播放中';
+                document.getElementById('status-badge').className = 'px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700 rounded-full';
+
+                const speed = parseInt(document.getElementById('speed-range').value) || 200;
+                playInterval = setInterval(() => {
+                    if (currentStepIdx < stepsHistory.length - 1) {
+                        currentStepIdx++;
+                        renderCanvas();
+                    } else {
+                        pauseSim();
+                    }
+                }, speed);
+            }
+        }
+
+        function pauseSim() {
+            isPlaying = false;
+            if (playInterval) clearInterval(playInterval);
+            document.getElementById('play-text').innerText = '自動播放';
+            document.getElementById('status-badge').innerText = '已暫停';
+            document.getElementById('status-badge').className = 'px-2.5 py-0.5 text-xs font-semibold bg-amber-100 text-amber-700 rounded-full';
+        }
+
+        function stepSim() {
+            pauseSim();
+            if (currentStepIdx < stepsHistory.length - 1) {
+                currentStepIdx++;
+                renderCanvas();
+            }
+        }
+
+        function resetSim() {
+            pauseSim();
+            buildBFSSteps();
+            currentStepIdx = 0;
+            renderCanvas();
+            document.getElementById('status-badge').innerText = '就緒';
+            document.getElementById('status-badge').className = 'px-2.5 py-0.5 text-xs font-semibold bg-slate-100 text-slate-600 rounded-full';
+        }
+
+        function updateCustomStartEnd() {
+            const sVal = document.getElementById('select-start').value.split(',').map(Number);
+            const eVal = document.getElementById('select-end').value.split(',').map(Number);
+            startPt = { r: sVal[0], c: sVal[1] };
+            endPt = { r: eVal[0], c: eVal[1] };
+            resetSim();
+        }
+
+        function loadPreset(type) {
+            if (type === 'default') {
+                document.getElementById('select-start').value = '6,12';
+                document.getElementById('select-end').value = '0,18';
+            } else {
+                document.getElementById('select-start').value = '1,1';
+                document.getElementById('select-end').value = '5,18';
+            }
+            updateCustomStartEnd();
+        }
+
+        // =========================================================================
+        // TAB 4: INTERACTIVE QUIZ ENGINE
+        // =========================================================================
+        const QUIZ_BANK = [
+            {
+                tag: "佇列理論觀念",
+                q: "在利用 Queue 實現 20x7 迷宮的 BFS 探索時，下列關於 visited 陣列標記時間點何者正確？",
+                options: [
+                    "A. 節點被 enqueue (推入佇列) 的當下立刻標記",
+                    "B. 節點被 dequeue (彈出佇列) 時才標記",
+                    "C. 找到出口到達終點時一次標記",
+                    "D. 完全不需要 visited 陣列即可防止無窮迴圈"
+                ],
+                ans: 0,
+                desc: "正確！必須在元素『Enqueue 推入佇列的瞬間』即刻將其標記為 visited=true。若等到 Dequeue 才標記，當前鄰居節點會被重複推入 Queue 多次，導致嚴重的空間與時間浪費！"
+            },
+            {
+                tag: "時間空間複雜度",
+                q: "若迷宮共有 V 個可走通道格與 E 條相連邊，Queue BFS 的時間複雜度 O(?) 為何？",
+                options: [
+                    "A. O(V²)",
+                    "B. O(V + E)",
+                    "C. O(V log V)",
+                    "D. O(2^V)"
+                ],
+                ans: 1,
+                desc: "正確！BFS 在最壞情況下會拜訪每一個通道點 V 一次，並檢測其 4 個方向的相連邊 E，故時間複雜度為線性 O(V + E)。"
+            },
+            {
+                tag: "佇列資料結構",
+                q: "假設 Queue 目前依序放入 (6,12), (5,12), (4,12)，依據 FIFO 原則，下一個被 Dequeue 彈出的節點為何？",
+                options: [
+                    "A. (4,12)",
+                    "B. (5,12)",
+                    "C. (6,12)",
+                    "D. 隨機彈出"
+                ],
+                ans: 2,
+                desc: "正確！Queue 遵循 First-In, First-Out (先進先出)，最早被 push 進去的 (6,12) 會最先被 pop 出來。"
+            }
+        ];
+
+        let currentQuizIdx = 0;
+
+        function generateRandomQuiz() {
+            currentQuizIdx = Math.floor(Math.random() * QUIZ_BANK.length);
+            const qData = QUIZ_BANK[currentQuizIdx];
+
+            document.getElementById('quiz-tag').innerText = qData.tag;
+            document.getElementById('quiz-num').innerText = currentQuizIdx + 1;
+            document.getElementById('quiz-question').innerText = qData.q;
+
+            const grid = document.getElementById('quiz-options-grid');
+            grid.innerHTML = qData.options.map((opt, idx) => `
+                <button onclick="checkQuizAnswer(${idx})" class="w-full text-left p-3.5 bg-white border border-slate-200 rounded-xl hover:border-blue-500 hover:bg-blue-50/50 transition text-xs font-medium text-slate-700 shadow-sm flex items-center justify-between group">
+                    <span>${opt}</span>
+                    <i class="fa-regular fa-circle text-slate-300 group-hover:text-blue-500"></i>
+                </button>
+            `).join('');
+
+            // Hide Feedback
+            document.getElementById('quiz-feedback').className = 'hidden';
+        }
+
+        function checkQuizAnswer(selectedIdx) {
+            const qData = QUIZ_BANK[currentQuizIdx];
+            const feedbackBox = document.getElementById('quiz-feedback');
+            const feedbackTitle = document.getElementById('quiz-feedback-title');
+            const feedbackDesc = document.getElementById('quiz-feedback-desc');
+
+            feedbackBox.classList.remove('hidden');
+
+            if (selectedIdx === qData.ans) {
+                feedbackBox.className = 'p-4 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-800 transition-all';
+                feedbackTitle.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> 正確答案！獲得 100 分`;
+                feedbackDesc.innerText = qData.desc;
+            } else {
+                feedbackBox.className = 'p-4 rounded-xl border bg-rose-50 border-rose-200 text-rose-800 transition-all';
+                feedbackTitle.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600"></i> 答案不正確，再試一次！`;
+                feedbackDesc.innerText = "建議您可以重新檢視 Tab 1 的觀念解答或回到 Tab 3 單步執行模擬器觀察 Queue 的進出順序喔！";
+            }
+        }
+
+        // Copy Code Function
+        function copyCode() {
+            const codeText = document.getElementById('java-code-block').innerText;
+            navigator.clipboard.writeText(codeText).then(() => {
+                alert('已將 Java 程式碼複製至剪貼簿！');
+            }).catch(() => {
+                document.execCommand('copy');
+            });
+        }
+
+        // Initialization on Load
+        window.onload = function() {
+            buildBFSSteps();
+            renderCanvas();
+            generateRandomQuiz();
+        };
+    </script>
+</body>
+</html>
