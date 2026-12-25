@@ -19,6 +19,45 @@ MAX_BYTES = 100 * 1024 * 1024
 UA = {"User-Agent": "mirror-website-backup/1.0 (personal backup)"}
 
 
+def decode_text(body, header_charset=None):
+    """Decode page bytes using declared charset (header, then <meta> sniff),
+    falling back to UTF-8 then Big5/CP950. Stored mirror is always UTF-8,
+    so charset declarations are rewritten to utf-8 to match the bytes."""
+    candidates = []
+    if header_charset:
+        candidates.append(header_charset)
+    m = re.search(rb'charset\s*=\s*["\']?\s*([A-Za-z0-9._-]+)', body[:4096], re.I)
+    if m:
+        candidates.append(m.group(1).decode("ascii", "ignore"))
+    candidates += ["utf-8", "cp950"]
+    seen = set()
+    for enc in candidates:
+        enc = enc.strip().lower()
+        if enc in ("big5", "big-5", "cn-big5", "x-x-big5"):
+            enc = "cp950"  # superset of Big5 as used in Taiwan
+        if not enc or enc in seen:
+            continue
+        seen.add(enc)
+        try:
+            text = body.decode(enc)
+            break
+        except (UnicodeDecodeError, LookupError):
+            continue
+    else:
+        text = body.decode("utf-8", "replace")
+    # Rewrite charset declarations inside <meta ...> tags and CSS @charset.
+    def fix_meta(mm):
+        def repl(cm):
+            return cm.group(0) if cm.group(2).lower() in ("utf-8", "utf8") \
+                else cm.group(1) + "utf-8"
+        return re.sub(r'(charset\s*=\s*["\']?\s*)([A-Za-z0-9._-]+)',
+                      repl, mm.group(0), flags=re.I)
+    text = re.sub(r'<meta\b[^>]*>', fix_meta, text, flags=re.I)
+    text = re.sub(r'(@charset\s+["\'])[A-Za-z0-9._-]+(["\'])',
+                  r'\g<1>utf-8\g<2>', text, flags=re.I)
+    return text
+
+
 def norm(url):
     p = urllib.parse.urlparse(url)
     return urllib.parse.urlunparse((p.scheme, p.netloc, p.path, "", p.query, ""))
@@ -69,6 +108,7 @@ def crawl(starts, prefixes):
             with urllib.request.urlopen(req, timeout=30) as r:
                 body = r.read()
                 ctype = r.headers.get_content_type()
+                charset = r.headers.get_content_charset()
                 status = r.status
                 final = norm(r.geturl())
         except Exception as e:
@@ -82,8 +122,8 @@ def crawl(starts, prefixes):
                  "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest(),
                  "fetched_at": datetime.now(timezone.utc).isoformat()}
         manifest.append(entry)
-        if ctype in ("text/html", "text/css") or lp.endswith((".html", ".css", ".js")):
-            text = body.decode("utf-8", "replace")
+        if ctype.startswith("text/") or lp.endswith((".html", ".css", ".js", ".txt")):
+            text = decode_text(body, charset)
             refs = []
             if ctype == "text/html" or lp.endswith(".html"):
                 parser = Links()
