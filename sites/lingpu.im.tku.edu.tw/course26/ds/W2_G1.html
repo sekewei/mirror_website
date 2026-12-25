@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G1 分組練習：火車進出堆疊 (Stack Permutations)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans TC', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        rail: {
+                            dark: '#0f172a',
+                            card: '#1e293b',
+                            accent: '#38bdf8',
+                            track: '#475569',
+                            wood: '#78350f'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #f1f5f9;
+        }
+
+        /* Train animation transitions */
+        .train-car {
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .hand-drawn-box {
+            border: 2px dashed #38bdf8;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.6);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        .tab-active {
+            border-bottom: 3px solid #38bdf8;
+            color: #38bdf8;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between select-none">
+
+    <!-- Top Header & Navigation -->
+    <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex flex-wrap justify-between items-center sticky top-0 z-50 shadow-lg">
+        <div class="flex items-center space-x-3 mb-2 md:mb-0">
+            <span class="bg-blue-600 text-white text-xs font-bold px-2.5 py-1 rounded-md tracking-wide">W1~W4 課題</span>
+            <h1 class="text-xl font-bold text-slate-100 flex items-center gap-2">
+                <i class="fa-solid fa-train-subway text-sky-400"></i>
+                G1 分組練習：火車進出堆疊 (Stack Permutations)
+            </h1>
+            <span class="text-xs text-slate-400 hidden lg:inline-block">10/06 (二) 課堂講義與實作</span>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex space-x-1 sm:space-x-4 text-sm font-medium">
+            <button onclick="switchTab('intro')" id="tab-intro" class="px-3 py-2 text-slate-400 hover:text-sky-300 transition-colors flex items-center gap-1 tab-active">
+                <i class="fa-solid fa-book-open"></i> 題目簡介
+            </button>
+            <button onclick="switchTab('analysis')" id="tab-analysis" class="px-3 py-2 text-slate-400 hover:text-sky-300 transition-colors flex items-center gap-1">
+                <i class="fa-solid fa-pen-ruler"></i> 手解思路與邏輯
+            </button>
+            <button onclick="switchTab('simulator')" id="tab-simulator" class="px-3 py-2 text-slate-400 hover:text-sky-300 transition-colors flex items-center gap-1">
+                <i class="fa-solid fa-gamepad"></i> 互動動畫模擬器
+            </button>
+            <button onclick="switchTab('code')" id="tab-code" class="px-3 py-2 text-slate-400 hover:text-sky-300 transition-colors flex items-center gap-1">
+                <i class="fa-solid fa-code"></i> 程式練習殼 (ArrayDeque)
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full">
+
+        <!-- SECTION 1: INTRODUCTION -->
+        <section id="sec-intro" class="space-y-6">
+            <div class="bg-slate-800/80 rounded-2xl p-6 md:p-8 border border-slate-700 shadow-xl backdrop-blur">
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <div class="flex-1 space-y-4">
+                        <div class="inline-flex items-center gap-2 text-sky-400 font-semibold text-sm">
+                            <i class="fa-solid fa-circle-info"></i> 問題場景與規則說明
+                        </div>
+                        <h2 class="text-2xl md:text-3xl font-bold text-white">鐵路調車場 (Railway Switch Network)</h2>
+                        <p class="text-slate-300 leading-relaxed text-lg">
+                            火車廂初始停放於<span class="text-emerald-400 font-semibold">右邊軌道</span>，車廂按編號 <code class="bg-slate-900 text-sky-300 px-2 py-0.5 rounded font-mono">1, 2, 3, ..., n</code> 依序排列。
+                            中央有一個<span class="text-amber-400 font-semibold">堆疊軌道 (Stack Track)</span>。
+                        </p>
+                        <ul class="list-disc list-inside space-y-2 text-slate-300 bg-slate-900/60 p-4 rounded-xl border border-slate-700/50">
+                            <li><strong class="text-sky-400">Push 動作：</strong> 車廂可由右邊駛入中間的堆疊軌道。</li>
+                            <li><strong class="text-emerald-400">Pop 動作：</strong> 車廂可由中間堆疊軌道駛出至左邊離場軌道。</li>
+                            <li><strong class="text-rose-400">限制：</strong> 車廂不可直接從右邊跨越到左邊，必須經過堆疊軌道，且堆疊遵循 <span class="underline decoration-sky-400 underline-offset-4">後進先出 (LIFO)</span> 原則。</li>
+                        </ul>
+
+                        <!-- Key Questions Box -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                            <div class="bg-slate-900/90 p-4 rounded-xl border-l-4 border-sky-500">
+                                <h3 class="text-sky-400 font-bold text-base mb-1">問題 a：排列總數</h3>
+                                <p class="text-sm text-slate-300">當 $n = 3$ 時，經過堆疊調度後，左邊駛出的火車廂共有幾種可能的排列方式？</p>
+                            </div>
+                            <div class="bg-slate-900/90 p-4 rounded-xl border-l-4 border-rose-500">
+                                <h3 class="text-rose-400 font-bold text-base mb-1">問題 b：不可能發生的排列</h3>
+                                <p class="text-sm text-slate-300">在所有 $3! = 6$ 種全排列中，有哪幾種排列方式是<span class="text-rose-400 font-semibold">絕對不可能</span>發生的？為什麼？</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Railway Diagram View -->
+                    <div class="w-full md:w-5/12 flex flex-col items-center justify-center bg-slate-950 p-6 rounded-2xl border border-slate-700">
+                        <div class="relative w-full h-64 border-2 border-dashed border-slate-700 rounded-xl p-4 flex flex-col justify-between items-center bg-slate-900/50">
+                            <!-- Left Track -->
+                            <div class="absolute left-2 top-1/3 -translate-y-1/2 flex items-center gap-1 text-xs text-slate-400 font-mono">
+                                <span class="bg-emerald-950 border border-emerald-500 text-emerald-300 px-2 py-1 rounded">左邊 (Destination)</span>
+                                <i class="fa-solid fa-arrow-left text-emerald-400"></i>
+                            </div>
+
+                            <!-- Right Track -->
+                            <div class="absolute right-2 top-1/3 -translate-y-1/2 flex items-center gap-1 text-xs text-slate-400 font-mono">
+                                <i class="fa-solid fa-arrow-left text-sky-400"></i>
+                                <span class="bg-sky-950 border border-sky-500 text-sky-300 px-2 py-1 rounded">右邊 1, 2, 3...n</span>
+                            </div>
+
+                            <!-- Track visual layout -->
+                            <div class="w-full h-12 bg-slate-800 my-auto rounded border-y-2 border-slate-600 flex justify-between items-center relative">
+                                <div class="w-1/3 h-full border-b-2 border-amber-500/50 flex items-center justify-center text-xs text-slate-500">OUT TRACK</div>
+                                <div class="w-1/3 h-full border-b-2 border-amber-500/50 flex items-center justify-center text-xs text-slate-500">JUNCTION</div>
+                                <div class="w-1/3 h-full border-b-2 border-amber-500/50 flex items-center justify-center text-xs text-slate-500">IN TRACK</div>
+                            </div>
+
+                            <!-- Stack Track (Vertical Down) -->
+                            <div class="w-20 h-28 bg-slate-950 border-2 border-amber-500/60 border-t-0 rounded-b-lg flex flex-col justify-end items-center p-1 space-y-1 shadow-inner relative">
+                                <span class="text-[10px] text-amber-400 font-mono absolute top-1">STACK</span>
+                                <div class="w-full h-5 bg-amber-500/20 border border-amber-400/40 rounded text-center text-[10px] text-amber-200">底 Bottom</div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-3 text-center">出處與模型：吳&胡 (2018) 經典資料結構鐵路交換網路</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: HAND-SOLVED ANALYSIS -->
+        <section id="sec-analysis" class="space-y-6 hidden">
+            <div class="bg-slate-800/80 rounded-2xl p-6 md:p-8 border border-slate-700 shadow-xl space-y-8">
+                
+                <div class="border-b border-slate-700 pb-4">
+                    <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-chalkboard-user text-amber-400"></i>
+                        手解思路與幾何結構繪圖 (For $n = 3$)
+                    </h2>
+                    <p class="text-slate-400 text-sm mt-1">透過窮舉操作序列（Push / Pop）來導出所有合法與不可行的輸出排列。</p>
+                </div>
+
+                <!-- Hand-drawn diagram style breakdown -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    
+                    <!-- Left: Step-by-Step Tree Visualization -->
+                    <div class="hand-drawn-box p-6 space-y-4">
+                        <h3 class="text-lg font-bold text-sky-300 flex items-center gap-2">
+                            <i class="fa-solid fa-sitemap"></i> 操作狀態樹 (Push: 入棧, Pop: 出棧)
+                        </h3>
+                        <p class="text-xs text-slate-300">
+                            對於 $n=3$，共有 3 次 Push (S) 與 3 次 Pop (X)。必須滿足任意前置狀態中 <span class="text-amber-300 font-mono">Push 次數 ≥ Pop 次數</span>。
+                        </p>
+
+                        <!-- Visual Decision Paths -->
+                        <div class="bg-slate-950 p-4 rounded-xl font-mono text-xs space-y-3 overflow-x-auto border border-slate-800">
+                            <div class="p-2 bg-slate-900 rounded border border-slate-700">
+                                <span class="text-sky-400 font-bold">排列 1: [1, 2, 3]</span>
+                                <div class="text-slate-400 text-[11px] mt-1">序列: Push(1)→Pop(1)→Push(2)→Pop(2)→Push(3)→Pop(3)</div>
+                            </div>
+                            <div class="p-2 bg-slate-900 rounded border border-slate-700">
+                                <span class="text-sky-400 font-bold">排列 2: [1, 3, 2]</span>
+                                <div class="text-slate-400 text-[11px] mt-1">序列: Push(1)→Pop(1)→Push(2)→Push(3)→Pop(3)→Pop(2)</div>
+                            </div>
+                            <div class="p-2 bg-slate-900 rounded border border-slate-700">
+                                <span class="text-sky-400 font-bold">排列 3: [2, 1, 3]</span>
+                                <div class="text-slate-400 text-[11px] mt-1">序列: Push(1)→Push(2)→Pop(2)→Pop(1)→Push(3)→Pop(3)</div>
+                            </div>
+                            <div class="p-2 bg-slate-900 rounded border border-slate-700">
+                                <span class="text-sky-400 font-bold">排列 4: [2, 3, 1]</span>
+                                <div class="text-slate-400 text-[11px] mt-1">序列: Push(1)→Push(2)→Pop(2)→Push(3)→Pop(3)→Pop(1)</div>
+                            </div>
+                            <div class="p-2 bg-slate-900 rounded border border-slate-700">
+                                <span class="text-sky-400 font-bold">排列 5: [3, 2, 1]</span>
+                                <div class="text-slate-400 text-[11px] mt-1">序列: Push(1)→Push(2)→Push(3)→Pop(3)→Pop(2)→Pop(1)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Mathematical Proof & Invalid Case Analysis -->
+                    <div class="space-y-6">
+                        
+                        <!-- Forbidden Pattern Box -->
+                        <div class="bg-rose-950/40 border border-rose-600/50 p-6 rounded-2xl space-y-3">
+                            <h3 class="text-lg font-bold text-rose-300 flex items-center gap-2">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                不可能發生的排列：[3, 1, 2]
+                            </h3>
+                            <p class="text-sm text-slate-300 leading-relaxed">
+                                當第一個駛出左邊的車廂是 <span class="text-rose-400 font-bold">3</span> 時，表示車廂 1, 2, 3 必須已全部進入堆疊（Stack 內自底向上為 <code class="text-sky-300">[1, 2, 3]</code>）。
+                            </p>
+                            <div class="bg-slate-900 p-3 rounded-lg border border-slate-700 text-xs font-mono text-slate-300 space-y-1">
+                                <div>1. 彈出頂端: 車廂 <span class="text-emerald-400 font-bold">3</span> 出去 → Stack 剩 [1, 2]</div>
+                                <div>2. 下一個必然彈出: 車廂 <span class="text-amber-400 font-bold">2</span>！ (因為 2 在頂端)</div>
+                                <div>3. 故順序必然為 [3, 2, 1]，無法產生 <span class="text-rose-400 font-bold">[3, 1, 2]</span>。</div>
+                            </div>
+                            <div class="text-xs text-rose-200/80 italic">
+                                💡 堆疊排列定理 (Forbidden Pattern): 堆疊輸出序列中，不可能出現子序列符合 <span class="font-bold underline">"3-1-2" 模式</span>（即相對數值為 大-小-中 且較小者先於中者出現）。
+                            </div>
+                        </div>
+
+                        <!-- Catalan Number Formula Box -->
+                        <div class="bg-sky-950/40 border border-sky-600/50 p-6 rounded-2xl space-y-3">
+                            <h3 class="text-lg font-bold text-sky-300 flex items-center gap-2">
+                                <i class="fa-solid fa-calculator"></i>
+                                卡塔蘭數 (Catalan Number)
+                            </h3>
+                            <p class="text-sm text-slate-300">
+                                大小為 $n$ 的堆疊可產生的合法排列總數由第 $n$ 個卡塔蘭數公式給出：
+                            </p>
+                            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 text-center font-mono text-sky-300 text-lg">
+                                $C_n = \frac{1}{n+1} \binom{2n}{n} = \frac{(2n)!}{(n+1)! \, n!}$
+                            </div>
+                            <div class="text-xs text-slate-300 space-y-1">
+                                <div>• 當 $n = 3$ 時： $C_3 = \frac{1}{4} \binom{6}{3} = \frac{20}{4} = \mathbf{5}$ 種方式。</div>
+                                <div>• 所有全排列數 $3! = 6$ 種。</div>
+                                <div>• 不可能排列數 $= 6 - 5 = \mathbf{1}$ 種 (即 <span class="text-rose-400 font-bold">3, 1, 2</span>)。</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 3: INTERACTIVE SIMULATOR -->
+        <section id="sec-simulator" class="space-y-6 hidden">
+            <div class="bg-slate-800/80 rounded-2xl p-6 border border-slate-700 shadow-xl space-y-6">
+                
+                <!-- Controls Header -->
+                <div class="flex flex-wrap justify-between items-center gap-4 bg-slate-900 p-4 rounded-xl border border-slate-700">
+                    <div class="flex items-center gap-4">
+                        <label class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+                            <span>火車數量 $n$:</span>
+                            <input type="number" id="train-count" min="1" max="6" value="3" onchange="resetSimulation()" class="bg-slate-800 border border-slate-600 rounded px-3 py-1 text-sky-300 w-16 text-center focus:outline-none focus:border-sky-500 font-mono font-bold">
+                        </label>
+                        <button onclick="resetSimulation()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1">
+                            <i class="fa-solid fa-rotate-left"></i> 重置軌道
+                        </button>
+                    </div>
+
+                    <!-- Target Permutation Verification -->
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-slate-400">測試指定目標序列:</span>
+                        <input type="text" id="target-seq" placeholder="例如: 3,2,1 或 3,1,2" class="bg-slate-800 border border-slate-600 rounded px-3 py-1 text-xs text-slate-200 w-36 font-mono focus:outline-none focus:border-sky-500">
+                        <button onclick="testTargetSequence()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3 py-1.5 rounded-lg font-semibold transition-colors flex items-center gap-1">
+                            <i class="fa-solid fa-play"></i> 自動驗證
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Visual Railway Animation Canvas Area -->
+                <div class="bg-slate-950 rounded-2xl p-6 border border-slate-800 flex flex-col items-center justify-between min-h-[360px] relative overflow-hidden">
+                    
+                    <div class="w-full flex justify-between items-center mb-4">
+                        <span class="text-xs font-mono text-emerald-400 flex items-center gap-1">
+                            <i class="fa-solid fa-circle text-[8px]"></i> 左軌道 (已離場 Dest)
+                        </span>
+                        <span class="text-xs font-mono text-amber-400 flex items-center gap-1">
+                            <i class="fa-solid fa-database"></i> 堆疊軌道 (Stack LIFO)
+                        </span>
+                        <span class="text-xs font-mono text-sky-400 flex items-center gap-1">
+                            右軌道 (準備進站 In) <i class="fa-solid fa-circle text-[8px]"></i>
+                        </span>
+                    </div>
+
+                    <!-- Main Track Interactive Container -->
+                    <div class="w-full grid grid-cols-3 gap-2 items-end h-64 relative">
+                        
+                        <!-- Left Track (Output) -->
+                        <div class="h-full border-b-4 border-slate-700 flex items-end justify-start p-2 gap-2 overflow-x-auto bg-slate-900/30 rounded-l-xl relative" id="left-track">
+                            <!-- Left cars go here -->
+                        </div>
+
+                        <!-- Middle Stack Track (Vertical Dock) -->
+                        <div class="h-full border-2 border-amber-500/40 border-t-0 rounded-b-2xl bg-slate-900/60 flex flex-col-reverse justify-start items-center p-2 gap-2 relative shadow-inner" id="stack-track">
+                            <div class="text-[10px] text-amber-500/50 font-mono tracking-widest absolute top-2">STACK DOCK</div>
+                            <!-- Stacked cars go here -->
+                        </div>
+
+                        <!-- Right Track (Input) -->
+                        <div class="h-full border-b-4 border-slate-700 flex items-end justify-end p-2 gap-2 overflow-x-auto bg-slate-900/30 rounded-r-xl relative" id="right-track">
+                            <!-- Right cars go here -->
+                        </div>
+
+                    </div>
+
+                    <!-- Manual Operation Buttons -->
+                    <div class="mt-6 flex flex-wrap gap-4 justify-center">
+                        <button onclick="pushTrain()" id="btn-push" class="bg-amber-600 hover:bg-amber-500 active:scale-95 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-lg transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-down"></i> Push (右進堆疊)
+                        </button>
+                        <button onclick="popTrain()" id="btn-pop" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-lg transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> Pop (堆疊出左)
+                        </button>
+                    </div>
+
+                    <!-- Operation Status Banner -->
+                    <div id="sim-status" class="mt-4 text-xs font-mono text-slate-400 bg-slate-900/80 px-4 py-2 rounded-lg border border-slate-800 text-center w-full max-w-md">
+                        點擊 Push 或 Pop 開始手動操作
+                    </div>
+
+                </div>
+
+                <!-- Sequence Result Grid for n=3 -->
+                <div class="bg-slate-900 p-5 rounded-xl border border-slate-700">
+                    <h4 class="text-sm font-bold text-slate-200 mb-3 flex items-center justify-between">
+                        <span><i class="fa-solid fa-list-check text-sky-400 mr-2"></i> $n = 3$ 所有排列結果速查:</span>
+                        <span class="text-xs font-normal text-slate-400">綠色：可行 (5種) | 紅色：不可行 (1種)</span>
+                    </h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+                        <div onclick="quickTest([1,2,3])" class="cursor-pointer bg-slate-800 hover:border-emerald-500 border border-emerald-500/50 p-2.5 rounded-lg text-center transition-all">
+                            <div class="text-xs font-mono font-bold text-emerald-400">[1, 2, 3]</div>
+                            <div class="text-[10px] text-slate-400">可可行 (C3)</div>
+                        </div>
+                        <div onclick="quickTest([1,3,2])" class="cursor-pointer bg-slate-800 hover:border-emerald-500 border border-emerald-500/50 p-2.5 rounded-lg text-center transition-all">
+                            <div class="text-xs font-mono font-bold text-emerald-400">[1, 3, 2]</div>
+                            <div class="text-[10px] text-slate-400">可行 (C3)</div>
+                        </div>
+                        <div onclick="quickTest([2,1,3])" class="cursor-pointer bg-slate-800 hover:border-emerald-500 border border-emerald-500/50 p-2.5 rounded-lg text-center transition-all">
+                            <div class="text-xs font-mono font-bold text-emerald-400">[2, 1, 3]</div>
+                            <div class="text-[10px] text-slate-400">可行 (C3)</div>
+                        </div>
+                        <div onclick="quickTest([2,3,1])" class="cursor-pointer bg-slate-800 hover:border-emerald-500 border border-emerald-500/50 p-2.5 rounded-lg text-center transition-all">
+                            <div class="text-xs font-mono font-bold text-emerald-400">[2, 3, 1]</div>
+                            <div class="text-[10px] text-slate-400">可行 (C3)</div>
+                        </div>
+                        <div onclick="quickTest([3,2,1])" class="cursor-pointer bg-slate-800 hover:border-emerald-500 border border-emerald-500/50 p-2.5 rounded-lg text-center transition-all">
+                            <div class="text-xs font-mono font-bold text-emerald-400">[3, 2, 1]</div>
+                            <div class="text-[10px] text-slate-400">可行 (C3)</div>
+                        </div>
+                        <div onclick="quickTest([3,1,2])" class="cursor-pointer bg-rose-950/50 hover:border-rose-500 border border-rose-500/80 p-2.5 rounded-lg text-center transition-all">
+                            <div class="text-xs font-mono font-bold text-rose-400">[3, 1, 2]</div>
+                            <div class="text-[10px] text-rose-300 font-bold">🚫 不可能</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 4: CODE PRACTICE SKELETON -->
+        <section id="sec-code" class="space-y-6 hidden">
+            <div class="bg-slate-800/80 rounded-2xl p-6 border border-slate-700 shadow-xl space-y-6">
+                
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-700 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-code text-emerald-400"></i>
+                            程式練習殼：倉庫棧板驗證器 (ArrayDeque 應用)
+                        </h2>
+                        <p class="text-slate-400 text-sm mt-1">
+                            練習主題：使用 Java <code class="text-sky-300">ArrayDeque&lt;Integer&gt;</code> 實現堆疊驗證邏輯。
+                        </p>
+                    </div>
+                    <span class="bg-amber-500/20 text-amber-300 text-xs px-3 py-1 rounded-full border border-amber-500/40 font-mono">
+                        💡 練習題（非直接答案）：請填寫 TODO 邏輯
+                    </span>
+                </div>
+
+                <!-- Explanation of the skeleton -->
+                <div class="bg-slate-900 p-4 rounded-xl border border-slate-700 text-xs text-slate-300 leading-relaxed space-y-2">
+                    <div class="font-bold text-sky-400 text-sm">📌 題目說明（延伸類比實作）</div>
+                    <p>
+                        某物流中心將箱子編號依序推進堆疊區 <code class="text-amber-300">pushed[]</code>，並嘗試按 <code class="text-emerald-300 font-mono">popped[]</code> 的順序取貨。
+                        請撰寫方法 <code class="text-sky-300 font-mono">validateStackSequence(int[] pushed, int[] popped)</code>，利用 Java <code class="text-sky-300 font-mono">ArrayDeque</code> 當作堆疊，回傳該取貨順序是否可行。
+                    </p>
+                </div>
+
+                <!-- Code Container -->
+                <div class="relative bg-slate-950 rounded-xl border border-slate-800 overflow-hidden font-mono text-xs md:text-sm shadow-2xl">
+                    <div class="bg-slate-900 px-4 py-2 border-b border-slate-800 flex justify-between items-center text-xs text-slate-400">
+                        <span class="flex items-center gap-2"><i class="fa-brands fa-java text-orange-500"></i> WarehouseStackValidator.java</span>
+                        <button onclick="copyCode()" class="hover:text-slate-200 transition-colors flex items-center gap-1">
+                            <i class="fa-regular fa-copy"></i> 複製程式碼
+                        </button>
+                    </div>
+                    
+                    <pre class="p-4 text-slate-300 overflow-x-auto leading-relaxed"><code><span class="text-purple-400">import</span> java.util.ArrayDeque;
+<span class="text-purple-400">import</span> java.util.Deque;
+
+<span class="text-blue-400">public class</span> <span class="text-yellow-300">WarehouseStackValidator</span> {
+
+    <span class="text-slate-500">/**
+     * 驗證給定的入棧與出棧順序是否為合法堆疊操作
+     * @param pushed 原始進入堆疊的陣列 (例如: [1, 2, 3])
+     * @param popped 欲驗證的目標離場陣列 (例如: [3, 2, 1] 或 [3, 1, 2])
+     * @return boolean 是否符合堆疊後進先出 (LIFO) 規則
+     */</span>
+    <span class="text-blue-400">public static boolean</span> <span class="text-green-400">validateStackSequence</span>(<span class="text-blue-400">int</span>[] pushed, <span class="text-blue-400">int</span>[] popped) {
+        <span class="text-slate-500">// 1. 使用 ArrayDeque 作為 Java 官方推薦的高效 Stack 結構</span>
+        Deque&lt;Integer&gt; stack = <span class="text-purple-400">new</span> ArrayDeque&lt;&gt;();
+        
+        <span class="text-blue-400">int</span> popIndex = <span class="text-orange-400">0</span>; <span class="text-slate-500">// 指向 popped 陣列的目前目標位置</span>
+
+        <span class="text-slate-500">// 2. 走訪 pushed 陣列中的每一個元素</span>
+        <span class="text-purple-400">for</span> (<span class="text-blue-400">int</span> val : pushed) {
+            <span class="text-slate-500">/* 
+             * TODO [步驟 A]: 將當前元素 Push 進堆疊
+             * 提示: 使用 stack.push(val);
+             */</span>
+
+            <span class="text-slate-500">/* 
+             * TODO [步驟 B]: 當堆疊不為空，且 棧頂元素 == popped[popIndex] 時：
+             *                1. 執行 Pop 操作將棧頂元素移出 (stack.pop())
+             *                2. 將 popIndex 往後移動一位 (popIndex++)
+             * 提示: 使用 while 迴圈進行連續彈出檢查
+             */</span>
+        }
+
+        <span class="text-slate-500">// 3. 如果所有元素都能合法對應並彈出，最後 stack 應該為空</span>
+        <span class="text-purple-400">return</span> stack.isEmpty();
+    }
+
+    <span class="text-blue-400">public static void</span> <span class="text-green-400">main</span>(String[] args) {
+        <span class="text-blue-400">int</span>[] input = {<span class="text-orange-400">1</span>, <span class="text-orange-400">2</span>, <span class="text-orange-400">3</span>};
+
+        <span class="text-slate-500">// 測試案例 1: 合法排列 [3, 2, 1]</span>
+        <span class="text-blue-400">int</span>[] validTarget = {<span class="text-orange-400">3</span>, <span class="text-orange-400">2</span>, <span class="text-orange-400">1</span>};
+        System.out.println(<span class="text-emerald-300">"[3,2,1] 是否合法: "</span> + validateStackSequence(input, validTarget)); 
+        <span class="text-slate-500">// 預期輸出: true</span>
+
+        <span class="text-slate-500">// 測試案例 2: 不可行排列 [3, 1, 2]</span>
+        <span class="text-blue-400">int</span>[] invalidTarget = {<span class="text-orange-400">3</span>, <span class="text-orange-400">1</span>, <span class="text-orange-400">2</span>};
+        System.out.println(<span class="text-emerald-300">"[3,1,2] 是否合法: "</span> + validateStackSequence(input, invalidTarget)); 
+        <span class="text-slate-500">// 預期輸出: false</span>
+    }
+}</code></pre>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 text-center py-4 text-xs text-slate-500">
+        G1 火車進出堆疊教學示範 | Data Structures Stack Permutation Class Module
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Tab Navigation Switcher
+        function switchTab(tabId) {
+            ['intro', 'analysis', 'simulator', 'code'].forEach(id => {
+                const sec = document.getElementById(`sec-${id}`);
+                const tab = document.getElementById(`tab-${id}`);
+                if (id === tabId) {
+                    sec.classList.remove('hidden');
+                    tab.classList.add('tab-active');
+                } else {
+                    sec.classList.add('hidden');
+                    tab.classList.remove('tab-active');
+                }
+            });
+        }
+
+        // --- Simulator Engine ---
+        let rightStack = [];
+        let middleStack = [];
+        let leftStack = [];
+        let totalN = 3;
+
+        function resetSimulation() {
+            const inputN = parseInt(document.getElementById('train-count').value) || 3;
+            totalN = Math.min(Math.max(inputN, 1), 6);
+            document.getElementById('train-count').value = totalN;
+
+            rightStack = [];
+            for (let i = totalN; i >= 1; i--) {
+                rightStack.push(i);
+            }
+            middleStack = [];
+            leftStack = [];
+
+            updateStatus("狀態已重置。請使用 Push / Pop 按鈕進行操作。");
+            renderRailway();
+        }
+
+        function renderRailway() {
+            const rightContainer = document.getElementById('right-track');
+            const middleContainer = document.getElementById('stack-track');
+            const leftContainer = document.getElementById('left-track');
+
+            rightContainer.innerHTML = '';
+            middleContainer.innerHTML = '';
+            leftContainer.innerHTML = '';
+
+            // Render Right Track (Top element on left of rightStack array)
+            rightStack.slice().reverse().forEach(car => {
+                rightContainer.appendChild(createTrainCarEl(car, 'sky'));
+            });
+
+            // Render Middle Stack (Vertical)
+            middleStack.forEach(car => {
+                middleContainer.appendChild(createTrainCarEl(car, 'amber'));
+            });
+
+            // Render Left Track
+            leftStack.forEach(car => {
+                leftContainer.appendChild(createTrainCarEl(car, 'emerald'));
+            });
+        }
+
+        function createTrainCarEl(number, colorClass) {
+            const car = document.createElement('div');
+            car.className = `train-car w-12 h-10 bg-${colorClass}-600/90 border-2 border-${colorClass}-400 rounded-lg flex flex-col justify-center items-center shadow-lg text-white font-mono font-bold text-sm select-none relative`;
+            
+            let colorStyle = 'bg-sky-600 border-sky-400';
+            if (colorClass === 'amber') colorStyle = 'bg-amber-600 border-amber-400';
+            if (colorClass === 'emerald') colorStyle = 'bg-emerald-600 border-emerald-400';
+            
+            car.className = `train-car w-10 h-10 ${colorStyle} border-2 rounded-lg flex items-center justify-center font-mono font-bold text-white text-sm shadow-md`;
+            car.innerText = number;
+            return car;
+        }
+
+        function pushTrain() {
+            if (rightStack.length === 0) {
+                updateStatus("⚠️ 右邊軌道已無火車可開入堆疊！", "rose");
+                return false;
+            }
+            const car = rightStack.pop();
+            middleStack.push(car);
+            updateStatus(`➡️ 車廂 [${car}] 開入堆疊 (Push)`, "sky");
+            renderRailway();
+            checkCompletion();
+            return true;
+        }
+
+        function popTrain() {
+            if (middleStack.length === 0) {
+                updateStatus("⚠️ 堆疊軌道是空的，無法開出！", "rose");
+                return false;
+            }
+            const car = middleStack.pop();
+            leftStack.push(car);
+            updateStatus(`⬅️ 車廂 [${car}] 駛出至左邊 (Pop)`, "emerald");
+            renderRailway();
+            checkCompletion();
+            return true;
+        }
+
+        function checkCompletion() {
+            if (leftStack.length === totalN) {
+                const seqStr = leftStack.join(', ');
+                updateStatus(`🎉 完成！最終離場順序: [${seqStr}]`, "emerald");
+            }
+        }
+
+        function updateStatus(msg, type = "slate") {
+            const statusEl = document.getElementById('sim-status');
+            statusEl.innerText = msg;
+            if (type === "rose") statusEl.className = "mt-4 text-xs font-mono text-rose-300 bg-rose-950/80 px-4 py-2 rounded-lg border border-rose-800 text-center w-full max-w-md";
+            else if (type === "emerald") statusEl.className = "mt-4 text-xs font-mono text-emerald-300 bg-emerald-950/80 px-4 py-2 rounded-lg border border-emerald-800 text-center w-full max-w-md";
+            else if (type === "sky") statusEl.className = "mt-4 text-xs font-mono text-sky-300 bg-sky-950/80 px-4 py-2 rounded-lg border border-sky-800 text-center w-full max-w-md";
+            else statusEl.className = "mt-4 text-xs font-mono text-slate-400 bg-slate-900/80 px-4 py-2 rounded-lg border border-slate-800 text-center w-full max-w-md";
+        }
+
+        // Test given array sequence automatically
+        async function testTargetSequence() {
+            const raw = document.getElementById('target-seq').value.trim();
+            if (!raw) {
+                updateStatus("請在輸入框填寫序列，如 3,2,1", "rose");
+                return;
+            }
+            
+            const target = raw.split(/[, ]+/).map(Number).filter(n => !isNaN(n) && n > 0);
+            if (target.length === 0) return;
+
+            document.getElementById('train-count').value = target.length;
+            resetSimulation();
+
+            let pushedNum = 1;
+            let success = true;
+
+            for (let val of target) {
+                // Keep pushing until target val is in stack
+                while (!middleStack.includes(val) && pushedNum <= totalN) {
+                    pushTrain();
+                    pushedNum++;
+                    await new Promise(r => setTimeout(r, 350));
+                }
+
+                // Top of stack must match target
+                if (middleStack.length > 0 && middleStack[middleStack.length - 1] === val) {
+                    popTrain();
+                    await new Promise(r => setTimeout(r, 350));
+                } else {
+                    success = false;
+                    break;
+                }
+            }
+
+            if (success && leftStack.length === totalN) {
+                updateStatus(`✅ 驗證成功！序列 [${target.join(', ')}] 為合法堆疊排列。`, "emerald");
+            } else {
+                updateStatus(`❌ 驗證失敗！序列 [${target.join(', ')}] 是不可能發生的排列。`, "rose");
+            }
+        }
+
+        function quickTest(seq) {
+            document.getElementById('target-seq').value = seq.join(', ');
+            switchTab('simulator');
+            testTargetSequence();
+        }
+
+        function copyCode() {
+            const codeText = `import java.util.ArrayDeque;\nimport java.util.Deque;\n...`;
+            document.execCommand('copy');
+            alert('程式碼模板已複製！');
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            resetSimulation();
+        };
+    </script>
+</body>
+</html>
