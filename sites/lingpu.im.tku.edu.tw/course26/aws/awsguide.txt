@@ -1,0 +1,249 @@
+115-1 淡江大學115學年度第1學期課程教學計劃表
+
+壹. 科目名稱: 雲端服務架構實務
+
+貳. 授課老師: 	魏世杰	Email: sekewei@mail.tku.edu.tw
+
+    助教:	巫坤賀 Email: 614630290@o365.tku.edu.tw
+
+    遠距課程教學平台:
+    	https://iclass.tku.edu.tw/course/265099/content#/
+    	https://awsacademy.instructure.com
+
+參. 開課系所班級: 資管系四年級
+肆. 必選修: 選
+伍. 學分數: 2學分. 每週上課2小時
+陸. 先修科目: 無
+柒. 教學內容及進度:
+
+	Academy Cloud Foundations 雲基礎
+Week01: 來校日1
+	Introduction
+	  Pre-Course Survey
+	  Trends in Cloud Computing
+	  Course Introduction Video
+	  Student Guide
+	  How to complete lab exercises
+	  Course Support
+	  General Discussion
+
+	Module 1- Cloud Concepts Overview 雲概念概覽
+	  Introduction Video
+	  Section 1 Video - Introduction to cloud computing
+	  Section 2 Video - Advantages of the Cloud
+	  Section 3 Video - Introduction to AWS
+	  Section 4 Video - Moving to the AWS Cloud
+	  Wrap Up Video
+	  Student Guide
+	  Module 1 Knowledge Check
+
+Week02: 來校日2
+	Module 2- Cloud Economics and Billing 雲經濟學和帳單
+	  Introduction Video
+	  Section 1 Video - Fundamentals of Pricing
+	  Section 2 Video - Total Cost of Ownership
+	  Section 2 Case Study
+	  Section 3 Video - AWS Organizations
+	  Section 4 Video - AWS Billing & Cost Management
+	  Console Demonstration - Billing Dashboard
+	  Section 5 Video - Technical Support Models
+	  Wrap Up Video
+	  Student Guide
+	  Module 2 Knowledge Check
+
+Week03-04:
+	Module 3- AWS Global Infrastructure Overview 全球基礎設施概覽
+	  Introduction Video
+	  Section 1 Video - AWS Global Infrastructure
+	  Section 2 Video - AWS Services
+	  Wrap Up Video
+	  Student Guide
+	  Module 3 Knowledge Check
+
+Week05:
+	Module 4- AWS Cloud Security 雲安全性
+	  Introduction Video
+	  Section 1 Video - AWS Shared Responsibility Model
+	  Section 2 Video - AWS IAM
+	  Console Demonstration - Identity and Access Management
+	  Section 3 Video - Securing a New AWS Account
+	  Section 4 Video - Securing Accounts
+	  Section 5 Video - Securing Data
+	  Section 6 Video - Working to Ensure Compliance
+	  Wrap Up Video
+	  Student Guide
+	  Lab 1 - Introduction to AWS IAM
+	  Module 4 Knowledge Check
+
+Week06:
+	Module 5- Networking and Content Delivery 聯網和內容分發
+	  Introduction Video
+	  Section 1 Video - Networking Basics
+	  Section 2 Video - Amazon VPC
+	  Console Demonstration - VPC Wizard
+	  Section 3 Video - VPC Networking
+	  Section 4 Video - VPC Security
+	  Section 5 Video - Route 53
+	  Section 6 Video - CloudFront
+	  Wrap Up Video
+	  Student Guide
+	  Lab 2 - Build your VPC and Launch a Web Server
+	  Module 5 Knowledge Check
+
+Week07-08:
+Week09: 期中考週
+	Module 6- Compute 計算
+	  Introduction Video
+	  Section 1 Video - Compute Services Overview
+	  Section 2 Video - Amazon EC2 Part 1
+	  Section 3 Video - Amazon EC2 Part 2
+	  Section 4 Video - Amazon EC2 Part 3
+	  Console Demonstration - EC2
+	  Lab 3 - Introduction to Amazon EC2
+	  Section 5 Video - Amazon EC2 Cost Optimization
+	  Section 6 Video - Container Services
+	  Section 7 Video - Introduction to AWS Lambda
+	  Activity - AWS Lambda
+	  Wrap Up Video
+	  Student Guide
+	  Module 6 Knowledge Check
+
+Week10: 來校日3
+	Review and Test (上機檢定考)
+
+Week11:
+	Module 6- Compute 計算
+	  Section 8 Video - Introduction to AWS Elastic Beanstalk
+	  Activity - AWS Elastic Beanstalk
+
+Week12:
+	Module 7- Storage 存儲
+	  Introduction Video
+	  Section 1 Video - AWS EBS
+	  Console Demonstrations - EBS
+	  Lab 4 - Working with EBS
+	  Section 2 Video - AWS S3
+	  Console Demonstration S3
+	  Section 3 Video - AWS EFS
+	  Console Demonstrations - S3 and EFS
+	  Section 4 Video - AWS S3 Glacier
+	  Console Demonstrations - Glacier
+	  Wrap Up Video
+	  Student Guide
+	  Module 7 Knowledge Check
+
+Week13:
+	Module 8- Database 數據庫
+	  Introduction Video
+	  Section 1 Video - Amazon RDS
+	  Console Demonstration - RDS
+	  Lab 5 - Build a Database Server
+	  Section 2 Video - Amazon DynamoDB
+	  Console Demonstration - DynamoDB
+	  Section 3 Video - Amazon Redshift
+	  Section 4 Video - Amazon Aurora
+	  Wrap Up Video
+	  Student Guide
+	  Module 8 Knowledge Check
+
+Week14-15: 來校日4
+	Module 10- Auto Scaling and Monitoring 自動擴展和監控
+	  Introduction Video
+	  Section 1 Video - Elastic Load Balancing
+	  Section 2 Video - Amazon CloudWatch
+	  Section 3 Video - Amazon EC2 Auto Scaling
+	  Wrap Up Video
+	  Lab 6 - Scale & Load Balance your Architecture
+	  Student Guide
+	  Module 10 Knowledge Check
+
+Week16: 來校日5
+	期末分組作品展示
+
+Week17: 期末考週
+	Module 9- Cloud Architecture 雲架構
+	  Introduction Video
+	  Section 1 Video - AWS Well-Architected Framework Design Principles
+	  Section 2 Video - Operational Excellence
+	  Section 3 Video - Security
+	  Section 4 Video - Reliability
+	  Section 5 Video - Performance Efficiency
+	  Section 6 Video - Cost Optimization
+	  Section 7 Video - Reliability & High Availability
+	  Section 8 Video - AWS Trusted Advisor
+	  Wrap Up Video
+	  Student Guide
+	  Module 9 Knowledge Check
+
+Week18: 彈性教學週
+        Review and QA Activity
+          Course Assessment
+          Sandbox Environment
+          End of Course Feedback Survey
+          Claim your badge
+
+        Intoduction to ACCP Certification
+          Certification Resources
+          Certification Disucussion
+          Explore job opportunities with the AWS Educate Job Board
+          Practice Questions in AWS Skill Builder
+          AWS Cloud Practitioner CLF-C02 exam alignment guide
+          -
+          FAQ- Free access to AWS Skill Builder
+          Activate Your AWS Skill Builder Offer
+
+
+
+捌. 授課方式: 遠距教學
+玖. 教學設備: 電腦, 三槍投影機
+拾. 教材課本:
+	https://awsacademy.instructure.com
+	https://mail.im.tku.edu.tw/~seke/course26/aws/
+
+拾壹. 參考書籍 :
+
+Joe Baron (2016), AWS Certified Solutions Architect Official Study Guide: Associate Exam, Sybex, 2016
+
+AWS Technical Essentials:
+	https://aws.amazon.com/training/course-descriptions/essentials/
+
+Architecting on AWS:
+	https://aws.amazon.com/training/course-descriptions/architect/
+
+AWS Cloud Practitioner Essentials:
+	 https://www.aws.training/Details/eLearning?id=66364
+
+AWS Certified Solutions Architect – Associate:
+	https://aws.amazon.com/certification/certified-solutions-architect-associate/
+
+AWS Certified Cloud Practitioner (CLF-C01) Cert Guide (Certification Guide) / Anthony Sequeira
+
+AWS Certified Cloud Practitioner All-in-One Exam Guide (Exam CLF-C01) / Daniel Carter / /
+
+拾貳. 成績考核方式:
+	個人: 小考30%，檢定20%
+	分組: 作業30%，作品20%
+
+拾參. 備考:
+
+A.小考10次:
+        Module 1 Knowledge Check
+        Module 2 Knowledge Check
+        Module 3 Knowledge Check
+        Module 4 Knowledge Check
+        Module 5 Knowledge Check
+        Module 6 Knowledge Check
+        Module 7 Knowledge Check
+        Module 8 Knowledge Check
+        Module 9 Knowledge Check
+        Module 10 Knowledge Check
+
+B.作業8次
+	Lab 1- Introduction to AWS IAM
+	Lab 2- Build your VPC and Lauch a Web Server
+	Lab 3- Introduction to Amazon EC2
+	Lab 4- Working with EBS
+	Lab 5- Build a Database Server
+	Lab 6- Scale & Load Balance your Architecture
+	Activity- AWS Lambda
+	Activity- AWS Elastic Beanstalk
